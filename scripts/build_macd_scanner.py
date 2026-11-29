@@ -63,6 +63,12 @@ ALERT_OUT = ALERT_OUT_MACD
 NY_TZ = ZoneInfo("America/New_York")
 
 
+def _utcnow() -> dt.datetime:
+    """Current UTC time. One seam for the clock so tests can freeze it (scanner behaviour depends
+    on the New York session, and a test must not pass or fail by the hour it happens to run)."""
+    return dt.datetime.now(dt.timezone.utc)
+
+
 def _atomic_write_json(path: Path, payload: Any, **dump_kwargs: Any) -> None:
     """Write JSON atomically via sibling temp file + os.replace."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -328,7 +334,7 @@ def analyze_ticker(
         if df_1h is None or getattr(df_1h, "empty", True):
             # Yahoo Finance errors on period="730d" when ETF inception is ~2.0-2.2 years ago
             # because it resolves period relative to firstTradeDate. Anchor explicitly at now-715d.
-            start_715d = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=715)).strftime("%Y-%m-%d")
+            start_715d = (_utcnow() - dt.timedelta(days=715)).strftime("%Y-%m-%d")
             try:
                 df_1h = t.history(start=start_715d, interval="1h", prepost=False)
             except TypeError:
@@ -342,7 +348,7 @@ def analyze_ticker(
         df_1h = df_1h.dropna(subset=["Open", "High", "Low", "Close", "Volume"])
 
         # RTH session calendar filter (America/New_York 09:30 <= t < 16:00 ET, DST safe)
-        now_ny = dt.datetime.now(dt.timezone.utc).astimezone(NY_TZ)
+        now_ny = _utcnow().astimezone(NY_TZ)
         now_time_float = now_ny.hour + now_ny.minute / 60.0
         if is_premarket is None:
             is_premarket = now_ny.weekday() < 5 and 4.0 <= now_time_float < 9.5
@@ -2041,7 +2047,7 @@ def main() -> None:
             aum_v = 0.0
         ticker_aum[tk] = aum_v if math.isfinite(aum_v) else 0.0
 
-    now_utc = dt.datetime.now(dt.timezone.utc)
+    now_utc = _utcnow()
     now_ny = now_utc.astimezone(NY_TZ)
     session_info = get_market_session(now_ny)
     session_code, session_name, session_badge = session_info
