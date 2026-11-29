@@ -155,7 +155,9 @@
     .chg-row { cursor: pointer; transition: background 0.12s; }
     .chg-row:hover { background: rgba(255,255,255,0.025); }
     .chg-arrow { color: #52525b; font-size: 10px; margin: 0 3px; }
-    .chg-foot { padding: 6px 12px; font-size: 10px; color: var(--text-3); border-top: 1px solid var(--border); text-align: right; }
+    .chg-foot { padding: 6px 12px; font-size: 10px; color: var(--text-3); border-top: 1px solid var(--border); text-align: right; min-height: 29px; }
+    .chg-more { font-size: 10px; font-family: ui-monospace, monospace; color: var(--cyan); border: 1px solid rgba(34,211,238,0.3); border-radius: 4px; padding: 2px 8px; background: rgba(34,211,238,0.06); }
+    .chg-more:hover { background: rgba(34,211,238,0.14); }
 
     /* Macro-status regime glyph (text-color only, no fill) */
     .regime { display: inline-block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; white-space: nowrap; min-width: 76px; }
@@ -1884,6 +1886,37 @@
           <div style="color: var(--text-2)" x-text="etfMetaLookup[activeETF]?.desc"></div>
         </div>
 
+        <!-- Fund profile: concentration and closest peers -->
+        <div x-show="etfProfile" class="grid grid-cols-2 sm:grid-cols-4 border-b" style="border-color: var(--border)">
+          <div class="px-4 py-2.5 border-r" style="border-color: var(--border)">
+            <div class="text-[9px] font-semibold uppercase tracking-wider" style="color: var(--text-3)">Holdings</div>
+            <div class="text-sm font-mono num text-zinc-100 mt-0.5" x-text="etfProfile?.count ?? '—'"></div>
+          </div>
+          <div class="px-4 py-2.5 sm:border-r" style="border-color: var(--border)"
+               x-tooltip="'Share of the fund in its ten largest holdings'">
+            <div class="text-[9px] font-semibold uppercase tracking-wider" style="color: var(--text-3)">Top-10 weight</div>
+            <div class="text-sm font-mono num text-zinc-100 mt-0.5" x-text="etfProfile ? (etfProfile.top10 * 100).toFixed(1) + '%' : '—'"></div>
+          </div>
+          <div class="px-4 py-2.5 border-r border-t sm:border-t-0" style="border-color: var(--border)"
+               x-tooltip="'Effective number of holdings (1 / sum of squared weights): how many equal positions the portfolio behaves like'">
+            <div class="text-[9px] font-semibold uppercase tracking-wider" style="color: var(--text-3)">Effective holdings</div>
+            <div class="text-sm font-mono num text-zinc-100 mt-0.5" x-text="etfProfile ? Math.round(etfProfile.effN) : '—'"></div>
+          </div>
+          <div class="px-4 py-2.5 border-t sm:border-t-0 min-w-0" style="border-color: var(--border)"
+               x-tooltip="'Funds with the most holdings in common (Jaccard overlap of holdings)'">
+            <div class="text-[9px] font-semibold uppercase tracking-wider" style="color: var(--text-3)">Most similar</div>
+            <div class="flex flex-wrap gap-1 mt-1">
+              <template x-for="s in (etfProfile?.similar || [])" :key="s.etf">
+                <button type="button" class="chip font-mono text-[10px] hover:text-cyan-300 transition"
+                        style="border-color: var(--border); color: var(--text-2)"
+                        @click="activeETF = s.etf; etfPage = 1"
+                        x-text="`${s.etf} ${Math.round(s.j * 100)}%`"></button>
+              </template>
+              <span x-show="!(etfProfile?.similar || []).length" class="text-[11px]" style="color: var(--text-3)">—</span>
+            </div>
+          </div>
+        </div>
+
         <!-- Holdings Pie Chart - interactive, premium visualization -->
         <div class="px-3 py-4" style="border-bottom: 1px solid var(--border)">
           <div class="flex flex-col lg:flex-row gap-5">
@@ -2641,7 +2674,12 @@
                 </tbody>
               </table>
             </div>
-            <div class="chg-foot" x-show="P.count > P.rows.length" x-text="`Top ${P.rows.length} of ${P.count}`"></div>
+            <div class="chg-foot flex items-center justify-end gap-3" x-show="pair.some(Q => Q.total > 15)">
+              <span x-show="P.count > P.rows.length" x-text="`Top ${P.rows.length} of ${P.count}`"></span>
+              <span x-show="P.expanded && P.count <= P.rows.length" x-text="`All ${P.count}`"></span>
+              <button type="button" class="chg-more" x-show="pair.some(Q => Q.total > 15)" @click.stop="toggleChangesPair(P.pairKey)"
+                      x-text="P.expanded ? 'Show top 15' : 'Show all'"></button>
+            </div>
           </div>
         </template>
       </div>
@@ -2803,6 +2841,9 @@ function app() {
     changesPeriod: 30,
     _changesPeriodActive: 30,
     _changesPeriodTimer: null,
+    // Pair-level "show all": both panels of a row expand together so the row stays symmetrical.
+    changesExpanded: {},
+    toggleChangesPair(pairKey) { this.changesExpanded = { ...this.changesExpanded, [pairKey]: !this.changesExpanded[pairKey] }; },
     changesSort: Object.fromEntries(['funds_added', 'funds_lost', 'hc_entered', 'hc_exited', 'burst', 'crater',
       'climbers', 'fallers', 'new', 'exits'].map(k => [k, { key: '', dir: '' }])),
     etfHoldingsSortKey: 'rank',
@@ -3236,11 +3277,11 @@ function app() {
 
     get changesLayout() {
       const blk = this._changesBlock;
-      const key = `${this.changesPeriod}|${JSON.stringify(this.changesSort)}|${this.leaderboard.length}|${!!blk}`;
+      const key = `${this.changesPeriod}|${JSON.stringify(this.changesSort)}|${JSON.stringify(this.changesExpanded)}|${this.leaderboard.length}|${!!blk}`;
       if (this._changesLayoutCache?.key === key) return this._changesLayoutCache.value;
       const lb = this._leaderboardByTicker;
       const fired = this.meta.signal_last_fired || {};
-      const panel = (id) => {
+      const panel = (id, pairKey) => {
         const def = this._changesPanelDefs[id];
         let rows, count, empty = def.empty;
         if (id === 'burst' || id === 'crater') {
@@ -3270,9 +3311,10 @@ function app() {
             return st.dir === 'asc' ? c : -c;
           });
         }
-        return { id, ...def, empty, rows: rows.slice(0, 15), count };
+        const expanded = !!this.changesExpanded[pairKey];
+        return { id, ...def, empty, rows: expanded ? rows : rows.slice(0, 15), count, total: rows.length, pairKey, expanded };
       };
-      const value = this._changesPairs.map(pair => pair.map(panel));
+      const value = this._changesPairs.map(pair => pair.map(id => panel(id, pair[0])));
       this._changesLayoutCache = { key, value };
       return value;
     },
@@ -4380,6 +4422,23 @@ function app() {
     },
     _etfHoldingsIndexCache: null,
     _etfHoldingsIndexData: null,
+    // Profile strip for the selected fund: concentration and closest peers.
+    get etfProfile() {
+      const list = (this.etfHoldingsIndex[this.activeETF] || []).filter(h => (h.weight || 0) > 0);
+      if (!list.length) return null;
+      const w = list.map(h => h.weight).sort((a, b) => b - a);
+      const total = w.reduce((s, x) => s + x, 0) || 1;
+      const top10 = w.slice(0, 10).reduce((s, x) => s + x, 0) / total;
+      const effN = 1 / w.reduce((s, x) => s + (x / total) ** 2, 0);
+      const o = this.overlap || {};
+      const i = (o.etfs || []).indexOf(this.activeETF);
+      const similar = i < 0 ? [] : (o.etfs || [])
+        .map((e, j) => ({ etf: e, j: (o.jaccard?.[i]?.[j] ?? 0), shared: o.shared?.[i]?.[j] }))
+        .filter(x => x.etf !== this.activeETF && x.j > 0)
+        .sort((a, b) => b.j - a.j).slice(0, 3);
+      return { count: list.length, top10, effN, similar };
+    },
+
     get etfHoldings() {
       let list = [...(this.etfHoldingsIndex[this.activeETF] || [])];
       if (this.etfHoldingsSortKey && this.etfHoldingsSortKey !== 'default') {
