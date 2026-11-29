@@ -87,8 +87,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install yfinance pandas numpy pytest
 
+      # Pre-flight warns but never blocks the scan: the full suite already gates every code change in
+      # build_site.yml, and a failing test here once silenced every alert for days.
       - name: Pre-Flight Automated Regression Checks
         if: steps.market_window.outputs.in_window == 'true'
+        continue-on-error: true
         run: |
           python -m pytest tests/test_macd_scanner.py -q
 
@@ -158,6 +161,27 @@ jobs:
       # so each run re-dispatches the next scan itself during market hours. The concurrency group
       # keeps at most one running + one pending run, so cron runs and chain dispatches collapse
       # into a single chain; email dedup prevents repeat sends.
+      # If the scan itself fails, say so by email instead of going quiet.
+      - name: Notify on scan failure
+        if: ${{ failure() && steps.market_window.outputs.in_window == 'true' }}
+        continue-on-error: true
+        env:
+          ALERT_EMAIL_SENDER: ${{ secrets.ALERT_EMAIL_SENDER }}
+          ALERT_EMAIL_PASSWORD: ${{ secrets.ALERT_EMAIL_PASSWORD }}
+          ALERT_EMAIL_RECIPIENT: ${{ secrets.ALERT_EMAIL_RECIPIENT }}
+          ALERT_SMTP_HOST: ${{ secrets.ALERT_SMTP_HOST }}
+          ALERT_SMTP_PORT: ${{ secrets.ALERT_SMTP_PORT }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python - <<'PY'
+          import os
+          from scripts.build_macd_scanner import send_email_alert
+          url = os.environ["RUN_URL"]
+          text = f"The MACD alert scan failed, so no alerts were sent from this run.\nRun log: {url}\n"
+          html = f"<p>The MACD alert scan failed, so no alerts were sent from this run.</p><p><a href='{url}'>Run log</a></p>"
+          send_email_alert("MACD alert scan FAILED - no alerts sent", text, html, os.environ.get("ALERT_EMAIL_RECIPIENT", ""))
+          PY
+
       - name: Chain next scan (fallback for dropped cron runs)
         if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.limit == '' || inputs.limit == '0') }}
         env:

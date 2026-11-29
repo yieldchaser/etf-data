@@ -1,0 +1,62 @@
+name: Weekly ETF Digest (Sunday email)
+
+# Every Sunday: the week's movers, new 52-week lows/highs and fund flows across the 160 Fund Flows
+# ETFs, by email, so the coming week starts with a watch list. Reads only committed data
+# (docs/data/flows), sends with the same SMTP settings as the MACD alerts.
+on:
+  schedule:
+    - cron: '17 13 * * 0'        # Sunday 13:17 UTC (08:17 ET / 18:47 IST)
+    - cron: '47 16 * * 0'        # fallback if the first run is dropped; the job sends at most once per week
+  workflow_dispatch:
+    inputs:
+      recipient:
+        description: "Custom recipient email (default: ALERT_EMAIL_RECIPIENT secret)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: weekly-etf-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # The fallback cron must not send a second email: skip if this workflow already succeeded today.
+      - name: Skip if already sent today (scheduled runs only)
+        id: once
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          today=$(date -u +%Y-%m-%d)
+          sent=$(gh run list --workflow weekly_etf_digest.yml --status success --limit 10 --json createdAt \
+                 --jq "[.[] | select(.createdAt | startswith(\"$today\"))] | length" 2>/dev/null || echo 0)
+          echo "already=$([ "${sent:-0}" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and send the weekly digest
+        if: steps.once.outputs.already != 'true'
+        env:
+          ALERT_EMAIL_SENDER: ${{ secrets.ALERT_EMAIL_SENDER }}
+          ALERT_EMAIL_PASSWORD: ${{ secrets.ALERT_EMAIL_PASSWORD }}
+          ALERT_EMAIL_RECIPIENT: ${{ secrets.ALERT_EMAIL_RECIPIENT }}
+          ALERT_SMTP_HOST: ${{ secrets.ALERT_SMTP_HOST }}
+          ALERT_SMTP_PORT: ${{ secrets.ALERT_SMTP_PORT }}
+        run: |
+          python scripts/weekly_etf_digest.py --send --recipient "${{ inputs.recipient }}"
