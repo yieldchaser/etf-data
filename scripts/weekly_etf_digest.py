@@ -184,7 +184,7 @@ def _section(title: str, accent: str, rows: list[dict], cols: list[tuple[str, ca
         table = f"<div style=\"font-size:12px; color:{MUTED}; padding:6px 0;\">None this week.</div>"
     more_html = f"<div style=\"font-size:11px; color:{MUTED}; margin-top:6px;\">+{more} more</div>" if more > 0 else ""
     note_html = f"<div style=\"font-size:11px; color:{MUTED}; margin:2px 0 8px;\">{html.escape(note)}</div>" if note else "<div style=\"height:6px\"></div>"
-    return (f"<tr><td bgcolor=\"#0b0f17\" style=\"padding:16px 12px 4px; background-color:#0b0f17;\">"
+    return (f"<tr><td style=\"padding:16px 12px 4px; background-color:#0b0f17;\">"
             f"<div style=\"border-left:3px solid {accent}; padding-left:8px; font-size:13px; font-weight:800; color:#ffffff; text-transform:uppercase; letter-spacing:0.04em;\">{html.escape(title)}</div>"
             f"{note_html}{table}{more_html}</td></tr>")
 
@@ -226,20 +226,25 @@ def render(d: dict) -> tuple[str, str, str]:
             + _kpi("New highs", str(len(d["new_highs"])), UP))
     html_body = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>Weekly ETF digest</title></head>
-<body bgcolor="#080c14" style="margin:0; padding:0; background-color:#080c14; color:#e2e8f0; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#080c14" style="background-color:#080c14;"><tr><td align="center" bgcolor="#080c14" style="padding:16px 2px; background-color:#080c14;">
-<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#0b0f17" style="max-width:680px; background-color:#0b0f17; border:1px solid #1e2638; border-radius:8px; overflow:hidden;">
+<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>Weekly ETF digest</title>
+<style>
+  body {{ margin: 0; padding: 0; background-color: #080c14; color: #e2e8f0;
+         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }}
+  table {{ border-collapse: collapse; }}
+</style></head>
+<body style="margin:0; padding:0; background-color:#080c14; color:#e2e8f0;">
+<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color:#080c14; width:100%;"><tr><td align="center" style="padding:16px 2px;">
+<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width:680px; background-color:#0b0f17; border:1px solid #1e2638; border-radius:8px; overflow:hidden;">
 <tr><td style="height:4px; background:linear-gradient(90deg, #38bdf8, #22d3ee); line-height:4px; font-size:4px;">&nbsp;</td></tr>
-<tr><td bgcolor="#0f172a" style="padding:18px 18px 14px; border-bottom:1px solid #1e2638; background-color:#0f172a;">
+<tr><td style="padding:18px 18px 14px; border-bottom:1px solid #1e2638; background-color:#0f172a;">
   <div style="font-size:16px; font-weight:800; color:#ffffff; letter-spacing:0.04em; text-transform:uppercase;">Conviction Labs &middot; Weekly ETF Digest</div>
-  <div style="font-size:11px; font-weight:700; color:#38bdf8; letter-spacing:0.06em; text-transform:uppercase; margin-top:3px;">{d['count']} leveraged &amp; inverse ETFs &middot; week of {d['week_start']} to {d['last_day']}</div>
+  <div style="font-size:11px; font-weight:700; color:#38bdf8; letter-spacing:0.06em; text-transform:uppercase; margin-top:3px;">{d['count']} ETFs &middot; week of {d['week_start']} to {d['last_day']}</div>
 </td></tr>
-<tr><td bgcolor="#090d15" style="padding:10px 12px; background-color:#090d15; border-bottom:1px solid #1e2638;">
+<tr><td style="padding:10px 12px; background-color:#090d15; border-bottom:1px solid #1e2638;">
   <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="table-layout:fixed;"><tr>{kpis}</tr></table>
 </td></tr>
 {''.join(sections)}
-<tr><td bgcolor="#0b0f17" style="padding:16px 18px 20px; font-size:12px; color:{MUTED}; background-color:#0b0f17;">
+<tr><td style="padding:16px 18px 20px; font-size:12px; color:{MUTED}; background-color:#0b0f17;">
   <a style="color:#38bdf8; text-decoration:none; font-weight:700;" href="{SITE}markets.html?tab=flows">Open Fund Flows</a> &nbsp;&middot;&nbsp;
   <a style="color:#38bdf8; text-decoration:none; font-weight:700;" href="{SITE}markets.html?universe=etfs&amp;tab=holdingperiod">Hold Lab (ETFs)</a>
 </td></tr>
