@@ -55,6 +55,9 @@ def fund_label(underlying: str, leverage: str) -> str:
         inner = m.group(1).strip()
         return f" ({inner})" if _TICKER_PAREN.match(inner) or inner == "Spot" else ""
     base = re.sub(r"\s*\(([^)]*)\)", _keep, underlying or "").strip()
+    base = re.sub(r"^(Long|Short|Inverse|Bull|Bear)\s+", "", base, flags=re.I)   # direction comes from leverage
+    if len(base) > 34:                                                           # shorten at a word boundary
+        base = base[:34].rsplit(" ", 1)[0].rstrip(" -/,")
     lev = (leverage or "").strip().lower().replace("x", "")
     try:
         lv = float(lev)
@@ -159,7 +162,7 @@ def _cell(val: str, color: str = TEXT, align: str = "right", bold: bool = False)
 
 
 def _etf_cell(r: dict) -> str:
-    und = html.escape(r["name"][:40])
+    und = html.escape(r["name"])
     return ("<td style=\"padding:7px 4px; text-align:left; border-bottom:1px solid #1e2638;\">"
             f"<a href=\"{SITE}markets.html?tab=flows&amp;flow={html.escape(r['ticker'])}\" style=\"font-family:{MONO}; font-size:13px; font-weight:800; color:#38bdf8; text-decoration:none;\">{html.escape(r['ticker'])}</a>"
             f"<div style=\"font-size:10.5px; color:{MUTED}; margin-top:2px; white-space:normal; line-height:1.3; max-width:132px;\">{und}</div></td>")
@@ -209,14 +212,14 @@ def render(d: dict) -> tuple[str, str, str]:
     at_low, more_a = cap(d["at_low"])
     sections = [
         _section("Key ETFs", "#38bdf8", d["focus"], [week, to_low, to_high]),
-        _section(f"At a 52-week low ({len(d['at_low'])})", DOWN, at_low, [week, off_low, flow], more=more_a),
-        _section("Within 5% of a 52-week low", AMBER, d["near_low"], [to_low, week, flow]),
-        _section("Biggest losers", DOWN, d["losers"], [week, to_low, flow]),
         _section("Biggest gainers", UP, d["gainers"], [week, to_high, flow]),
-        _section(f"New 52-week low, then rebounded ({len(d['bounced'])})", AMBER, bounced, [week, off_low, flow], more=more_b),
         _section(f"New 52-week highs ({len(d['new_highs'])})", UP, highs, [week, to_high, flow], more=more_h),
         _section("Largest 5-day inflows", UP, d["inflows"], [flow, week]),
+        _section(f"New 52-week low, then rebounded ({len(d['bounced'])})", AMBER, bounced, [week, off_low, flow], more=more_b),
         _section("Largest 5-day outflows", DOWN, d["outflows"], [flow, week]),
+        _section("Within 5% of a 52-week low", AMBER, d["near_low"], [to_low, week, flow]),
+        _section(f"At a 52-week low ({len(d['at_low'])})", DOWN, at_low, [week, off_low, flow], more=more_a),
+        _section("Biggest losers", DOWN, d["losers"], [week, to_low, flow]),
     ]
     kpis = (_kpi("Up", str(d["up"]), UP) + _kpi("Down", str(d["down"]), DOWN)
             + _kpi("New lows", str(len(d["new_lows"])), AMBER) + _kpi("At low", str(len(d["at_low"])), DOWN)
@@ -243,9 +246,9 @@ def render(d: dict) -> tuple[str, str, str]:
 </table></td></tr></table></body></html>"""
 
     lines = [subject, ""]
-    for title, key in [("Key ETFs", "focus"), ("Still at a new 52-week low", "at_low"), ("Closest to 52-week low", "near_low"),
-                       ("Losers", "losers"), ("Gainers", "gainers"), ("New 52-week low, then bounced", "bounced"),
-                       ("New 52-week highs", "new_highs")]:
+    for title, key in [("Key ETFs", "focus"), ("Gainers", "gainers"), ("New 52-week highs", "new_highs"),
+                       ("New 52-week low, then rebounded", "bounced"), ("Within 5% of a 52-week low", "near_low"),
+                       ("At a 52-week low", "at_low"), ("Losers", "losers")]:
         lines.append(f"{title}:")
         for r in (d[key] or [])[:TOP_N]:
             gap = f"  {_pct(r['to_low'])} above 52w low" if r.get("to_low") is not None else ""
