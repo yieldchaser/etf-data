@@ -232,6 +232,10 @@
                       class="px-2 py-1 rounded border text-[10px] transition bg-rose-500/10 text-rose-400 border-rose-500/20 hover:bg-rose-500/20"
                       @mouseenter="showTt($event, 'Delete the selected preset')"
                       @mouseleave="hideTt()">Delete</button>
+              <button @click="copyShareLink()"
+                      class="px-2 py-1 rounded border text-[10px] transition bg-cyan-500/10 text-cyan-400 border-cyan-500/20 hover:bg-cyan-500/20"
+                      @mouseenter="showTt($event, 'Copy a link that opens this exact portfolio, benchmark, rebalancing and dates')"
+                      @mouseleave="hideTt()" x-text="shareCopied ? 'Copied' : 'Copy link'">Copy link</button>
             </div>
 
             <div class="w-px h-4 bg-zinc-800 mx-1"></div>
@@ -1752,6 +1756,7 @@ function labApp() {
     invalidTickersWarning: '',
     adjustedStartWarning: '',
     savedPortfolios: {},
+    shareCopied: false,
     selectedPreset: '',
 
     // Backtest results
@@ -1866,6 +1871,13 @@ function labApp() {
         } catch (e) {
           console.warn('Failed to restore active state:', e);
         }
+      }
+
+      // A shared link (?p=SPY:60,GLD:40&b=SPY&r=monthly&s=YYYY-MM-DD&e=YYYY-MM-DD) wins over saved state.
+      if (this._applySharedState(new URLSearchParams(window.location.search))) {
+        // Keep it as the active portfolio and drop the query, so later edits are not undone on reload.
+        try { history.replaceState(null, '', window.location.pathname + window.location.hash); } catch (e) {}
+        this._autoSaveState();
       }
 
       // §10 If the user previously cleared the portfolio (or first-run with no
@@ -1998,7 +2010,7 @@ function labApp() {
       return Object.keys(tickers).length ? { asof: last || '', tickers } : null;
     },
 
-    showTt(el, text) { _showTt(el, text); },
+    showTt(el, text) { _showTt(el && el.getBoundingClientRect ? el : (el?.currentTarget || el?.target), text); },  // accepts an element or an event
     hideTt() { _hideTt(); },
 
     // ── Portfolio helpers ──────────────────────────────────────────────────
@@ -2224,6 +2236,50 @@ function labApp() {
       localStorage.setItem('pl_saved_portfolios', JSON.stringify(this.savedPortfolios));
       this.selectedPreset = '';
       this._autoSaveState();
+    },
+
+    _applySharedState(q) {
+      const rows = (q.get('p') || '').split(',').map(part => {
+        const [t, w] = part.split(':');
+        const ticker = (t || '').trim().toUpperCase();
+        const weight = Number(w);
+        return /^[A-Z0-9.^=-]{1,15}$/.test(ticker) && Number.isFinite(weight) && Math.abs(weight) <= 1000
+          ? { ticker, weight, name: '', first: '' } : null;
+      }).filter(Boolean);
+      if (!rows.length) return false;
+      this.portfolio = rows.slice(0, 50);
+      const isDate = v => /^\d{4}-(0[1-9]|1[0-2])$/.test(v || '');   // the page works in YYYY-MM
+      const b = (q.get('b') || '').trim().toUpperCase();
+      const benchOptions = [...document.querySelectorAll('select[x-model="benchmark"] option')].map(o => o.value);
+      if (benchOptions.includes(b)) this.benchmark = b;
+      const r = q.get('r');
+      if (['none', 'monthly', 'quarterly', 'annual'].includes(r)) this.rebalanceFreq = r;
+      if (isDate(q.get('s'))) this.startDate = q.get('s');
+      if (isDate(q.get('e'))) this.endDate = q.get('e');
+      this.selectedPreset = '';
+      return true;
+    },
+
+    shareLink() {
+      const q = new URLSearchParams();
+      const rows = this.portfolio.filter(r => r && r.ticker && Number.isFinite(Number(r.weight)));
+      q.set('p', rows.map(r => `${r.ticker.toUpperCase().trim()}:${Number(r.weight)}`).join(','));
+      if (this.benchmark) q.set('b', this.benchmark);
+      if (this.rebalanceFreq) q.set('r', this.rebalanceFreq);
+      if (this.startDate) q.set('s', this.startDate);
+      if (this.endDate) q.set('e', this.endDate);
+      return `${window.location.origin}${window.location.pathname}?${q.toString().replace(/%3A/g, ':').replace(/%2C/g, ',')}`;
+    },
+
+    async copyShareLink() {
+      const url = this.shareLink();
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch (e) {
+        window.prompt('Copy this link:', url);
+      }
+      this.shareCopied = true;
+      setTimeout(() => { this.shareCopied = false; }, 1800);
     },
 
     _autoSaveState() {
