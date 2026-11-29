@@ -224,6 +224,42 @@ def _sync_codebase_counts(old_rows: int, new_rows: int, old_dates: int, new_date
         _atomic_write_bytes(tpath, ttext.encode("utf-8"))
 
 
+def _yahoo_total_assets(ticker: str) -> float | None:
+    """Fund net assets in USD as reported to Yahoo Finance (the issuer's latest reported figure)."""
+    import yfinance as yf  # noqa: PLC0415 - optional at import time
+
+    info = yf.Ticker(ticker).info or {}
+    for key in ("totalAssets", "netAssets"):
+        value = info.get(key)
+        if isinstance(value, (int, float)) and np.isfinite(value) and value > 0:
+            return float(value)
+    return None
+
+
+def refresh_aum(summary_rows: list[dict[str, Any]], fetch=_yahoo_total_assets, workers: int = 8) -> int:
+    """Update each fund's aum_m from the reported net assets; keep the previous value when a fetch fails."""
+    from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
+
+    def one(entry: dict[str, Any]) -> tuple[dict[str, Any], float | None]:
+        try:
+            return entry, fetch(entry["ticker"])
+        except Exception:  # noqa: BLE001 - a failed lookup must never block the flow update
+            return entry, None
+
+    changed = 0
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        results = list(pool.map(one, summary_rows))
+    results = [one(entry) if value is None else (entry, value) for entry, value in results]  # one serial retry
+    for entry, value in results:
+        if value is None:
+            continue
+        new_m = round(value / 1_000_000.0, 1)
+        if new_m > 0 and new_m != entry.get("aum_m"):
+            entry["aum_m"] = new_m
+            changed += 1
+    return changed
+
+
 def _evaluate_batch(page: Any, batch_entries: list[dict[str, Any]], start_date: str, end_date: str) -> dict[str, list[dict[str, Any]]]:
     payload = {
         "requests": [
@@ -467,6 +503,11 @@ def update_daily_flows(
                     ]
                 )
                 aggregate_out_rows.append(out_r)
+
+    try:
+        print(f"AUM refreshed from reported net assets for {refresh_aum(summary_rows)} funds")
+    except Exception as exc:  # noqa: BLE001
+        print(f"AUM refresh skipped: {exc}", file=sys.stderr)
 
     summary_json_str = json.dumps(summary_rows, indent=2, ensure_ascii=False)
     _atomic_write_bytes(
