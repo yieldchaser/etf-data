@@ -1578,3 +1578,25 @@ def test_closing_window_in_post_market():
 
 
 
+
+
+# ── Inbox guard: no repeat emails, spacing, daily cap ─────────────────────────
+def test_email_guard_spacing_cap_and_same_day_memory():
+    from scripts.build_macd_scanner import email_guard, MIN_EMAIL_GAP_MIN, DAILY_EMAIL_CAP
+
+    now = dt.datetime(2026, 12, 1, 18, 0, tzinfo=dt.timezone.utc)
+    recent = (now - dt.timedelta(minutes=MIN_EMAIL_GAP_MIN - 30)).isoformat()
+    old = (now - dt.timedelta(minutes=MIN_EMAIL_GAP_MIN + 5)).isoformat()
+    state = {"alerted_today": {"crossovers": ["TQQQ"]}, "signal_emails_today": 1, "last_signal_email_utc": recent}
+
+    alerted, reason, n, _ = email_guard(state, False, now, shock_now=False)
+    assert alerted == {"crossovers": {"TQQQ"}} and n == 1
+    assert "min ago" in reason                                   # too soon: held for the next email
+    assert email_guard(state, False, now, shock_now=True)[1] == ""  # once-a-day shock bypasses spacing
+    assert email_guard({**state, "last_signal_email_utc": old}, False, now, False)[1] == ""
+
+    capped = {**state, "signal_emails_today": DAILY_EMAIL_CAP, "last_signal_email_utc": old}
+    assert "daily cap" in email_guard(capped, False, now, False)[1]
+    assert "daily cap" in email_guard(capped, False, now, True)[1]     # cap holds even for shocks
+
+    assert email_guard(capped, True, now, False) == ({}, "", 0, None)  # new day resets everything

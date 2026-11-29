@@ -63,6 +63,37 @@ ALERT_OUT = ALERT_OUT_MACD
 NY_TZ = ZoneInfo("America/New_York")
 
 
+# Inbox guard for signal emails (closing summary and the once-a-day shock alert are separate).
+MIN_EMAIL_GAP_MIN = 90
+DAILY_EMAIL_CAP = 4
+
+
+def email_guard(prior_state: dict, is_new_day: bool, now_utc: dt.datetime, shock_now: bool) -> tuple[dict, str, int, str | None]:
+    """Inbox guard state for this scan: (alerted_today, throttled_reason, emails_today, last_email_utc).
+
+    alerted_today: signal type -> tickers already emailed today (never re-alerted the same day).
+    throttled_reason: non-empty when a signal email must wait (cap reached or too soon after the last
+    one); a once-a-day market shock bypasses the spacing, never the cap.
+    """
+    if is_new_day:
+        return {}, "", 0, None
+    alerted = {k: set(v) for k, v in (prior_state.get("alerted_today") or {}).items()}
+    emails = int(prior_state.get("signal_emails_today") or 0)
+    last = prior_state.get("last_signal_email_utc")
+    minutes = None
+    if last:
+        try:
+            minutes = (now_utc - dt.datetime.fromisoformat(last)).total_seconds() / 60.0
+        except ValueError:
+            minutes = None
+    reason = ""
+    if emails >= DAILY_EMAIL_CAP:
+        reason = f"daily cap of {DAILY_EMAIL_CAP} signal emails reached"
+    elif minutes is not None and minutes < MIN_EMAIL_GAP_MIN and not shock_now:
+        reason = f"last signal email {minutes:.0f} min ago (< {MIN_EMAIL_GAP_MIN})"
+    return alerted, reason, emails, last
+
+
 def _utcnow() -> dt.datetime:
     """Current UTC time. One seam for the clock so tests can freeze it (scanner behaviour depends
     on the New York session, and a test must not pass or fail by the hour it happens to run)."""
@@ -2267,6 +2298,16 @@ def main() -> None:
     new_breakouts = set(current_breakouts) - prev_breakouts
     new_breakdowns = set(current_breakdowns) - prev_breakdowns
 
+    # Same-day memory: a ticker that already triggered a signal type today never re-alerts for it
+    # that day, however often it flickers in and out between scans (near-24h sessions would
+    # otherwise mail the same name every 30 minutes).
+    alerted_today, _, _, _ = email_guard(prior_state, is_new_day, now_utc, False)
+    new_breakouts -= alerted_today.get("breakouts", set())
+    new_breakdowns -= alerted_today.get("breakdowns", set())
+    new_subzero -= alerted_today.get("subzero", set())
+    new_bear -= alerted_today.get("bear", set())
+    new_crossovers -= alerted_today.get("crossovers", set())
+
     # Market Drawdown & Liquidation Shock Analysis
     severe_drawdowns = [
         s["ticker"]
@@ -2296,6 +2337,11 @@ def main() -> None:
         or (is_market_drawdown_shock and not market_shock_already_sent)
     )
     is_closing_window = session_code in ("PRE_CLOSE", "POST_MARKET")
+
+    # Inbox guard: signal emails at least MIN_EMAIL_GAP_MIN apart and at most DAILY_EMAIL_CAP a day.
+    # Triggers that arrive while throttled are not lost: they stay "new" and ride the next email.
+    shock_now = is_market_drawdown_shock and not market_shock_already_sent
+    _, throttled_reason, signal_emails_today, last_signal_email_utc = email_guard(prior_state, is_new_day, now_utc, shock_now)
     last_daily_close_date = prior_state.get("last_daily_close_date") or prior_state.get("last_preclose_date", "")
 
     print(
@@ -2333,7 +2379,9 @@ def main() -> None:
         should_send = True
         send_reason = "Manual override (--force-send enabled)"
     elif args.send_email:
-        if has_fresh_trigger:
+        if has_fresh_trigger and throttled_reason:
+            print(f"[Alert Engine] Fresh triggers held for the next email: {throttled_reason}.")
+        if has_fresh_trigger and not throttled_reason:
             triggers_summary = []
             if new_breakouts:
                 triggers_summary.append(f"New Breakouts: {sorted(list(new_breakouts))}")
@@ -2438,6 +2486,13 @@ def main() -> None:
         "new_crossovers": sorted(list(new_crossovers)),
         "last_daily_close_date": today_ny if (dispatched and is_closing_window) else last_daily_close_date,
         "last_preclose_date": today_ny if (dispatched and is_closing_window) else last_daily_close_date,
+        "alerted_today": {
+            k: sorted(alerted_today.get(k, set()) | (newset if dispatched and not args.force_send else set()))
+            for k, newset in (("breakouts", new_breakouts), ("breakdowns", new_breakdowns), ("subzero", new_subzero),
+                              ("bear", new_bear), ("crossovers", new_crossovers))
+        },
+        "signal_emails_today": signal_emails_today + (1 if dispatched and has_fresh_trigger and not throttled_reason and not args.force_send else 0),
+        "last_signal_email_utc": now_utc.isoformat() if (dispatched and has_fresh_trigger and not throttled_reason and not args.force_send) else last_signal_email_utc,
         "market_shock_sent_today": True if (dispatched and is_market_drawdown_shock) else (False if is_new_day else prior_state.get("market_shock_sent_today", False)),
         "text_content": text_alert,
         "html_content": html_alert,
