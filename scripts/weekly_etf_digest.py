@@ -19,6 +19,7 @@ import datetime as dt
 import html
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -39,6 +40,30 @@ def _money(v: float) -> str:
 
 def _pct(v: float) -> str:
     return f"{v * 100:+.1f}%"
+
+
+_TICKER_PAREN = re.compile(r"^[A-Z0-9.\-]{1,6}$")
+
+
+def fund_label(underlying: str, leverage: str) -> str:
+    """'Long 3x Semiconductors' / 'Short 3x Semiconductors' / 'Bitcoin (Spot)' for 1x.
+
+    Keeps factual parentheses (tickers such as '(NVDA)', '(Spot)') and drops editorial tags from the
+    catalog such as '(Cycle Downturn)' or '(Single-Stock Tactical Short)'.
+    """
+    def _keep(m: re.Match) -> str:
+        inner = m.group(1).strip()
+        return f" ({inner})" if _TICKER_PAREN.match(inner) or inner == "Spot" else ""
+    base = re.sub(r"\s*\(([^)]*)\)", _keep, underlying or "").strip()
+    lev = (leverage or "").strip().lower().replace("x", "")
+    try:
+        lv = float(lev)
+    except ValueError:
+        return base
+    if lv == 1:
+        return base
+    mag = f"{abs(lv):g}x"
+    return f"{'Short' if lv < 0 else 'Long'} {mag} {base}"
 
 
 def build_digest() -> dict:
@@ -69,14 +94,18 @@ def build_digest() -> dict:
         full_hi = max(hi52, wk_high) if hi52 is not None else None
         inst = catalog.get(ticker, {})
         flow_week = None
+        flow_last = ""
         fpath = FLOWS / f"{ticker}.json"
         if fpath.exists():
             frows = json.loads(fpath.read_text(encoding="utf-8")).get("data") or []
-            vals = [r.get("usd_flow") for r in frows if r.get("date", "") >= week_start and r.get("usd_flow") is not None]
-            flow_week = float(sum(vals)) if vals else None
+            # Latest five reported days (sources report with different lags, so a calendar-week sum
+            # would cover different spans per fund).
+            wk_rows = [r for r in frows if r.get("date", "") <= last_day and r.get("usd_flow") is not None][-5:]
+            flow_week = float(sum(r["usd_flow"] for r in wk_rows)) if wk_rows else None
+            flow_last = wk_rows[-1]["date"] if wk_rows else ""
         rows.append({
             "ticker": ticker,
-            "name": inst.get("underlying") or inst.get("fund_name") or ticker,
+            "name": fund_label(inst.get("underlying") or inst.get("fund_name") or ticker, inst.get("leverage", "")),
             "lev": inst.get("leverage", ""),
             "ret": close / prior_close - 1,
             "close": close,
@@ -87,6 +116,7 @@ def build_digest() -> dict:
             "to_high": (close / full_hi - 1) if full_hi else None,
             "aum": float(inst.get("aum_m") or 0),
             "flow": flow_week,
+            "flow_last": flow_last,
         })
 
     by_ret = sorted(rows, key=lambda r: r["ret"])
@@ -102,9 +132,11 @@ def build_digest() -> dict:
     near_low = sorted([r for r in rows if r["to_low"] is not None and r["to_low"] <= 0.05 and not r["new_low"]],
                       key=lambda r: r["to_low"])
     flows = [r for r in rows if r["flow"] is not None]
+    flow_through = max((r["flow_last"] for r in rows if r.get("flow_last")), default="")
     return {
         "week_start": week_start, "last_day": last_day, "count": len(rows),
         "focus": focus,
+        "flow_through": flow_through,
         "gainers": by_ret[::-1][:TOP_N], "losers": by_ret[:TOP_N],
         "new_lows": sorted([r for r in rows if r["new_low"]], key=lambda r: r["ret"]),
         "at_low": sorted([r for r in rows if r["new_low"] and r["off_wk_low"] <= 0.03], key=lambda r: r["ret"]),
@@ -127,12 +159,10 @@ def _cell(val: str, color: str = TEXT, align: str = "right", bold: bool = False)
 
 
 def _etf_cell(r: dict) -> str:
-    und = html.escape(r["name"][:26])
-    lev = html.escape(r["lev"])
+    und = html.escape(r["name"][:40])
     return ("<td style=\"padding:7px 4px; text-align:left; border-bottom:1px solid #1e2638;\">"
             f"<a href=\"{SITE}markets.html?tab=flows&amp;flow={html.escape(r['ticker'])}\" style=\"font-family:{MONO}; font-size:13px; font-weight:800; color:#38bdf8; text-decoration:none;\">{html.escape(r['ticker'])}</a>"
-            f" <span style=\"font-size:9.5px; font-weight:700; color:#cbd5e1; background:#1e293b; padding:1px 5px; border-radius:3px;\">{lev}</span>"
-            f"<div style=\"font-size:10.5px; color:{MUTED}; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:115px;\">{und}</div></td>")
+            f"<div style=\"font-size:10.5px; color:{MUTED}; margin-top:2px; white-space:normal; line-height:1.3; max-width:132px;\">{und}</div></td>")
 
 
 def _signed(v: float | None, fmt) -> tuple[str, str]:
@@ -151,7 +181,7 @@ def _section(title: str, accent: str, rows: list[dict], cols: list[tuple[str, ca
         table = f"<div style=\"font-size:12px; color:{MUTED}; padding:6px 0;\">None this week.</div>"
     more_html = f"<div style=\"font-size:11px; color:{MUTED}; margin-top:6px;\">+{more} more</div>" if more > 0 else ""
     note_html = f"<div style=\"font-size:11px; color:{MUTED}; margin:2px 0 8px;\">{html.escape(note)}</div>" if note else "<div style=\"height:6px\"></div>"
-    return (f"<tr><td style=\"padding:16px 12px 4px;\">"
+    return (f"<tr><td bgcolor=\"#0b0f17\" style=\"padding:16px 12px 4px; background-color:#0b0f17;\">"
             f"<div style=\"border-left:3px solid {accent}; padding-left:8px; font-size:13px; font-weight:800; color:#ffffff; text-transform:uppercase; letter-spacing:0.04em;\">{html.escape(title)}</div>"
             f"{note_html}{table}{more_html}</td></tr>")
 
@@ -166,7 +196,7 @@ def render(d: dict) -> tuple[str, str, str]:
     pct = lambda key: (lambda r: _signed(r[key], _pct))  # noqa: E731
     week = ("Week", pct("ret"))
     close = ("Close", lambda r: (f"${r['close']:,.2f}", TEXT))
-    flow = ("Week flow", lambda r: _signed(r["flow"], _money))
+    flow = ("5D flow", lambda r: _signed(r["flow"], _money))
     to_low = ("vs 52w low", lambda r: (_pct(r["to_low"]) if r["to_low"] is not None else "-", AMBER if (r["to_low"] or 1) <= 0.05 else TEXT))
     to_high = ("vs 52w high", lambda r: (_pct(r["to_high"]) if r["to_high"] is not None else "-", UP if (r["to_high"] or -1) >= -0.02 else TEXT))
     off_low = ("vs week low", lambda r: (_pct(r["off_wk_low"]), AMBER if r["off_wk_low"] <= 0.03 else UP))
@@ -178,19 +208,15 @@ def render(d: dict) -> tuple[str, str, str]:
     highs, more_h = cap(d["new_highs"])
     at_low, more_a = cap(d["at_low"])
     sections = [
-        _section("Focus: semis + largest leveraged funds", "#38bdf8", d["focus"], [week, to_low, to_high],
-                 "SOXL / SOXS first, then the largest leveraged and inverse funds by assets"),
-        _section(f"Still at a 52-week low ({len(d['at_low'])})", DOWN, at_low, [week, off_low, flow],
-                 "Set a new 52-week low this week and closed within 3% of it", more_a),
-        _section("Closest to a 52-week low", AMBER, d["near_low"], [to_low, week, flow],
-                 "Within 5% of the 52-week low, not yet broken"),
+        _section("Key ETFs", "#38bdf8", d["focus"], [week, to_low, to_high]),
+        _section(f"At a 52-week low ({len(d['at_low'])})", DOWN, at_low, [week, off_low, flow], more=more_a),
+        _section("Within 5% of a 52-week low", AMBER, d["near_low"], [to_low, week, flow]),
         _section("Biggest losers", DOWN, d["losers"], [week, to_low, flow]),
         _section("Biggest gainers", UP, d["gainers"], [week, to_high, flow]),
-        _section(f"Hit a new 52-week low, then bounced ({len(d['bounced'])})", AMBER, bounced, [week, off_low, flow],
-                 "Ranked by rebound from the week's low", more_b),
-        _section(f"New 52-week highs ({len(d['new_highs'])})", UP, highs, [week, to_high, flow], "", more_h),
-        _section("Largest weekly inflows", UP, d["inflows"], [flow, week]),
-        _section("Largest weekly outflows", DOWN, d["outflows"], [flow, week]),
+        _section(f"New 52-week low, then rebounded ({len(d['bounced'])})", AMBER, bounced, [week, off_low, flow], more=more_b),
+        _section(f"New 52-week highs ({len(d['new_highs'])})", UP, highs, [week, to_high, flow], more=more_h),
+        _section("Largest 5-day inflows", UP, d["inflows"], [flow, week]),
+        _section("Largest 5-day outflows", DOWN, d["outflows"], [flow, week]),
     ]
     kpis = (_kpi("Up", str(d["up"]), UP) + _kpi("Down", str(d["down"]), DOWN)
             + _kpi("New lows", str(len(d["new_lows"])), AMBER) + _kpi("At low", str(len(d["at_low"])), DOWN)
@@ -198,33 +224,32 @@ def render(d: dict) -> tuple[str, str, str]:
     html_body = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>Weekly ETF digest</title></head>
-<body style="margin:0; padding:0; background-color:#080c14; color:#e2e8f0; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color:#080c14;"><tr><td align="center" style="padding:16px 2px;">
-<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width:680px; background-color:#0b0f17; border:1px solid #1e2638; border-radius:8px; overflow:hidden;">
+<body bgcolor="#080c14" style="margin:0; padding:0; background-color:#080c14; color:#e2e8f0; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#080c14" style="background-color:#080c14;"><tr><td align="center" bgcolor="#080c14" style="padding:16px 2px; background-color:#080c14;">
+<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#0b0f17" style="max-width:680px; background-color:#0b0f17; border:1px solid #1e2638; border-radius:8px; overflow:hidden;">
 <tr><td style="height:4px; background:linear-gradient(90deg, #38bdf8, #22d3ee); line-height:4px; font-size:4px;">&nbsp;</td></tr>
-<tr><td style="padding:18px 18px 14px; border-bottom:1px solid #1e2638; background-color:#0f172a;">
+<tr><td bgcolor="#0f172a" style="padding:18px 18px 14px; border-bottom:1px solid #1e2638; background-color:#0f172a;">
   <div style="font-size:16px; font-weight:800; color:#ffffff; letter-spacing:0.04em; text-transform:uppercase;">Conviction Labs &middot; Weekly ETF Digest</div>
   <div style="font-size:11px; font-weight:700; color:#38bdf8; letter-spacing:0.06em; text-transform:uppercase; margin-top:3px;">{d['count']} leveraged &amp; inverse ETFs &middot; week of {d['week_start']} to {d['last_day']}</div>
-  <div style="font-size:11px; color:#cbd5e1; margin-top:8px;">Prices and flows as reported &middot; 52-week range uses daily highs and lows</div>
 </td></tr>
-<tr><td style="padding:10px 12px; background-color:#090d15; border-bottom:1px solid #1e2638;">
+<tr><td bgcolor="#090d15" style="padding:10px 12px; background-color:#090d15; border-bottom:1px solid #1e2638;">
   <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="table-layout:fixed;"><tr>{kpis}</tr></table>
 </td></tr>
 {''.join(sections)}
-<tr><td style="padding:16px 18px 20px; font-size:12px; color:{MUTED};">
+<tr><td bgcolor="#0b0f17" style="padding:16px 18px 20px; font-size:12px; color:{MUTED}; background-color:#0b0f17;">
   <a style="color:#38bdf8; text-decoration:none; font-weight:700;" href="{SITE}markets.html?tab=flows">Open Fund Flows</a> &nbsp;&middot;&nbsp;
   <a style="color:#38bdf8; text-decoration:none; font-weight:700;" href="{SITE}markets.html?universe=etfs&amp;tab=holdingperiod">Hold Lab (ETFs)</a>
 </td></tr>
 </table></td></tr></table></body></html>"""
 
     lines = [subject, ""]
-    for title, key in [("Focus", "focus"), ("Still at a new 52-week low", "at_low"), ("Closest to 52-week low", "near_low"),
+    for title, key in [("Key ETFs", "focus"), ("Still at a new 52-week low", "at_low"), ("Closest to 52-week low", "near_low"),
                        ("Losers", "losers"), ("Gainers", "gainers"), ("New 52-week low, then bounced", "bounced"),
                        ("New 52-week highs", "new_highs")]:
         lines.append(f"{title}:")
         for r in (d[key] or [])[:TOP_N]:
             gap = f"  {_pct(r['to_low'])} above 52w low" if r.get("to_low") is not None else ""
-            lines.append(f"  {r['ticker']:6} {_pct(r['ret']):>8}  {r['name'][:30]} {r['lev']}{gap}")
+            lines.append(f"  {r['ticker']:6} {_pct(r['ret']):>8}  {r['name'][:34]}{gap}")
         if not d[key]:
             lines.append("  none")
         lines.append("")
