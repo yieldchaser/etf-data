@@ -223,6 +223,32 @@ def build(source: str, output_dir: Path, config_path: Path) -> None:
         movers_rank_max=(cfg.motion or MotionConfig()).relevance_rank,
         top_n=cfg.history.changelog_top_n,
     )
+    # Steady rank + price trends (3M / 6M) for the Changes tab. Prices come from
+    # the committed stock-detail files (refreshed later in the same CI job).
+    _details_dir = Path(output_dir) / "details"
+    if not _details_dir.is_dir():
+        _details_dir = _REPO_ROOT / "docs" / "data" / "details"
+
+    def _detail_prices(ticker: str):
+        f = _details_dir / f"{ticker}.json"
+        if not f.is_file():
+            return None
+        try:
+            from .fetch_stock_details import load_detail_payload  # noqa: PLC0415
+            return sorted(load_detail_payload(f).get("prices") or [])
+        except Exception:  # noqa: BLE001 - a bad file only drops that name
+            return None
+
+    try:
+        _steady = hist.steady_trends(historical, _detail_prices, windows=(90, 180),
+                                     rank_max=(cfg.motion or MotionConfig()).relevance_rank,
+                                     top_n=cfg.history.changelog_top_n)
+        chg["steady"] = _steady["windows"]
+        print("  steady trends: " + ", ".join(
+            f"{w}d +{v['counts']['rising']}/-{v['counts']['falling']}" for w, v in _steady["windows"].items()))
+    except Exception as e:  # noqa: BLE001 - never block the site build on this panel
+        print(f"  steady trends: skipped ({e})")
+        chg["steady"] = {}
 
     # Enrich leaderboard with temporal fields
     if not streaks.empty:

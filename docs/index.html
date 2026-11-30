@@ -2620,6 +2620,81 @@
       </template>
     </div>
 
+    <!-- Steady trends: rank AND price moving the same way over 3 / 6 months (own window, not the period buttons above) -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2" id="chg-steady">
+      <div class="min-w-0">
+        <div class="text-[12px] font-semibold text-zinc-100">Steady trends · rank and price</div>
+        <div class="text-[10.5px] font-mono" style="color: var(--text-3)"
+             x-text="steadyPanels.since ? `${steadyPanels.since} → ${changelog.today} · 6 equal steps · own window, not the period buttons above` : 'Builds once the site has enough daily history'"></div>
+      </div>
+      <div class="flex border rounded overflow-hidden shrink-0" style="border-color: rgba(255,255,255,0.08); background: rgba(0,0,0,0.25)">
+        <template x-for="w in [90, 180]" :key="w">
+          <button type="button" @click="steadyWindow = w"
+                  :style="steadyWindow === w ? 'background: rgba(34,211,238,0.15); color: var(--cyan);' : 'color: rgba(255,255,255,0.45);'"
+                  class="px-2.5 py-1 text-[10px] font-mono leading-none hover:text-zinc-300 transition cursor-pointer select-none"
+                  x-text="w === 90 ? '3M' : '6M'"></button>
+        </template>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+      <template x-for="P in steadyPanels.panels" :key="P.id">
+        <div class="chg-panel" :class="'tone-' + P.tone">
+          <div class="chg-head">
+            <span class="chg-dot"></span>
+            <span class="chg-title" x-text="P.title"></span>
+            <span class="chg-count font-mono" x-text="P.count"></span>
+            <span class="chg-hint" x-text="P.hint"></span>
+          </div>
+          <div class="overflow-x-auto scrollbar flex-1">
+            <table class="w-full text-left border-collapse chg-table">
+              <thead>
+                <tr>
+                  <th class="pl-3">Ticker</th>
+                  <th class="hidden sm:table-cell">Company</th>
+                  <th class="text-right chg-key">Rank</th>
+                  <th class="text-right chg-key">Price</th>
+                  <th class="text-right pr-3">Funds</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="r in P.rows" :key="r.ticker">
+                  <tr class="chg-row" @click="window.open(`stock.html?t=${encodeURIComponent(r.ticker)}`, '_self')">
+                    <td class="pl-3">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span x-show="isPinned(r.ticker)" style="color: var(--cyan)">★</span>
+                        <span class="font-mono font-semibold text-zinc-200" x-text="r.ticker"></span>
+                      </div>
+                    </td>
+                    <td class="hidden sm:table-cell truncate max-w-[200px]" style="color: var(--text-2)" x-text="r.company || '—'"></td>
+                    <td class="text-right font-mono whitespace-nowrap" :title="`${r.company} · rank by step: ${r.pathTip}`">
+                      <span style="color: var(--text-3)" x-text="'#' + r.rank_then"></span>
+                      <span class="chg-arrow">→</span>
+                      <span :style="`color: ${toneColor(P.tone === 'up' ? 1 : -1)}`" x-text="r.rank_now != null ? '#' + r.rank_now : 'off'"></span>
+                    </td>
+                    <td class="text-right font-mono whitespace-nowrap" :style="`color: ${toneColor(Math.sign(r.price_ret || 0))}`" x-text="r.priceTxt"></td>
+                    <td class="text-right font-mono whitespace-nowrap pr-3">
+                      <span style="color: var(--text-3)" x-text="r.funds_then ?? '—'"></span>
+                      <span class="chg-arrow">→</span>
+                      <span class="text-zinc-300" x-text="r.funds_now ?? '—'"></span>
+                    </td>
+                  </tr>
+                </template>
+                <tr x-show="!P.rows.length">
+                  <td colspan="5" class="px-3 py-8 text-center text-[11px] select-none" style="color: var(--text-3)">No name met the rule in this window</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="chg-foot flex items-center justify-end gap-3" x-show="steadyPanels.panels.some(Q => Q.total > 15)">
+            <span x-show="P.count > P.rows.length" x-text="`Top ${P.rows.length} of ${P.count}`"></span>
+            <span x-show="steadyExpanded && P.count <= P.rows.length" x-text="`All ${P.count}`"></span>
+            <button type="button" class="chg-more" @click.stop="steadyExpanded = !steadyExpanded"
+                    x-text="steadyExpanded ? 'Show top 15' : 'Show all'"></button>
+          </div>
+        </div>
+      </template>
+    </div>
+
     <!-- Paired panels: building on the left, breaking on the right -->
     <template x-for="pair in changesLayout" :key="pair[0].id">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3" :id="'chg-' + pair[0].id">
@@ -2843,6 +2918,28 @@ function app() {
     _changesPeriodTimer: null,
     // Pair-level "show all": both panels of a row expand together so the row stays symmetrical.
     changesExpanded: {},
+    steadyWindow: 180,
+    steadyExpanded: false,
+    get steadyPanels() {
+      const w = this.changelog?.steady?.[String(this.steadyWindow)] || null;
+      const label = this.steadyWindow === 90 ? '3 months' : '6 months';
+      const mk = (id, title, tone, hint) => {
+        const all = (w?.[id] || []).map(r => ({
+          ...r,
+          pathTip: (r.path || []).map(v => '#' + v).join(' → '),
+          priceTxt: r.price_ret == null ? '—' : `${r.price_ret >= 0 ? '+' : ''}${(r.price_ret * 100).toFixed(1)}%`,
+        }));
+        return { id, title, tone, hint, total: all.length, count: w?.counts?.[id] ?? 0,
+                 rows: this.steadyExpanded ? all : all.slice(0, 15) };
+      };
+      return {
+        since: w?.since || null, label,
+        panels: [
+          mk('rising', 'Rising steadily', 'up', `Rank better in 3+ of 5 steps, worse in at most 1, over ${label} · price up over the window and its second half · now in the top 300`),
+          mk('falling', 'Falling steadily', 'down', `Rank worse in 3+ of 5 steps, better in at most 1, over ${label} · price down over the window and its second half · was in the top 300`),
+        ],
+      };
+    },
     toggleChangesPair(pairKey) { this.changesExpanded = { ...this.changesExpanded, [pairKey]: !this.changesExpanded[pairKey] }; },
     changesSort: Object.fromEntries(['funds_added', 'funds_lost', 'hc_entered', 'hc_exited', 'burst', 'crater',
       'climbers', 'fallers', 'new', 'exits'].map(k => [k, { key: '', dir: '' }])),

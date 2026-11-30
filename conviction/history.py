@@ -450,6 +450,164 @@ def changelog(
     return out
 
 
+def _price_on_or_before(prices: list, day: str) -> float | None:
+    """Last close dated on or before `day` (prices sorted ascending as [[YYYY-MM-DD, close], ...])."""
+    best = None
+    for d, c in prices:
+        if d > day:
+            break
+        if c is not None and c == c and c > 0:
+            best = float(c)
+    return best
+
+
+def steady_trends(
+    historical: dict[pd.Timestamp, pd.DataFrame],
+    price_lookup,
+    windows: Iterable[int] = (90, 180),
+    *,
+    rank_max: int = 300,
+    segments: int = 6,
+    min_steps: int = 3,
+    max_against: int = 1,
+    max_setback: float = 1.25,
+    min_factor: float = 1.25,
+    min_rank_move: int = 10,
+    max_step_share: float = 0.7,
+    top_n: int = 60,
+) -> dict:
+    """
+    Names whose conviction rank moved steadily over the window AND whose share
+    price moved the same way.
+
+    The daily leaderboards inside each window are cut into `segments` equal
+    time slices; a name's rank in a slice is its median daily rank there (it
+    must be on the board for at least half of each slice's days).
+
+        rising   slice ranks improve in >= min_steps of the steps and worsen
+                 in at most `max_against` (flat steps count neither way), no
+                 step worsens by more than `max_setback`x, rank now <= rank_max,
+                 last slice >= min_factor x better than the first and by
+                 >= min(min_rank_move, the better of the two ranks) places
+                 (so #5 -> #12 counts at the top of the board), and no single step carries more than
+                 `max_step_share` of the whole move (a one-off jump is not a
+                 trend); price up over the window AND over its second half.
+        falling  the mirror: first slice <= rank_max, ranks worsen steadily,
+                 price down over the window AND over its second half.
+
+    `price_lookup(ticker)` returns [[date, close], ...] ascending, or None;
+    names without a price on both ends are left out. Ordered by the size of
+    the rank move (log ratio), as changelog() does.
+    """
+    dates = sorted(historical.keys())
+    out: dict = {"today": dates[-1].strftime("%Y-%m-%d") if dates else None, "windows": {}}
+    if len(dates) < segments * 2:
+        for w in windows:
+            out["windows"][str(w)] = {"since": None, "counts": {"rising": 0, "falling": 0}, "rising": [], "falling": []}
+        return out
+    today = dates[-1]
+    latest = historical[today]
+    latest = latest[latest["etf_count"].fillna(0) > 0] if "etf_count" in latest.columns else latest
+    latest = latest.drop_duplicates("ticker").set_index("ticker")
+
+    def _ranks(d):
+        lb = historical[d]
+        lb = lb[lb["etf_count"].fillna(0) > 0] if "etf_count" in lb.columns else lb
+        return lb.drop_duplicates("ticker").set_index("ticker")
+
+    for w in windows:
+        start_target = today - pd.Timedelta(days=int(w))
+        win = [d for d in dates if d >= start_target]
+        if len(win) < segments * 2:
+            out["windows"][str(w)] = {"since": None, "counts": {"rising": 0, "falling": 0}, "rising": [], "falling": []}
+            continue
+        t0, t1 = win[0], win[-1]
+        span = (t1 - t0) / segments
+        slices: list[list[pd.Timestamp]] = [[] for _ in range(segments)]
+        for d in win:
+            slices[min(segments - 1, int((d - t0) / span))].append(d)
+        # "funds then" = the name's fund count on its first day in the first slice
+        first_seen: dict = {}
+        for d in slices[0]:
+            fr_d = _ranks(d)
+            for t in fr_d.index.difference(list(first_seen)):
+                first_seen[t] = fr_d.loc[t]
+        panel = pd.concat({d: _ranks(d)["leaderboard_rank"] for d in win}, axis=1)
+        med = []
+        for sl in slices:
+            block = panel[sl]
+            enough = block.notna().sum(axis=1) >= max(1, (len(sl) + 1) // 2)
+            med.append(block.median(axis=1).where(enough))
+        M = pd.concat(med, axis=1)
+        M = M[M.notna().all(axis=1)]
+        steps = M.diff(axis=1).iloc[:, 1:]          # negative = rank improved
+        ratio = M.shift(-1, axis=1).iloc[:, :-1].values / M.iloc[:, :-1].values   # next / previous
+        first, last = M.iloc[:, 0], M.iloc[:, -1]
+        rank_now = latest["leaderboard_rank"].reindex(M.index)
+        up_steps = (steps < 0).sum(axis=1)
+        down_steps = (steps > 0).sum(axis=1)
+        worst_setback_up = pd.Series(ratio.max(axis=1), index=M.index)      # rising: largest worsening ratio
+        worst_setback_down = pd.Series((1 / ratio).max(axis=1), index=M.index)
+        moved = (first - last).abs() >= np.minimum(min_rank_move, np.minimum(first, last))
+        logstep = np.abs(np.log(M.shift(-1, axis=1).iloc[:, :-1].values / M.iloc[:, :-1].values))
+        total = np.abs(np.log(first / last)).replace(0, np.nan)
+        spread = pd.Series(logstep.max(axis=1), index=M.index) / total <= max_step_share
+        moved = moved & spread
+        rising_c = M.index[(up_steps >= min_steps) & (down_steps <= max_against) & (worst_setback_up <= max_setback) & (rank_now <= rank_max)
+                           & (first / last >= min_factor) & moved]
+        falling_c = M.index[(down_steps >= min_steps) & (up_steps <= max_against) & (worst_setback_down <= max_setback) & (first <= rank_max)
+                            & (last / first >= min_factor) & moved]
+
+        d0, dmid, d1 = t0.strftime("%Y-%m-%d"), (t0 + (t1 - t0) / 2).strftime("%Y-%m-%d"), t1.strftime("%Y-%m-%d")
+
+        def _price_moves(t):
+            prices = price_lookup(t)
+            if not prices:
+                return None
+            p0, pm, p1 = (_price_on_or_before(prices, x) for x in (d0, dmid, d1))
+            if not (p0 and pm and p1):
+                return None
+            return p1 / p0 - 1, p1 / pm - 1
+
+        def _rec(t, pr):
+            lr_now = latest.loc[t] if t in latest.index else None
+            fr = first_seen.get(t)
+
+            def _i(v):
+                return None if v is None or pd.isna(v) else int(round(float(v)))
+            return {
+                "ticker": str(t),
+                "company": "" if lr_now is None or pd.isna(lr_now.get("company")) else str(lr_now.get("company")),
+                "rank_then": _i(first[t]), "rank_now": _i(rank_now[t]),
+                "path": [_i(v) for v in M.loc[t].tolist()],
+                "price_ret": round(float(pr[0]), 4), "price_ret_recent": round(float(pr[1]), 4),
+                "funds_then": _i(fr.get("etf_count")) if fr is not None else None,
+                "funds_now": _i(lr_now.get("etf_count")) if lr_now is not None else None,
+                "score_now": None if lr_now is None or pd.isna(lr_now.get("final_score")) else round(float(lr_now.get("final_score")), 1),
+                "_lr": float(np.log(first[t] / last[t])),
+            }
+
+        rising, falling = [], []
+        for t in rising_c:
+            pr = _price_moves(t)
+            if pr and pr[0] > 0 and pr[1] > 0:
+                rising.append(_rec(t, pr))
+        for t in falling_c:
+            pr = _price_moves(t)
+            if pr and pr[0] < 0 and pr[1] < 0:
+                falling.append(_rec(t, pr))
+        rising.sort(key=lambda r: -r["_lr"])
+        falling.sort(key=lambda r: r["_lr"])
+        for r in rising + falling:
+            r.pop("_lr")
+        out["windows"][str(w)] = {
+            "since": d0,
+            "counts": {"rising": len(rising), "falling": len(falling)},
+            "rising": rising[:top_n], "falling": falling[:top_n],
+        }
+    return out
+
+
 def _quality_etfs_from_config(cfg: Config) -> frozenset[str]:
     """Quality-tier ETF tickers straight from config.yaml (single source of
     truth). The old hardcoded {COWZ, CALF, SPHQ} silently ignored five
