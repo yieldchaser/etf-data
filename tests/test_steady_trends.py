@@ -91,3 +91,14 @@ def test_top_of_board_slide_counts_and_zigzag_does_not():
     out = steady_trends(boards, lambda t: px.get(t), windows=(180,))["windows"]["180"]
     assert [r["ticker"] for r in out["falling"]] == ["SLIDE5"]
     assert out["rising"] == []
+
+
+def test_all_ranks_view_needs_two_funds():
+    boards = _boards({"DEEP": _lin(3000, 700)})
+    for d, lb in boards.items():
+        lb["etf_count"] = 1
+    px = lambda t: _prices(10, 20)
+    capped = steady_trends(boards, px, windows=(180,))["windows"]["180"]["rising"]
+    deep1 = steady_trends(boards, px, windows=(180,), rank_max=10**9)["windows"]["180"]["rising"]
+    deep2 = steady_trends(boards, px, windows=(180,), rank_max=10**9, min_funds=2)["windows"]["180"]["rising"]
+    assert capped == [] and [r["ticker"] for r in deep1] == ["DEEP"] and deep2 == []
