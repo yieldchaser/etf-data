@@ -474,6 +474,7 @@ def steady_trends(
     min_factor: float = 1.25,
     min_rank_move: int = 10,
     max_step_share: float = 0.7,
+    min_funds: int = 0,
     top_n: int = 60,
 ) -> dict:
     """
@@ -494,6 +495,10 @@ def steady_trends(
                  trend); price up over the window AND over its second half.
         falling  the mirror: first slice <= rank_max, ranks worsen steadily,
                  price down over the window AND over its second half.
+
+    `min_funds` (used for the all-ranks view) keeps a rising name only when at
+    least that many funds hold it now, and a falling name only when that many
+    held it at the start: a rank carried by one fund's position is thin.
 
     `price_lookup(ticker)` returns [[date, close], ...] ascending, or None;
     names without a price on both ends are left out. Ordered by the size of
@@ -591,11 +596,15 @@ def steady_trends(
         for t in rising_c:
             pr = _price_moves(t)
             if pr and pr[0] > 0 and pr[1] > 0:
-                rising.append(_rec(t, pr))
+                rec = _rec(t, pr)
+                if (rec["funds_now"] or 0) >= min_funds:
+                    rising.append(rec)
         for t in falling_c:
             pr = _price_moves(t)
             if pr and pr[0] < 0 and pr[1] < 0:
-                falling.append(_rec(t, pr))
+                rec = _rec(t, pr)
+                if (rec["funds_then"] or 0) >= min_funds:
+                    falling.append(rec)
         rising.sort(key=lambda r: -r["_lr"])
         falling.sort(key=lambda r: r["_lr"])
         for r in rising + falling:

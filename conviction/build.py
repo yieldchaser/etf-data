@@ -244,11 +244,19 @@ def build(source: str, output_dir: Path, config_path: Path) -> None:
                                      rank_max=(cfg.motion or MotionConfig()).relevance_rank,
                                      top_n=cfg.history.changelog_top_n)
         chg["steady"] = _steady["windows"]
+        # Same rule with no rank limit, for names held by 2+ funds (the "All ranks" view)
+        _steady_all = hist.steady_trends(historical, _detail_prices, windows=(90, 180),
+                                         rank_max=10**9, min_funds=2,
+                                         top_n=cfg.history.changelog_top_n)
+        chg["steady_all"] = _steady_all["windows"]
         print("  steady trends: " + ", ".join(
-            f"{w}d +{v['counts']['rising']}/-{v['counts']['falling']}" for w, v in _steady["windows"].items()))
+            f"{w}d +{v['counts']['rising']}/-{v['counts']['falling']}" for w, v in _steady["windows"].items())
+            + " · all ranks: " + ", ".join(
+            f"{w}d +{v['counts']['rising']}/-{v['counts']['falling']}" for w, v in _steady_all["windows"].items()))
     except Exception as e:  # noqa: BLE001 - never block the site build on this panel
         print(f"  steady trends: skipped ({e})")
         chg["steady"] = {}
+        chg["steady_all"] = {}
 
     # Enrich leaderboard with temporal fields
     if not streaks.empty:

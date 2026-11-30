@@ -2627,13 +2627,23 @@
         <div class="text-[10.5px] font-mono" style="color: var(--text-3)"
              x-text="steadyPanels.since ? `${steadyPanels.since} → ${changelog.today} · 6 equal steps · own window, not the period buttons above` : 'Builds once the site has enough daily history'"></div>
       </div>
-      <div class="flex border rounded overflow-hidden shrink-0" style="border-color: rgba(255,255,255,0.08); background: rgba(0,0,0,0.25)">
+      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex border rounded overflow-hidden" style="border-color: rgba(255,255,255,0.08); background: rgba(0,0,0,0.25)">
+        <template x-for="opt in [false, true]" :key="String(opt)">
+          <button type="button" @click="steadyAllRanks = opt"
+                  :style="steadyAllRanks === opt ? 'background: rgba(34,211,238,0.15); color: var(--cyan);' : 'color: rgba(255,255,255,0.45);'"
+                  class="px-2.5 py-1 text-[10px] font-mono leading-none hover:text-zinc-300 transition cursor-pointer select-none"
+                  x-text="opt ? 'All ranks' : 'Top 300'"></button>
+        </template>
+      </div>
+      <div class="flex border rounded overflow-hidden" style="border-color: rgba(255,255,255,0.08); background: rgba(0,0,0,0.25)">
         <template x-for="w in [90, 180]" :key="w">
           <button type="button" @click="steadyWindow = w"
                   :style="steadyWindow === w ? 'background: rgba(34,211,238,0.15); color: var(--cyan);' : 'color: rgba(255,255,255,0.45);'"
                   class="px-2.5 py-1 text-[10px] font-mono leading-none hover:text-zinc-300 transition cursor-pointer select-none"
                   x-text="w === 90 ? '3M' : '6M'"></button>
         </template>
+      </div>
       </div>
     </div>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
@@ -2919,9 +2929,10 @@ function app() {
     // Pair-level "show all": both panels of a row expand together so the row stays symmetrical.
     changesExpanded: {},
     steadyWindow: 180,
+    steadyAllRanks: false,
     steadyExpanded: false,
     get steadyPanels() {
-      const w = this.changelog?.steady?.[String(this.steadyWindow)] || null;
+      const w = this.changelog?.[this.steadyAllRanks ? 'steady_all' : 'steady']?.[String(this.steadyWindow)] || null;
       const label = this.steadyWindow === 90 ? '3 months' : '6 months';
       const mk = (id, title, tone, hint) => {
         const all = (w?.[id] || []).map(r => ({
@@ -2935,8 +2946,8 @@ function app() {
       return {
         since: w?.since || null, label,
         panels: [
-          mk('rising', 'Rising steadily', 'up', `Rank better in 3+ of 5 steps, worse in at most 1, over ${label} · price up over the window and its second half · now in the top 300`),
-          mk('falling', 'Falling steadily', 'down', `Rank worse in 3+ of 5 steps, better in at most 1, over ${label} · price down over the window and its second half · was in the top 300`),
+          mk('rising', 'Rising steadily', 'up', `Rank better in 3+ of 5 steps, worse in at most 1, over ${label} · price up over the window and its second half · ${this.steadyAllRanks ? 'any rank, held by 2+ funds now' : 'now in the top 300'}`),
+          mk('falling', 'Falling steadily', 'down', `Rank worse in 3+ of 5 steps, better in at most 1, over ${label} · price down over the window and its second half · ${this.steadyAllRanks ? 'any rank, held by 2+ funds at the start' : 'was in the top 300'}`),
         ],
       };
     },
