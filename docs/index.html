@@ -2650,7 +2650,7 @@
               <thead>
                 <tr>
                   <th class="pl-3">Ticker</th>
-                  <th>Company</th>
+                  <th class="hidden sm:table-cell">Company</th>
                   <th class="text-right chg-key">Rank</th>
                   <th class="text-right chg-key">Price</th>
                   <th class="text-right pr-3">Funds</th>
@@ -2665,8 +2665,8 @@
                         <span class="font-mono font-semibold text-zinc-200" x-text="r.ticker"></span>
                       </div>
                     </td>
-                    <td class="truncate max-w-[200px]" style="color: var(--text-2)" x-text="r.company || '—'"></td>
-                    <td class="text-right font-mono whitespace-nowrap" :title="`Rank by step: ${r.pathTip}`">
+                    <td class="hidden sm:table-cell truncate max-w-[200px]" style="color: var(--text-2)" x-text="r.company || '—'"></td>
+                    <td class="text-right font-mono whitespace-nowrap" :title="`${r.company} · rank by step: ${r.pathTip}`">
                       <span style="color: var(--text-3)" x-text="'#' + r.rank_then"></span>
                       <span class="chg-arrow">→</span>
                       <span :style="`color: ${toneColor(P.tone === 'up' ? 1 : -1)}`" x-text="r.rank_now != null ? '#' + r.rank_now : 'off'"></span>
