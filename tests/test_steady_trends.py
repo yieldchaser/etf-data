@@ -80,3 +80,14 @@ def test_one_cliff_with_small_wiggles_is_not_steady():
     boards = _boards({"CLIFF": lambda i, n: path[min(5, i * 6 // n)]})
     out = steady_trends(boards, lambda t: _prices(10, 20), windows=(180,))
     assert out["windows"]["180"]["rising"] == []
+
+
+def test_top_of_board_slide_counts_and_zigzag_does_not():
+    slide = [5, 9, 10, 12, 12, 12]              # MU-like: #5 -> #12, flat at the end, price falling
+    zig = [200, 120, 180, 90, 150, 60]          # two steps against the trend
+    boards = _boards({"SLIDE5": lambda i, n: slide[min(5, i * 6 // n)],
+                      "ZIG": lambda i, n: zig[min(5, i * 6 // n)]})
+    px = {"SLIDE5": _prices(100, 60), "ZIG": _prices(10, 20)}
+    out = steady_trends(boards, lambda t: px.get(t), windows=(180,))["windows"]["180"]
+    assert [r["ticker"] for r in out["falling"]] == ["SLIDE5"]
+    assert out["rising"] == []

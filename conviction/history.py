@@ -468,11 +468,12 @@ def steady_trends(
     *,
     rank_max: int = 300,
     segments: int = 6,
-    min_steps: int = 4,
+    min_steps: int = 3,
+    max_against: int = 1,
     max_setback: float = 1.25,
     min_factor: float = 1.25,
     min_rank_move: int = 10,
-    max_step_share: float = 0.5,
+    max_step_share: float = 0.7,
     top_n: int = 60,
 ) -> dict:
     """
@@ -483,10 +484,12 @@ def steady_trends(
     time slices; a name's rank in a slice is its median daily rank there (it
     must be on the board for at least half of each slice's days).
 
-        rising   slice ranks improve in >= min_steps of the steps, no step
-                 worsens by more than `max_setback`x, rank now <= rank_max,
+        rising   slice ranks improve in >= min_steps of the steps and worsen
+                 in at most `max_against` (flat steps count neither way), no
+                 step worsens by more than `max_setback`x, rank now <= rank_max,
                  last slice >= min_factor x better than the first and by
-                 >= min_rank_move places, and no single step carries more than
+                 >= min(min_rank_move, the better of the two ranks) places
+                 (so #5 -> #12 counts at the top of the board), and no single step carries more than
                  `max_step_share` of the whole move (a one-off jump is not a
                  trend); price up over the window AND over its second half.
         falling  the mirror: first slice <= rank_max, ranks worsen steadily,
@@ -545,14 +548,14 @@ def steady_trends(
         down_steps = (steps > 0).sum(axis=1)
         worst_setback_up = pd.Series(ratio.max(axis=1), index=M.index)      # rising: largest worsening ratio
         worst_setback_down = pd.Series((1 / ratio).max(axis=1), index=M.index)
-        moved = (first - last).abs() >= min_rank_move
+        moved = (first - last).abs() >= np.minimum(min_rank_move, np.minimum(first, last))
         logstep = np.abs(np.log(M.shift(-1, axis=1).iloc[:, :-1].values / M.iloc[:, :-1].values))
         total = np.abs(np.log(first / last)).replace(0, np.nan)
         spread = pd.Series(logstep.max(axis=1), index=M.index) / total <= max_step_share
         moved = moved & spread
-        rising_c = M.index[(up_steps >= min_steps) & (worst_setback_up <= max_setback) & (rank_now <= rank_max)
+        rising_c = M.index[(up_steps >= min_steps) & (down_steps <= max_against) & (worst_setback_up <= max_setback) & (rank_now <= rank_max)
                            & (first / last >= min_factor) & moved]
-        falling_c = M.index[(down_steps >= min_steps) & (worst_setback_down <= max_setback) & (first <= rank_max)
+        falling_c = M.index[(down_steps >= min_steps) & (up_steps <= max_against) & (worst_setback_down <= max_setback) & (first <= rank_max)
                             & (last / first >= min_factor) & moved]
 
         d0, dmid, d1 = t0.strftime("%Y-%m-%d"), (t0 + (t1 - t0) / 2).strftime("%Y-%m-%d"), t1.strftime("%Y-%m-%d")

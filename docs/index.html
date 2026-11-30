@@ -2935,8 +2935,8 @@ function app() {
       return {
         since: w?.since || null, label,
         panels: [
-          mk('rising', 'Rising steadily', 'up', `Rank improved in 4+ of 5 steps over ${label} · price up over the window and its second half · now in the top 300`),
-          mk('falling', 'Falling steadily', 'down', `Rank worsened in 4+ of 5 steps over ${label} · price down over the window and its second half · was in the top 300`),
+          mk('rising', 'Rising steadily', 'up', `Rank better in 3+ of 5 steps, worse in at most 1, over ${label} · price up over the window and its second half · now in the top 300`),
+          mk('falling', 'Falling steadily', 'down', `Rank worse in 3+ of 5 steps, better in at most 1, over ${label} · price down over the window and its second half · was in the top 300`),
         ],
       };
     },
