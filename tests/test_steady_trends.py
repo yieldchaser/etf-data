@@ -72,3 +72,11 @@ def test_too_little_history_is_empty():
     boards = dict(list(_boards({"A": _lin(100, 10)}).items())[:5])
     out = steady_trends(boards, lambda t: _prices(1, 2), windows=(90,))
     assert out["windows"]["90"] == {"since": None, "counts": {"rising": 0, "falling": 0}, "rising": [], "falling": []}
+
+
+def test_one_cliff_with_small_wiggles_is_not_steady():
+    # 1000 -> 150 in one step, then small gains: 4/5 steps improve but one step is most of the move
+    path = [1000, 150, 140, 130, 120, 110]
+    boards = _boards({"CLIFF": lambda i, n: path[min(5, i * 6 // n)]})
+    out = steady_trends(boards, lambda t: _prices(10, 20), windows=(180,))
+    assert out["windows"]["180"]["rising"] == []
