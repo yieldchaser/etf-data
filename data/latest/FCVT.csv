@@ -1,20 +1,20 @@
 ETF_Ticker,ticker,name,weight,Holdings_As_Of,Date_Scraped
-FCVT,GOOGM,"Alphabet Inc., Series A, Convertible, 6.25%, Due 05/15/2029",0.0393,2026-11-27,2026-11-28
-FCVT,METAM,"Meta Platforms, Inc., Series A, Convertible, 6.50%, Due 08/15/2029",0.0341,2026-11-27,2026-11-28
-FCVT,BA.A,"The Boeing Company, Convertible, 6.00%, Due 10/15/2027",0.022799999999999997,2026-11-27,2026-11-28
-FCVT,HPE.C,"Hewlett Packard Enterprise Company, Convertible, 7.625%, Due 09/01/2027",0.0169,2026-11-27,2026-11-28
-FCVT,WFC.L,"Wells Fargo & Company, Series L, 7.500%",0.011899999999999999,2026-11-27,2026-11-28
-FCVT,BAC.L,"Bank of America Corporation, Series L, 7.25%",0.0106,2026-11-27,2026-11-28
-FCVT,MCHPP,"Microchip Technology Incorporated, 7.50%, Due 03/15/2028",0.0096,2026-11-27,2026-11-28
-FCVT,SMCIP,"Super Micro Computer, Inc., Convertible, 7.00%, Due 06/01/2029",0.009300000000000001,2026-11-27,2026-11-28
-FCVT,GOOGN,"Alphabet Inc., Series B, Convertible, 6.25%, Due 05/15/2029",0.009000000000000001,2026-11-27,2026-11-28
-FCVT,ORCL.D,"Oracle Corporation, Series D, Convertible, 6.50%, Due 01/15/2029",0.008100000000000001,2026-11-27,2026-11-28
-FCVT,BTSGU,"BrightSpring Health Services, Inc., Convertible, 6.75%, Due 02/01/2027",0.0076,2026-11-27,2026-11-28
-FCVT,NEE.V,"NextEra Energy, Inc., Convertible, 7.375%, Due 02/15/2029",0.0068000000000000005,2026-11-27,2026-11-28
-FCVT,ARES.B,"Ares Management Corporation, Convertible, Series B, 6.75%, Due 10/01/2027",0.0054,2026-11-27,2026-11-28
-FCVT,SOMN,"The Southern Company, Series A, Convertible, 7.125%, Due 12/15/2028",0.0051,2026-11-27,2026-11-28
-FCVT,KKR.D,"KKR & Co. Inc., Series D, 6.25%, Due 03/01/2028",0.0048,2026-11-27,2026-11-28
-FCVT,BRKRP,"Bruker Corporation, Convertible, 6.375%, Due 09/01/2028",0.0046,2026-11-27,2026-11-28
-FCVT,LITE,Lumentum Holdings Inc.,0.004,2026-11-27,2026-11-28
-FCVT,VSECU,"VSE Corporation, Convertible, 5.75%, Due 02/01/2029",0.0034000000000000002,2026-11-27,2026-11-28
-FCVT,ALB.A,"Albemarle Corp, Convertible, 7.25%, Due 03/01/2027",0.0022,2026-11-27,2026-11-28
+FCVT,GOOGM,"Alphabet Inc., Series A, Convertible, 6.25%, Due 05/15/2029",0.0393,2026-11-27,2026-11-29
+FCVT,METAM,"Meta Platforms, Inc., Series A, Convertible, 6.50%, Due 08/15/2029",0.0341,2026-11-27,2026-11-29
+FCVT,BA.A,"The Boeing Company, Convertible, 6.00%, Due 10/15/2027",0.022799999999999997,2026-11-27,2026-11-29
+FCVT,HPE.C,"Hewlett Packard Enterprise Company, Convertible, 7.625%, Due 09/01/2027",0.0169,2026-11-27,2026-11-29
+FCVT,WFC.L,"Wells Fargo & Company, Series L, 7.500%",0.011899999999999999,2026-11-27,2026-11-29
+FCVT,BAC.L,"Bank of America Corporation, Series L, 7.25%",0.0106,2026-11-27,2026-11-29
+FCVT,MCHPP,"Microchip Technology Incorporated, 7.50%, Due 03/15/2028",0.0096,2026-11-27,2026-11-29
+FCVT,SMCIP,"Super Micro Computer, Inc., Convertible, 7.00%, Due 06/01/2029",0.009300000000000001,2026-11-27,2026-11-29
+FCVT,GOOGN,"Alphabet Inc., Series B, Convertible, 6.25%, Due 05/15/2029",0.009000000000000001,2026-11-27,2026-11-29
+FCVT,ORCL.D,"Oracle Corporation, Series D, Convertible, 6.50%, Due 01/15/2029",0.008100000000000001,2026-11-27,2026-11-29
+FCVT,BTSGU,"BrightSpring Health Services, Inc., Convertible, 6.75%, Due 02/01/2027",0.0076,2026-11-27,2026-11-29
+FCVT,NEE.V,"NextEra Energy, Inc., Convertible, 7.375%, Due 02/15/2029",0.0068000000000000005,2026-11-27,2026-11-29
+FCVT,ARES.B,"Ares Management Corporation, Convertible, Series B, 6.75%, Due 10/01/2027",0.0054,2026-11-27,2026-11-29
+FCVT,SOMN,"The Southern Company, Series A, Convertible, 7.125%, Due 12/15/2028",0.0051,2026-11-27,2026-11-29
+FCVT,KKR.D,"KKR & Co. Inc., Series D, 6.25%, Due 03/01/2028",0.0048,2026-11-27,2026-11-29
+FCVT,BRKRP,"Bruker Corporation, Convertible, 6.375%, Due 09/01/2028",0.0046,2026-11-27,2026-11-29
+FCVT,LITE,Lumentum Holdings Inc.,0.004,2026-11-27,2026-11-29
+FCVT,VSECU,"VSE Corporation, Convertible, 5.75%, Due 02/01/2029",0.0034000000000000002,2026-11-27,2026-11-29
+FCVT,ALB.A,"Albemarle Corp, Convertible, 7.25%, Due 03/01/2027",0.0022,2026-11-27,2026-11-29
