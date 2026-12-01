@@ -321,6 +321,14 @@ def build(network: bool = True) -> dict:
     from . import factors as factor_mod
     fsel = {s: {f["cik"] for f in funds if f["group"] in gs} for s, gs in selections.items()}
     _write("factors.json", factor_mod.build(kp, fsel, all_periods[-24:], ticker_of, sectors))
+    if (DATA / "scout_rows.parquet").exists() and (DATA / "filers.parquet").exists():
+        from . import scout as scout_mod
+        sc = scout_mod.run(pd.read_parquet(DATA / "scout_rows.parquet"), pd.read_parquet(DATA / "filers.parquet"), cmap,
+                           _load_json(DATA / "sectors.json", {}), {f["cik"]: f["id"] for f in funds},
+                           DATA / "prices_monthly.parquet", network)
+        _write("scout.json", sc)
+        (DATA / "scout_picks.json").write_text(json.dumps([{"cik": x["cik"], "name": x["name"]} for x in sc["picks"]], indent=1),
+                                               encoding="utf-8")
     sec_out = {k: [key_info.get(k, {}).get("t", ""), key_info.get(k, {}).get("n", k), sectors.get(ticker_of.get(k, ""), "") or "",
                    key_info.get(k, {}).get("f", 0)] for k in used}
 
