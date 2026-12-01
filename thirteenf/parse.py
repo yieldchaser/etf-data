@@ -205,19 +205,16 @@ def check_totals(filing: dict, rows: pd.DataFrame, tol: float = 0.01) -> None:
 def effective_filings(filings: pd.DataFrame) -> pd.DataFrame:
     """Which filings make up each (cik, period) book.
 
-    The latest original-or-RESTATEMENT filing is the base; NEW HOLDINGS amendments filed
-    after that base are added to it. Everything else is superseded.
+    The latest original-or-RESTATEMENT filing is the base; NEW HOLDINGS amendments filed on or
+    after that base are added to it. Everything else is superseded. Vectorised: it runs over every
+    13F filer for every quarter during the backfill.
     """
     if filings.empty:
         return filings.assign(role=pd.Series(dtype=str))
-    keep = []
-    for (_cik, _period), g in filings.sort_values(["filed", "accession"]).groupby(["cik", "period"]):
-        bases = g[g["amend_type"] != "NEW HOLDINGS"]
-        if bases.empty:
-            continue
-        base = bases.iloc[-1]
-        keep.append({**base.to_dict(), "role": "base"})
-        for _, add in g[(g["amend_type"] == "NEW HOLDINGS") & (g["filed"] >= base["filed"])].iterrows():
-            keep.append({**add.to_dict(), "role": "add"})
-        # NEW HOLDINGS filed before a later restatement are folded into that restatement already
-    return pd.DataFrame(keep)
+    f = filings.sort_values(["cik", "period", "filed", "accession"])
+    bases = f[f["amend_type"] != "NEW HOLDINGS"].groupby(["cik", "period"], as_index=False).tail(1)
+    bases = bases.assign(role="base")
+    adds = f[f["amend_type"] == "NEW HOLDINGS"].merge(
+        bases[["cik", "period", "filed"]].rename(columns={"filed": "base_filed"}), on=["cik", "period"])
+    adds = adds[adds["filed"] >= adds["base_filed"]].drop(columns="base_filed").assign(role="add")
+    return pd.concat([bases, adds], ignore_index=True)

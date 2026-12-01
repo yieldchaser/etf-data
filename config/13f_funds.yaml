@@ -1,0 +1,139 @@
+# 13F fund universe (curated core). Fund Scout adds data-picked managers separately.
+#
+#   id      stable slug used in URLs and data files
+#   name    display name
+#   group   tech | growth_ref | value | macro | activist | health | multistrat | quant | mm
+#   people  notable people (display only)
+#   cik     SEC CIK once confirmed; entries without one are resolved by `match`
+#   match   upper-case words that must ALL appear in the SEC filer name
+#   status  history  -> stopped filing, kept for history
+#   exclude securities (CUSIP6 or ticker) that are the manager's own/affiliated stakes
+#
+# Groups multistrat / quant / mm are systematic books (thousands of lines, hedges and market-making
+# inventory). They get their own "Systematic flow" lens and never enter fundamental consensus.
+
+groups:
+  tech:       {label: "Tech / Growth",      consensus: true}
+  growth_ref: {label: "Growth long-only",   consensus: false}
+  value:      {label: "Quality / Value",    consensus: true}
+  macro:      {label: "Macro / Opportunistic", consensus: true}
+  activist:   {label: "Activist",           consensus: true}
+  health:     {label: "Healthcare",         consensus: true}
+  multistrat: {label: "Multi-strat pods",   consensus: false, systematic: true}
+  quant:      {label: "Quant / Systematic", consensus: false, systematic: true}
+  mm:         {label: "Market makers",      consensus: false, systematic: true}
+
+funds:
+  # ── Tech / Growth specialists ──────────────────────────────────────────────
+  - {id: coatue, name: Coatue, group: tech, people: Philippe Laffont, match: [COATUE, MANAGEMENT]}
+  - {id: tiger-global, name: Tiger Global, group: tech, people: Chase Coleman, match: [TIGER, GLOBAL, MANAGEMENT]}
+  - {id: whale-rock, name: Whale Rock, group: tech, people: Alex Sacerdote, match: [WHALE, ROCK, CAPITAL]}
+  - {id: light-street, name: Light Street, group: tech, people: Glen Kacher, match: [LIGHT, STREET, CAPITAL]}
+  - {id: altimeter, name: Altimeter, group: tech, people: Brad Gerstner, cik: 1541617}
+  - {id: d1, name: D1 Capital, group: tech, people: Daniel Sundheim, match: [D1, CAPITAL, PARTNERS]}
+  - {id: lone-pine, name: Lone Pine, group: tech, people: Stephen Mandel, match: [LONE, PINE, CAPITAL]}
+  - {id: dragoneer, name: Dragoneer, group: tech, people: Marc Stad, match: [DRAGONEER]}
+  - {id: durable, name: Durable Capital, group: tech, people: Henry Ellenbogen, match: [DURABLE, CAPITAL]}
+  - {id: atreides, name: Atreides, group: tech, people: Gavin Baker, match: [ATREIDES, MANAGEMENT]}
+  - {id: altarock, name: Altarock, group: tech, people: Mark Massey, match: [ALTAROCK]}
+  - {id: scge, name: SCGE, group: tech, people: Sachin Kumar, match: [SCGE, MANAGEMENT]}
+  - {id: situational-awareness, name: Situational Awareness, group: tech, people: Leopold Aschenbrenner, cik: 2045724}
+  - {id: matrix, name: Matrix Capital, group: tech, people: David Goel, match: [MATRIX, CAPITAL, MANAGEMENT]}
+  - {id: jericho, name: Jericho Capital, group: tech, people: Josh Resnick, match: [JERICHO, CAPITAL]}
+  - {id: sylebra, name: Sylebra, group: tech, people: Dan Gibson, match: [SYLEBRA]}
+  - {id: hitchwood, name: Hitchwood, group: tech, people: Ben Rubinstein, match: [HITCHWOOD]}
+  - {id: valinor, name: Valinor, group: tech, people: David Gallo, match: [VALINOR]}
+  - {id: toronado, name: Toronado, group: tech, people: Jim Ross, match: [TORONADO]}
+  - {id: tybourne, name: Tybourne, group: tech, people: Eashwar Krishnan, match: [TYBOURNE]}
+  - {id: greenoaks, name: Greenoaks, group: tech, people: Neil Mehta, match: [GREENOAKS]}
+  - {id: suvretta, name: Suvretta, group: tech, people: Aaron Cowen, match: [SUVRETTA]}
+  - {id: maverick, name: Maverick Capital, group: tech, people: Lee Ainslie, match: [MAVERICK, CAPITAL]}
+  - {id: steadfast, name: Steadfast, group: tech, people: Robert Pitts, match: [STEADFAST, CAPITAL]}
+  - {id: discovery, name: Discovery Capital, group: tech, people: Rob Citrone, match: [DISCOVERY, CAPITAL, MANAGEMENT]}
+  - {id: tekne, name: Tekne Capital, group: tech, people: Ali Yahya, match: [TEKNE]}
+  - {id: militia, name: Militia Capital, group: tech, people: David Orr, match: [MILITIA, CAPITAL]}
+  - {id: viking, name: Viking Global, group: tech, people: Andreas Halvorsen, match: [VIKING, GLOBAL, INVESTORS]}
+  # ── Growth long-only references (regime / bubble contrast) ─────────────────
+  - {id: ark, name: ARK Invest, group: growth_ref, people: Cathie Wood, match: [ARK, INVESTMENT, MANAGEMENT]}
+  - {id: baillie-gifford, name: Baillie Gifford, group: growth_ref, match: [BAILLIE, GIFFORD]}
+  - {id: sands, name: Sands Capital, group: growth_ref, people: Frank Sands, match: [SANDS, CAPITAL, MANAGEMENT]}
+  # ── Quality / Value / Concentrated ─────────────────────────────────────────
+  - {id: berkshire, name: Berkshire Hathaway, group: value, people: Warren Buffett, cik: 1067983}
+  - {id: tci, name: TCI, group: value, people: Chris Hohn, cik: 1647251}
+  - {id: himalaya, name: Himalaya Capital, group: value, people: Li Lu, cik: 1709323}
+  - {id: turtle-creek, name: Turtle Creek, group: value, people: Andrew Brenton, match: [TURTLE, CREEK]}
+  - {id: gqg, name: GQG Partners, group: value, people: Rajiv Jain, match: [GQG, PARTNERS]}
+  - {id: pershing, name: Pershing Square, group: value, people: Bill Ackman, match: [PERSHING, SQUARE, CAPITAL]}
+  - {id: baupost, name: Baupost, group: value, people: Seth Klarman, match: [BAUPOST]}
+  - {id: akre, name: Akre Capital, group: value, people: Chuck Akre, match: [AKRE, CAPITAL]}
+  - {id: fundsmith, name: Fundsmith, group: value, people: Terry Smith, match: [FUNDSMITH]}
+  - {id: markel, name: Markel Group, group: value, people: Tom Gayner, match: [MARKEL, GROUP]}
+  - {id: ruane, name: Ruane Cunniff, group: value, match: [RUANE, CUNNIFF]}
+  - {id: lindsell-train, name: Lindsell Train, group: value, people: Nick Train, match: [LINDSELL, TRAIN]}
+  - {id: egerton, name: Egerton Capital, group: value, people: John Armitage, match: [EGERTON, CAPITAL]}
+  - {id: shawspring, name: ShawSpring, group: value, people: Dennis Hong, match: [SHAWSPRING]}
+  - {id: wedgewood, name: Wedgewood Partners, group: value, people: David Rolfe, match: [WEDGEWOOD, PARTNERS]}
+  - {id: abrams, name: Abrams Capital, group: value, people: David Abrams, match: [ABRAMS, CAPITAL, MANAGEMENT]}
+  - {id: gardner-russo, name: Gardner Russo, group: value, people: Tom Russo, match: [GARDNER, RUSSO]}
+  - {id: tyro, name: Tyro Partners, group: value, people: Dan McMurtrie, match: [TYRO]}
+  # ── Macro / Opportunistic ───────────────────────────────────────────────────
+  - {id: duquesne, name: Duquesne Family Office, group: macro, people: Stanley Druckenmiller, cik: 1536411}
+  - {id: tudor, name: Tudor, group: macro, people: Paul Tudor Jones, match: [TUDOR, INVESTMENT]}
+  - {id: thiel-macro, name: Thiel Macro, group: macro, people: Peter Thiel, match: [THIEL, MACRO]}
+  - {id: soros, name: Soros Fund Mgmt, group: macro, people: George Soros, match: [SOROS, FUND, MANAGEMENT]}
+  - {id: appaloosa, name: Appaloosa, group: macro, people: David Tepper, match: [APPALOOSA, LP]}
+  - {id: third-point, name: Third Point, group: macro, people: Dan Loeb, match: [THIRD, POINT]}
+  - {id: greenlight, name: Greenlight Capital, group: macro, people: David Einhorn, match: [GREENLIGHT, CAPITAL, INC]}
+  - {id: paulson, name: Paulson & Co, group: macro, people: John Paulson, match: [PAULSON, CO]}
+  - {id: scion, name: Scion, group: macro, people: Michael Burry, cik: 1649339, status: history}
+  # ── Activist ────────────────────────────────────────────────────────────────
+  - {id: elliott, name: Elliott, group: activist, people: Paul Singer, cik: 1791786}
+  - {id: trian, name: Trian, group: activist, people: Nelson Peltz, match: [TRIAN, FUND, MANAGEMENT]}
+  - {id: valueact, name: ValueAct, group: activist, people: Mason Morfit, match: [VALUEACT]}
+  - {id: starboard, name: Starboard Value, group: activist, people: Jeff Smith, match: [STARBOARD, VALUE]}
+  - {id: icahn, name: Icahn, group: activist, people: Carl Icahn, match: [ICAHN, CARL]}
+  - {id: jana, name: JANA Partners, group: activist, people: Barry Rosenstein, match: [JANA, PARTNERS]}
+  - {id: corvex, name: Corvex, group: activist, people: Keith Meister, match: [CORVEX]}
+  # ── Healthcare specialists ──────────────────────────────────────────────────
+  - {id: baker-bros, name: Baker Bros, group: health, people: Julian & Felix Baker, match: [BAKER, BROS, ADVISORS]}
+  - {id: ra-capital, name: RA Capital, group: health, people: Peter Kolchinsky, match: [RA, CAPITAL, MANAGEMENT]}
+  - {id: perceptive, name: Perceptive Advisors, group: health, people: Joseph Edelman, match: [PERCEPTIVE, ADVISORS]}
+  - {id: deerfield, name: Deerfield, group: health, people: James Flynn, match: [DEERFIELD, MANAGEMENT]}
+  - {id: ecor1, name: EcoR1, group: health, people: Oleg Nodelman, match: [ECOR1]}
+  # ── Multi-strat pods ────────────────────────────────────────────────────────
+  - {id: citadel, name: Citadel Advisors, group: multistrat, people: Ken Griffin, match: [CITADEL, ADVISORS]}
+  - {id: millennium, name: Millennium, group: multistrat, people: Izzy Englander, match: [MILLENNIUM, MANAGEMENT]}
+  - {id: point72, name: Point72, group: multistrat, people: Steve Cohen, match: [POINT72, ASSET]}
+  - {id: balyasny, name: Balyasny, group: multistrat, people: Dmitry Balyasny, match: [BALYASNY]}
+  - {id: exoduspoint, name: ExodusPoint, group: multistrat, people: Michael Gelband, cik: 1736225}
+  - {id: verition, name: Verition, group: multistrat, people: Nick Maounis, cik: 1454027}
+  - {id: schonfeld, name: Schonfeld, group: multistrat, people: Steven Schonfeld, match: [SCHONFELD, STRATEGIC]}
+  - {id: walleye, name: Walleye, group: multistrat, match: [WALLEYE]}
+  # ── Quant / systematic ──────────────────────────────────────────────────────
+  - {id: renaissance, name: Renaissance, group: quant, people: Jim Simons (founder), cik: 1037389}
+  - {id: de-shaw, name: D. E. Shaw, group: quant, people: David Shaw, match: [SHAW, D, E, CO]}
+  - {id: aqr, name: AQR, group: quant, people: Cliff Asness, match: [AQR, CAPITAL, MANAGEMENT]}
+  - {id: two-sigma-inv, name: Two Sigma Investments, group: quant, people: Overdeck & Siegel, cik: 1179392}
+  - {id: two-sigma-adv, name: Two Sigma Advisers, group: quant, cik: 1478735}
+  - {id: man-group, name: Man Group, group: quant, cik: 1637460}
+  - {id: arrowstreet, name: Arrowstreet, group: quant, cik: 1164508}
+  - {id: squarepoint, name: Squarepoint, group: quant, cik: 1642575}
+  - {id: qube, name: Qube Research, group: quant, cik: 1729829}
+  - {id: worldquant, name: WorldQuant, group: quant, people: Igor Tulchinsky, cik: 1745981}
+  - {id: pdt, name: PDT Partners, group: quant, cik: 1564702}
+  - {id: voleon, name: Voleon, group: quant, cik: 1479847}
+  - {id: engineers-gate, name: Engineers Gate, group: quant, cik: 1620220}
+  - {id: bridgewater, name: Bridgewater, group: quant, people: Ray Dalio (founder), cik: 1350694}
+  - {id: graham, name: Graham Capital, group: quant, match: [GRAHAM, CAPITAL, MANAGEMENT]}
+  - {id: cubist, name: Cubist Systematic, group: quant, cik: 1603465, status: history}
+  # ── Market makers / HFT ─────────────────────────────────────────────────────
+  - {id: jane-street, name: Jane Street, group: mm, cik: 1595888}
+  - {id: susquehanna, name: Susquehanna (SIG), group: mm, match: [SUSQUEHANNA, INTERNATIONAL, GROUP]}
+  - {id: tower, name: Tower Research, group: mm, cik: 1533421}
+  - {id: akuna, name: Akuna, group: mm, cik: 1529090}
+  - {id: wolverine, name: Wolverine Trading, group: mm, cik: 927337}
+  - {id: jump, name: Jump Trading, group: mm, match: [JUMP, FINANCIAL]}
+  - {id: hrt, name: Hudson River Trading, group: mm, match: [HUDSON, RIVER, TRADING]}
+  - {id: imc, name: IMC, group: mm, match: [IMC, CHICAGO]}
+  - {id: optiver, name: Optiver, group: mm, match: [OPTIVER]}
+  - {id: virtu, name: Virtu, group: mm, match: [VIRTU]}
