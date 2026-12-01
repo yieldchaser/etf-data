@@ -43,6 +43,23 @@ def main() -> None:
     a = ap.parse_args()
     todo = priority()
     before = len(securities.load(CACHE))
+    # 1) exact-name fallback first (instant, no rate limit) where SEC's ticker list is reachable
+    import os
+    if os.environ.get("SEC_USER_AGENT"):
+        try:
+            from . import edgar
+            j = edgar.get_json("https://www.sec.gov/files/company_tickers_exchange.json")
+            pos = pd.read_parquet(OUT / "positions.parquet", columns=["cusip", "issuer", "title", "long_value", "prn_value"])
+            shares = pos[(pos["prn_value"] <= 0) & ~pos["title"].fillna("").str.upper().str.contains(
+                r"NOTE|BOND|DEB|%|WARR|\bWT\b|RIGHT|PFD|PREF|\bUNIT", regex=True)]
+            issuers = dict(zip(shares["cusip"], shares["issuer"]))
+            cache0 = securities.load(CACHE)
+            n = securities.name_fallback(cache0, issuers, j["data"]) if j else 0
+            securities.save(CACHE, cache0)
+            print(f"name fallback filled {n} CUSIPs")
+        except Exception as exc:  # noqa: BLE001
+            print(f"name fallback skipped: {exc}")
+    # 2) OpenFIGI for the rest, most important first (it also overrides name matches it can resolve)
     cache = securities.map_cusips(todo, CACHE, budget_s=a.budget)
     hits = sum(1 for v in cache.values() if v)
     print(f"cusip map: {before} -> {len(cache)} entries ({hits} with a ticker); {len(todo)} prioritised")

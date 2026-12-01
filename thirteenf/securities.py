@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from pathlib import Path
 
@@ -103,3 +104,40 @@ def security_keys(cusips: list[str], cache: dict) -> dict[str, str]:
         equity = bool(info) and not is_fund(info) and ("Common" in typ or typ in ("ADR", "REIT", "Ordinary Shares"))
         keys[c] = c[:6] if equity else c
     return keys
+
+
+# ── exact name fallback (no rate limit) ──────────────────────────────────────
+_SUFFIX = re.compile(r"\b(INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LTD|LIMITED|PLC|LLC|LP|L P|SA|S A|NV|N V|AG|SE|HOLDINGS?|"
+                     r"GROUP|THE|NEW|DEL|DE|MD|COM|CL [A-Z]|CLASS [A-Z]|ORD|SHS|ADR|SPONSORED|SPON)\b")
+
+
+def norm_name(n: str) -> str:
+    n = re.sub(r"/[A-Z]{2,3}/?", " ", str(n or "").upper())          # /DE/, /MD/ state tags
+    n = re.sub(r"[^A-Z0-9 ]", " ", n.replace("&", " AND "))
+    n = _SUFFIX.sub(" ", n)
+    return " ".join(n.split())
+
+
+def name_fallback(cache: dict, issuers: dict[str, str], sec_tickers: list[list]) -> int:
+    """Fill CUSIPs OpenFIGI has not mapped (missing or cached miss) by an EXACT normalised-name match
+    against SEC's company ticker list. Names shared by several companies are skipped, never guessed.
+    `sec_tickers` rows: [cik, name, ticker, exchange]. Returns how many were filled."""
+    by_name: dict[str, set] = {}
+    tick_ex: dict[str, str] = {}
+    for _cik, name, ticker, exch in sec_tickers:
+        if not ticker:
+            continue
+        by_name.setdefault(norm_name(name), set()).add(_cik)
+        tick_ex.setdefault(f"{_cik}", ticker)            # first listed ticker = primary class
+    filled = 0
+    for cusip, issuer in issuers.items():
+        if cache.get(cusip):
+            continue
+        ciks = by_name.get(norm_name(issuer))
+        if not ciks or len(ciks) != 1:
+            continue
+        t = tick_ex.get(f"{next(iter(ciks))}")
+        if t:
+            cache[cusip] = {"ticker": t.replace("-", "."), "name": issuer, "type": "Common Stock", "exch": "US", "figi": "", "src": "name"}
+            filled += 1
+    return filled

@@ -159,3 +159,13 @@ def test_trim_systematic_keeps_book_totals():
     t = trim_systematic(pos, {9})
     assert len(t) == bf.SYSTEMATIC_TOP + 1 and t["long_value"].sum() == pos["long_value"].sum()
     assert (t["cusip"] == "OTHER").sum() == 1
+
+
+def test_name_fallback_exact_only():
+    sec = [[320193, "Apple Inc.", "AAPL", "Nasdaq"], [1652044, "Alphabet Inc.", "GOOGL", "Nasdaq"],
+           [1, "Acme Corp", "ACM", "NYSE"], [2, "ACME CORP /DE/", "ACX", "NYSE"]]
+    cache = {"02079K305": {"ticker": "GOOGL"}}
+    n = securities.name_fallback(cache, {"037833100": "APPLE INC", "02079K305": "ALPHABET INC", "00000A100": "ACME CORP",
+                                         "99999Z999": "UNKNOWN THING LTD"}, sec)
+    assert n == 1 and cache["037833100"]["ticker"] == "AAPL"
+    assert "00000A100" not in cache          # two companies share the cleaned name: skipped, not guessed

@@ -53,6 +53,8 @@ jobs:
         run: python -m thirteenf.backfill --since "${{ inputs.since || '2018-01-01' }}" --cache /tmp/13f_bulk
 
       - name: Map CUSIPs to tickers (most important first)
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python -m thirteenf.mapjob --budget "${{ inputs.map_budget || '2700' }}"
 
       - name: Form D hedge-fund launches
