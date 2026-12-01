@@ -201,15 +201,22 @@ def build(network: bool = True) -> dict:
     selections = {"all": consensus_groups, **{g: [g] for g in consensus_groups}, "systematic": systematic_groups}
 
     prices_needed = set()
-    cons_out, changes_out, ranks = {}, {}, {}
+    cons_out, changes_out, ranks, heat_out, totals_out = {}, {}, {}, {}, {}
     for sel, gs in selections.items():
         ciks = {f["cik"] for f in funds if f["group"] in gs}
         cons_out[sel], changes_out[sel] = {}, {}
-        rank_hist = {}
+        rank_hist, frames = {}, {}
+        totals_out[sel] = {}
         for q in periods:
             c = signals.consensus(kp, acts, ciks, q)
             if c.empty:
                 continue
+            frames[q] = c.set_index("key")
+            filed_q = {x for x in filed_by_period.get(q, set()) if x in ciks}
+            totals_out[sel][q] = {"funds": len(filed_q), "new": int(c["new"].sum()), "added": int(c["added"].sum()),
+                                  "trimmed": int(c["trimmed"].sum()), "exited": int(c["exited"].sum()),
+                                  "securities": int((c["holders"] > 0).sum()),
+                                  "funds_cik": sorted(int(x) for x in filed_q)}
             c = c[(c["holders"] > 0) | (c["exited"] > 0)]
             rank_hist[q] = c.reset_index(drop=True).reset_index().set_index("key")["index"] + 1
             top = c.head(CONSENSUS_ROWS)
@@ -230,6 +237,13 @@ def build(network: bool = True) -> dict:
                 "add": _lst(a[a["action"] == "ADD"].assign(dw=lambda d: d["weight"] - d["prev_weight"]), "dw"),
                 "trim": _lst(a[a["action"] == "TRIM"].assign(dw=lambda d: d["weight"] - d["prev_weight"]), "dw", asc=True),
             }
+        # heatmap: the default quarter's top 40 by score, across the last 8 quarters
+        hq = [q for q in periods[-8:] if q in frames]
+        base = frames.get(default_period, frames[hq[-1]] if hq else pd.DataFrame())
+        hk = [k for k in base[base["holders"] > 0].index[:40]] if len(base) else []
+        heat_out[sel] = {"periods": hq, "keys": hk,
+                         "holders": [[int(frames[q].at[k, "holders"]) if k in frames[q].index else 0 for q in hq] for k in hk],
+                         "weight": [[_r(frames[q].at[k, "avg_weight"]) if k in frames[q].index else 0 for q in hq] for k in hk]}
         rh = pd.DataFrame(rank_hist)
         rising, falling = signals.steady(rh, [q for q in periods[-6:] if q in rh.columns])
         ranks[sel] = {"rising": [[k, [None if pd.isna(rh.at[k, q]) else int(rh.at[k, q]) for q in periods[-6:] if q in rh.columns]] for k in rising[:40]],
@@ -290,6 +304,8 @@ def build(network: bool = True) -> dict:
     for sel in cons_out.values():
         for rows in sel.values():
             used |= {r[0] for r in rows}
+    for sel in heat_out.values():
+        used |= set(sel["keys"])
     for sel in changes_out.values():
         for q in sel.values():
             for lst in q.values():
@@ -325,7 +341,8 @@ def build(network: bool = True) -> dict:
     _write("securities.json", sec_out)
     _write("prices.json", {t: prices[t] for t in tick if t in prices})
     for sel in selections:
-        _write(f"consensus_{sel}.json", {"rows": cons_out[sel], "changes": changes_out[sel], "steady": ranks[sel]})
+        _write(f"consensus_{sel}.json", {"rows": cons_out[sel], "changes": changes_out[sel], "steady": ranks[sel],
+                                         "heat": heat_out[sel], "totals": totals_out[sel]})
     _write("overlap.json", overlap_out)
     _write("stocks.json", stocks)
     print(f"13F build: {len(fund_rows)} funds, {len(periods)} quarters, {len(used)} securities, "

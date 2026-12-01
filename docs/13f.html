@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Conviction Labs · 13F Funds</title>
+  <meta name="description" content="What tech, value, macro and activist hedge funds own, buy and sell, from their SEC 13F filings. Consensus, heatmaps, fund books and options, updated as funds file.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2309090b'/%3E%3Cpath d='M6 22L13 14.5L18 18.5L26 9.5' fill='none' stroke='%2322d3ee' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta name="color-scheme" content="dark">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="13f.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+  <style>
+    :root { --bg:#000; --surface:#0a0a0a; --surface-2:#111; --border:rgba(255,255,255,0.06); --border-2:rgba(255,255,255,0.10);
+            --text:#e4e4e7; --text-2:#a1a1aa; --text-3:#71717a; --cyan:#22d3ee; --up:#34d399; --down:#fb7185; --amber:#fbbf24; --violet:#c084fc; }
+    html, body { background: var(--bg); color: var(--text); overflow-x: hidden; }
+    body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Inter", sans-serif; }
+    .num, table td { font-variant-numeric: tabular-nums; }
+    .font-mono { font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+    [x-cloak] { display: none !important; }
+    .label { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
+    .tab-active { background: rgba(34,211,238,0.08); color: var(--cyan); border-color: rgba(34,211,238,0.3); }
+    .tab-inactive { color: var(--text-2); border-color: var(--border); background: transparent; }
+    .tab-inactive:hover { color: #fff; border-color: var(--border-2); background: rgba(255,255,255,0.02); }
+    .seg { display: inline-flex; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; overflow: hidden; background: rgba(0,0,0,0.25); }
+    .seg button { padding: 5px 10px; font-size: 10.5px; font-family: ui-monospace, monospace; color: rgba(255,255,255,0.5); white-space: nowrap; }
+    .seg button:hover { color: #e4e4e7; }
+    .seg button.on { background: rgba(34,211,238,0.15); color: var(--cyan); }
+    .panel { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); overflow: hidden; --tone: var(--text-3); }
+    .panel.up { --tone: var(--up); } .panel.down { --tone: var(--down); } .panel.cy { --tone: var(--cyan); } .panel.am { --tone: var(--amber); }
+    .p-head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--border); min-width: 0; }
+    .p-dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--tone); flex-shrink: 0; }
+    .p-title { font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; }
+    .p-count { font-size: 10.5px; color: var(--tone); padding: 0 6px; border-radius: 4px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); font-family: ui-monospace, monospace; }
+    .p-hint { margin-left: auto; font-size: 10.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .t { width: 100%; border-collapse: collapse; text-align: left; }
+    .t th { padding: 7px 8px; font-size: 9.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; user-select: none; border-bottom: 1px solid var(--border); background: #050505; position: sticky; top: 0; z-index: 1; }
+    .t th.s { cursor: pointer; } .t th.s:hover { color: var(--text-2); }
+    .t td { padding: 7px 8px; font-size: 12px; border-bottom: 1px solid rgba(255,255,255,0.03); white-space: nowrap; }
+    .t tbody tr:last-child td { border-bottom: 0; }
+    .t tr.r { cursor: pointer; transition: background 0.12s; } .t tr.r:hover { background: rgba(34,211,238,0.03); }
+    .t .tk { font-family: ui-monospace, monospace; font-weight: 600; color: #e4e4e7; }
+    .sort-asc::after { content: "▲"; margin-left: 4px; opacity: 0.6; font-size: 8px; }
+    .sort-desc::after { content: "▼"; margin-left: 4px; opacity: 0.6; font-size: 8px; }
+    .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 8px; background: var(--surface); overflow: hidden; }
+    .kpi { padding: 11px 14px; border-left: 1px solid var(--border); min-width: 0; }
+    .kpi:first-child { border-left: 0; }
+    .kpi .v { font-family: ui-monospace, monospace; font-size: 19px; font-weight: 600; margin-top: 3px; }
+    .kpi .n { font-size: 10px; color: var(--text-3); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi:nth-child(odd) { border-left: 0; } .kpi:nth-child(n+3) { border-top: 1px solid var(--border); } .kpi:last-child { grid-column: span 2; } }
+    .cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 1200px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .card { min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; transition: border-color 0.15s; text-align: left; }
+    .card:hover { border-color: var(--border-2); }
+    .bar { position: relative; height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+    .bar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; display: block; }
+    .chip { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; border: 1px solid var(--border-2); }
+    .scrollbar::-webkit-scrollbar { height: 8px; width: 8px; } .scrollbar::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+    .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 60; backdrop-filter: blur(2px); }
+    .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(1100px, 100vw); background: #050505; border-left: 1px solid var(--border-2); z-index: 61; overflow-y: auto; }
+    .heat td.c { text-align: center; font-family: ui-monospace, monospace; font-size: 11px; padding: 6px 4px; min-width: 46px; }
+    .mini { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .mini > div { padding: 9px 12px; border-left: 1px solid var(--border); min-width: 0; } .mini > div:first-child { border-left: 0; }
+    @media (max-width: 640px) { .mini { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mini > div:nth-child(3) { border-left: 0; } .mini > div:nth-child(n+3) { border-top: 1px solid var(--border); } }
+  </style>
+</head>
+<body>
+<div x-data="thirteenF()" x-init="init()" x-cloak class="max-w-[1500px] mx-auto px-3 sm:px-5 py-4 sm:py-6">
+
+  <!-- Header -->
+  <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-5 pb-4 border-b" style="border-color: var(--border)">
+    <div class="min-w-0">
+      <div class="flex items-center gap-3 mb-1">
+        <a href="index.html" class="text-base font-medium tracking-tight no-underline" style="color: var(--cyan)">CONVICTION LABS</a>
+        <span class="label">13F funds · what great funds own, buy and sell</span>
+      </div>
+      <div class="text-xs flex flex-wrap items-center gap-x-4 gap-y-1" style="color: var(--text-2)">
+        <span><span class="num font-mono" x-text="funds.length"></span> funds tracked</span><span>·</span>
+        <span><span class="font-mono" x-text="label(period)"></span>: <span class="num font-mono" style="color: var(--text)" x-text="`${filing.filed || 0} of ${filing.expected || 0}`"></span> filed</span><span>·</span>
+        <span>due <span class="num font-mono" x-text="filing.due || '—'"></span></span>
+      </div>
+    </div>
+    <div class="text-xs sm:text-right flex flex-row sm:flex-col gap-x-4 gap-y-1" style="color: var(--text-2)">
+      <div>Source <a href="https://www.sec.gov/divisions/investment/13ffaq" target="_blank" rel="noopener" class="underline decoration-dotted" style="color: var(--text)">SEC Form 13F</a></div>
+      <div>Built <span class="num font-mono" x-text="(meta.built || '').replace('T', ' ').replace('Z', ' UTC')"></span></div>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="flex flex-nowrap overflow-x-auto scrollbar gap-1.5 mb-3 text-xs items-center whitespace-nowrap -mx-3 px-3 sm:mx-0 sm:px-0 pb-1">
+    <a href="index.html" class="tab-inactive px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase no-underline shrink-0">← Dashboard</a>
+    <template x-for="t in tabs" :key="t.id">
+      <button @click="tab = t.id" :class="tab === t.id ? 'tab-active' : 'tab-inactive'" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition shrink-0" x-text="t.label"></button>
+    </template>
+  </nav>
+
+  <div x-show="loading" class="py-24 text-center text-xs" style="color: var(--text-3)">Loading 13F data…</div>
+  <div x-show="!loading && error" class="py-24 text-center text-xs" style="color: var(--text-3)" x-text="error"></div>
+
+  <template x-if="!loading && !error">
+  <div>
+    <!-- Controls: fund group + quarter (shared by every view except Funds / Systematic) -->
+    <div class="sticky top-0 z-30 flex flex-col lg:flex-row lg:items-center justify-between gap-2 px-3 py-2.5 mb-3 border rounded-lg backdrop-blur-sm" style="background: rgba(12,12,12,0.92); border-color: var(--border)">
+      <div class="flex items-center gap-2 min-w-0 overflow-x-auto scrollbar">
+        <span class="label shrink-0">Funds</span>
+        <div class="seg shrink-0" x-show="tab !== 'systematic'">
+          <template x-for="s in selections" :key="s">
+            <button :class="sel === s ? 'on' : ''" @click="sel = s" x-text="selLabel(s)"></button>
+          </template>
+        </div>
+        <span x-show="tab === 'systematic'" class="text-[11px]" style="color: var(--text-2)">Multi-strat pods · quants · market makers</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="label">Quarter</span>
+        <div class="seg">
+          <template x-for="p in (meta.periods || []).slice(-6)" :key="p">
+            <button :class="period === p ? 'on' : ''" @click="period = p" x-text="label(p)"></button>
+          </template>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═════ OVERVIEW ═════ -->
+    <section x-show="tab === 'overview'">
+      <div class="kpis mb-3">
+        <div class="kpi"><div class="label">Funds filed</div><div class="v"><span x-text="totals.funds || 0"></span><span class="text-xs" style="color: var(--text-3)" x-text="` / ${selFunds.filter(f => f.status !== 'history').length}`"></span></div><div class="n" x-text="`${label(period)} · due ${filing.due || '—'}`"></div></div>
+        <div class="kpi"><div class="label">Positions opened</div><div class="v" style="color: var(--up)" x-text="fmtInt(totals.new)"></div><div class="n">new names in a fund's book</div></div>
+        <div class="kpi"><div class="label">Added to</div><div class="v" style="color: var(--up)" x-text="fmtInt(totals.added)"></div><div class="n">shares up 10%+</div></div>
+        <div class="kpi"><div class="label">Trimmed</div><div class="v" style="color: var(--down)" x-text="fmtInt(totals.trimmed)"></div><div class="n">shares down 10%+</div></div>
+        <div class="kpi"><div class="label">Sold out</div><div class="v" style="color: var(--down)" x-text="fmtInt(totals.exited)"></div><div class="n">positions closed</div></div>
+      </div>
+      <div class="mb-3 px-3 py-2.5 rounded-lg border text-[13px]" style="border-color: var(--border); background: var(--surface)">
+        <span class="label mr-2" x-text="selLabel(sel)"></span><span x-text="summaryLine"></span>
+      </div>
+      <div class="cards mb-3">
+        <template x-for="c in cards" :key="c.l">
+          <button class="card" @click="openStock(c.k)">
+            <div class="label" x-text="c.l"></div>
+            <div class="mt-1 flex items-baseline gap-2 min-w-0"><span class="font-mono font-semibold text-[15px]" :style="`color:${c.c}`" x-text="tickerLabel(c.k)"></span><span class="text-[11px] truncate" style="color: var(--text-3)" x-text="nameOf(c.k)"></span></div>
+            <div class="text-[11px] mt-0.5 truncate" style="color: var(--text-2)" x-text="c.v"></div>
+          </button>
+        </template>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="panel cy">
+          <div class="p-head"><span class="p-dot"></span><span class="p-title">Top consensus</span><span class="p-count" x-text="rows.filter(r => r[1] >= 2).length"></span><span class="p-hint">Score = 40% breadth · 30% size · 30% net buying</span></div>
+          <div class="overflow-x-auto scrollbar"><table class="t">
+            <thead><tr><th class="pl-3">Ticker</th><th>Company</th><th class="text-right">Holders</th><th class="text-right">Avg wt</th><th class="text-right">Net</th><th class="text-right pr-3">Score</th></tr></thead>
+            <tbody><template x-for="r in rows.filter(r => r[1] >= 2).slice(0, 15)" :key="r[0]">
+              <tr class="r" @click="openStock(r[0])">
+                <td class="pl-3 tk" x-text="tickerLabel(r[0])"></td>
+                <td class="truncate max-w-[220px]" style="color: var(--text-2)" x-text="nameOf(r[0])"></td>
+                <td class="text-right font-mono"><span x-text="r[1]"></span><span class="text-[10px] ml-1" :style="`color:${toneColor(r[1] - r[2])}`" x-text="r[1] - r[2] ? (r[1] - r[2] > 0 ? '+' : '') + (r[1] - r[2]) : ''"></span></td>
+                <td class="text-right font-mono" x-text="fmtPct(r[7])"></td>
+                <td class="text-right font-mono" :style="`color:${toneColor(r[3] + r[4] - r[5] - r[6])}`" x-text="(r[3] + r[4] - r[5] - r[6] > 0 ? '+' : '') + (r[3] + r[4] - r[5] - r[6])"></td>
+                <td class="text-right font-mono pr-3" style="color: var(--cyan)" x-text="r[18].toFixed(0)"></td>
+              </tr></template></tbody>
+          </table></div>
+        </div>
+        <div class="panel">
+          <div class="p-head"><span class="p-dot" style="background: var(--amber)"></span><span class="p-title">Filing tracker</span><span class="p-count" x-text="`${totals.funds || 0}/${filingList.length}`"></span><span class="p-hint" x-text="`${label(period)} 13Fs due ${filing.due || '—'}`"></span></div>
+          <div class="overflow-y-auto scrollbar" style="max-height: 530px"><table class="t">
+            <thead><tr><th class="pl-3">Fund</th><th>Group</th><th class="text-right">13F value</th><th class="text-right pr-3">Status</th></tr></thead>
+            <tbody><template x-for="x in filingList" :key="x.f.id">
+              <tr class="r" @click="openFund(x.f.id)">
+                <td class="pl-3"><span class="text-zinc-200" x-text="x.f.name"></span><span class="text-[10px] ml-2" style="color: var(--text-3)" x-text="x.f.people"></span></td>
+                <td class="text-[11px]" style="color: var(--text-3)" x-text="groupLabel(x.f.group)"></td>
+                <td class="text-right font-mono" x-text="fmtMoney(x.f.latest.value)"></td>
+                <td class="text-right pr-3 font-mono text-[11px]" :style="`color:${x.filed ? 'var(--up)' : 'var(--text-3)'}`" x-text="x.filed ? 'filed' : 'pending'"></td>
+              </tr></template></tbody>
+          </table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════ CONSENSUS ═════ -->
+    <section x-show="tab === 'consensus'">
+      <div class="panel cy">
+        <div class="p-head flex-wrap">
+          <span class="p-dot"></span><span class="p-title">Consensus</span><span class="p-count" x-text="consRows.length"></span>
+          <input x-model="q" placeholder="Ticker or name" class="ml-2 bg-transparent border rounded px-2 py-1 text-[11px] w-36" style="border-color: var(--border-2)">
+          <div class="seg ml-1"><template x-for="m in [1,2,3,5]" :key="m"><button :class="minHolders === m ? 'on' : ''" @click="minHolders = m" x-text="`${m}+ funds`"></button></template></div>
+          <button class="ml-auto text-[10.5px] font-mono px-2 py-1 rounded border" style="color: var(--cyan); border-color: rgba(34,211,238,0.3)" @click="exportCsv()">CSV</button>
+        </div>
+        <div class="overflow-x-auto scrollbar"><table class="t">
+          <thead><tr>
+            <th class="pl-3 s" @click="sortBy('score')" :class="sortCls('score')">Score</th><th>Ticker</th><th>Company</th>
+            <th class="text-right s" @click="sortBy('holders')" :class="sortCls('holders')">Holders</th>
+            <th class="text-right s" @click="sortBy('new')" :class="sortCls('new')">New</th>
+            <th class="text-right s" @click="sortBy('added')" :class="sortCls('added')">Added</th>
+            <th class="text-right s" @click="sortBy('trimmed')" :class="sortCls('trimmed')">Trimmed</th>
+            <th class="text-right s" @click="sortBy('exited')" :class="sortCls('exited')">Sold out</th>
+            <th class="text-right s" @click="sortBy('avg')" :class="sortCls('avg')">Avg wt</th>
+            <th class="text-right s" @click="sortBy('max')" :class="sortCls('max')">Max wt</th>
+            <th class="text-right s" @click="sortBy('top10')" :class="sortCls('top10')">Top-10</th>
+            <th class="text-right s" @click="sortBy('calls')" :class="sortCls('calls')">Calls</th>
+            <th class="text-right s" @click="sortBy('puts')" :class="sortCls('puts')">Puts</th>
+            <th class="text-right s pr-3" @click="sortBy('since')" :class="sortCls('since')">Since report</th>
+          </tr></thead>
+          <tbody>
+            <template x-for="r in consRows.slice(0, consLimit)" :key="r[0]">
+              <tr class="r" @click="openStock(r[0])">
+                <td class="pl-3"><div class="flex items-center gap-2"><span class="font-mono w-7 text-right" style="color: var(--cyan)" x-text="r[18].toFixed(0)"></span>
+                  <div class="flex gap-px" :title="`breadth ${Math.round(r[19]*100)} · size ${Math.round(r[20]*100)} · buying ${Math.round(r[21]*100)} (percentiles)`">
+                    <div class="bar w-5"><i :style="`width:${r[19]*100}%;background:var(--cyan)`"></i></div><div class="bar w-5"><i :style="`width:${r[20]*100}%;background:var(--amber)`"></i></div><div class="bar w-5"><i :style="`width:${r[21]*100}%;background:var(--up)`"></i></div>
+                  </div></div></td>
+                <td class="tk" x-text="tickerLabel(r[0])"></td>
+                <td class="truncate max-w-[200px]" style="color: var(--text-2)" :title="sectorOf(r[0])" x-text="nameOf(r[0])"></td>
+                <td class="text-right font-mono"><span x-text="r[1]"></span><span class="text-[10px] ml-1" :style="`color:${toneColor(r[1] - r[2])}`" x-text="r[1] - r[2] ? (r[1] - r[2] > 0 ? '+' : '') + (r[1] - r[2]) : ''"></span></td>
+                <td class="text-right font-mono" :style="r[3] ? 'color:var(--up)' : 'color:var(--text-3)'" x-text="r[3] || '·'"></td>
+                <td class="text-right font-mono" :style="r[4] ? 'color:var(--up)' : 'color:var(--text-3)'" x-text="r[4] || '·'"></td>
+                <td class="text-right font-mono" :style="r[5] ? 'color:var(--down)' : 'color:var(--text-3)'" x-text="r[5] || '·'"></td>
+                <td class="text-right font-mono" :style="r[6] ? 'color:var(--down)' : 'color:var(--text-3)'" x-text="r[6] || '·'"></td>
+                <td class="text-right font-mono" x-text="fmtPct(r[7])"></td>
+                <td class="text-right font-mono" :title="r[10] ? fundName(r[10]) : ''" x-text="fmtPct(r[9])"></td>
+                <td class="text-right font-mono" x-text="r[11] || '·'"></td>
+                <td class="text-right font-mono" :style="r[12] ? 'color:var(--up)' : 'color:var(--text-3)'" x-text="r[12] ? fmtMoney(r[12]) : '·'"></td>
+                <td class="text-right font-mono" :style="r[13] ? 'color:var(--down)' : 'color:var(--text-3)'" x-text="r[13] ? fmtMoney(r[13]) : '·'"></td>
+                <td class="text-right font-mono pr-3" :style="`color:${toneColor(sinceReport(r))}`" :title="r[17] ? `reported $${r[17].toFixed(2)} → now $${(priceNow(r[0])||0).toFixed(2)}` : ''" x-text="fmtSignedPct(sinceReport(r))"></td>
+              </tr>
+            </template>
+            <tr x-show="!consRows.length"><td colspan="14" class="px-3 py-10 text-center text-[11px]" style="color: var(--text-3)">No security matches.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="flex items-center justify-between px-3 py-2 border-t text-[10.5px]" style="border-color: var(--border); color: var(--text-3)">
+          <span>Holders counts funds with a long position; calls and puts are notional (value of the underlying shares) and never count as holding. Since report = price at quarter end → latest close.</span>
+          <button x-show="consRows.length > consLimit" class="font-mono px-2 py-0.5 rounded border shrink-0 ml-3" style="color: var(--cyan); border-color: rgba(34,211,238,0.3)" @click="consLimit += 100" x-text="`Show more (${consRows.length - consLimit})`"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════ CHANGES ═════ -->
+    <section x-show="tab === 'changes'" class="space-y-3">
+      <template x-for="pair in [
+          [{id:'buys', t:'Consensus buys', tone:'up', hint:'Most funds opening or adding, net of sellers'}, {id:'sells', t:'Consensus exits', tone:'down', hint:'Most funds trimming or selling out, net of buyers'}],
+          [{id:'new', t:'Biggest new positions', tone:'up', hint:'Weight in the fund that opened it'}, {id:'exit', t:'Biggest exits', tone:'down', hint:'Weight the position had last quarter'}],
+          [{id:'add', t:'Biggest adds', tone:'up', hint:'Rise in portfolio weight'}, {id:'trim', t:'Biggest trims', tone:'down', hint:'Fall in portfolio weight'}]]" :key="pair[0].id">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <template x-for="P in pair" :key="P.id">
+            <div class="panel" :class="P.tone">
+              <div class="p-head"><span class="p-dot"></span><span class="p-title" x-text="P.t"></span><span class="p-hint" x-text="P.hint"></span></div>
+              <div class="overflow-x-auto scrollbar flex-1"><table class="t">
+                <template x-if="P.id === 'buys' || P.id === 'sells'"><tbody>
+                  <tr><th class="pl-3">Ticker</th><th>Company</th><th class="text-right">Opened</th><th class="text-right">Added</th><th class="text-right">Trimmed</th><th class="text-right">Sold out</th><th class="text-right pr-3">Holders</th></tr>
+                  <template x-for="r in (P.id === 'buys' ? netBuys : netSells)" :key="r[0]">
+                    <tr class="r" @click="openStock(r[0])"><td class="pl-3 tk" x-text="tickerLabel(r[0])"></td><td class="truncate max-w-[180px]" style="color: var(--text-2)" x-text="nameOf(r[0])"></td>
+                      <td class="text-right font-mono" :style="r[3] ? 'color:var(--up)' : 'color:var(--text-3)'" x-text="r[3] || '·'"></td><td class="text-right font-mono" :style="r[4] ? 'color:var(--up)' : 'color:var(--text-3)'" x-text="r[4] || '·'"></td>
+                      <td class="text-right font-mono" :style="r[5] ? 'color:var(--down)' : 'color:var(--text-3)'" x-text="r[5] || '·'"></td><td class="text-right font-mono" :style="r[6] ? 'color:var(--down)' : 'color:var(--text-3)'" x-text="r[6] || '·'"></td>
+                      <td class="text-right font-mono pr-3" x-text="r[1]"></td></tr>
+                  </template></tbody></template>
+                <template x-if="P.id !== 'buys' && P.id !== 'sells'"><tbody>
+                  <tr><th class="pl-3">Ticker</th><th>Company</th><th>Fund</th><th class="text-right">Weight</th><th class="text-right pr-3" x-text="P.id === 'new' || P.id === 'exit' ? 'Was' : 'Change'"></th></tr>
+                  <template x-for="(x, i) in (changes[P.id] || []).slice(0, 15)" :key="i">
+                    <tr class="r" @click="openStock(x[1])"><td class="pl-3 tk" x-text="tickerLabel(x[1])"></td><td class="truncate max-w-[150px]" style="color: var(--text-2)" x-text="nameOf(x[1])"></td>
+                      <td class="truncate max-w-[140px] text-[11px]" style="color: var(--text-2)" x-text="fundName(x[0])"></td>
+                      <td class="text-right font-mono" x-text="fmtPct(x[2])"></td>
+                      <td class="text-right font-mono pr-3" :style="`color:${P.tone === 'up' ? 'var(--up)' : 'var(--down)'}`" x-text="P.id === 'new' ? 'new' : P.id === 'exit' ? fmtPct(x[3]) : fmtPp(x[2] - x[3])"></td></tr>
+                  </template></tbody></template>
+              </table></div>
+            </div>
+          </template>
+        </div>
+      </template>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <template x-for="P in [{id:'rising', t:'Rising steadily', tone:'up'}, {id:'falling', t:'Falling steadily', tone:'down'}]" :key="P.id">
+          <div class="panel" :class="P.tone">
+            <div class="p-head"><span class="p-dot"></span><span class="p-title" x-text="P.t"></span><span class="p-count" x-text="(steady[P.id] || []).length"></span><span class="p-hint" x-text="`Consensus rank, last ${steadyPeriods.length} quarters: ${P.tone === 'up' ? 'better' : 'worse'} in all but one step`"></span></div>
+            <div class="overflow-x-auto scrollbar flex-1"><table class="t">
+              <thead><tr><th class="pl-3">Ticker</th><th>Company</th><template x-for="p in steadyPeriods" :key="p"><th class="text-right" x-text="label(p).replace(' ', ' ')"></th></template></tr></thead>
+              <tbody>
+                <template x-for="s in (steady[P.id] || []).slice(0, 15)" :key="s[0]">
+                  <tr class="r" @click="openStock(s[0])"><td class="pl-3 tk" x-text="tickerLabel(s[0])"></td><td class="truncate max-w-[160px]" style="color: var(--text-2)" x-text="nameOf(s[0])"></td>
+                    <template x-for="(v, j) in s[1]" :key="j"><td class="text-right font-mono" :style="j === s[1].length - 1 ? `color:${P.tone === 'up' ? 'var(--up)' : 'var(--down)'}` : 'color:var(--text-3)'" x-text="v ? '#' + v : '—'"></td></template></tr>
+                </template>
+                <tr x-show="!(steady[P.id] || []).length"><td :colspan="2 + steadyPeriods.length" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)">No security met the rule for these funds.</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+        </template>
+      </div>
+    </section>
+
+    <!-- ═════ HEATMAP ═════ -->
+    <section x-show="tab === 'heatmap'">
+      <div class="panel cy">
+        <div class="p-head"><span class="p-dot"></span><span class="p-title">Top consensus over time</span>
+          <div class="seg ml-2"><button :class="heatMetric === 'holders' ? 'on' : ''" @click="heatMetric = 'holders'">Holders</button><button :class="heatMetric === 'weight' ? 'on' : ''" @click="heatMetric = 'weight'">Avg weight %</button></div>
+          <span class="p-hint">Green: up vs the quarter before · red: down · darker = higher</span></div>
+        <div class="overflow-x-auto scrollbar"><table class="t heat">
+          <thead><tr><th class="pl-3">Ticker</th><th>Company</th><th>Sector</th><template x-for="p in heat.periods" :key="p"><th class="text-center" x-text="label(p)"></th></template></tr></thead>
+          <tbody><template x-for="(k, i) in heat.keys" :key="k">
+            <tr class="r" @click="openStock(k)"><td class="pl-3 tk" x-text="tickerLabel(k)"></td><td class="truncate max-w-[200px]" style="color: var(--text-2)" x-text="nameOf(k)"></td>
+              <td class="text-[11px] truncate max-w-[140px]" style="color: var(--text-3)" x-text="sectorOf(k) || '—'"></td>
+              <template x-for="(p, j) in heat.periods" :key="p"><td class="c" :style="heatCell(i, j).style" x-text="heatCell(i, j).txt"></td></template></tr>
+          </template></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ═════ FUNDS ═════ -->
+    <section x-show="tab === 'funds'">
+      <div class="panel cy">
+        <div class="p-head flex-wrap"><span class="p-dot"></span><span class="p-title">Funds</span><span class="p-count" x-text="fundRows.length"></span>
+          <input x-model="fundQ" placeholder="Fund or manager" class="ml-2 bg-transparent border rounded px-2 py-1 text-[11px] w-36" style="border-color: var(--border-2)">
+          <div class="seg ml-1 overflow-x-auto scrollbar"><template x-for="g in fundGroups" :key="g"><button :class="fundGroup === g ? 'on' : ''" @click="fundGroup = g" x-text="g === 'all' ? 'All' : groupLabel(g)"></button></template></div>
+        </div>
+        <div class="overflow-x-auto scrollbar"><table class="t">
+          <thead><tr>
+            <th class="pl-3 s" @click="fundSortBy('name')" :class="fundSortCls('name')">Fund</th><th>Group</th>
+            <th class="text-right s" @click="fundSortBy('value')" :class="fundSortCls('value')">Long book</th>
+            <th class="text-right s" @click="fundSortBy('value_all')" :class="fundSortCls('value_all')">Incl. options</th>
+            <th class="text-right s" @click="fundSortBy('positions')" :class="fundSortCls('positions')">Positions</th>
+            <th class="text-right s" @click="fundSortBy('top10')" :class="fundSortCls('top10')">Top-10</th>
+            <th class="text-right s" @click="fundSortBy('eff_n')" :class="fundSortCls('eff_n')">Eff. N</th>
+            <th class="text-right s" @click="fundSortBy('turnover')" :class="fundSortCls('turnover')">Turnover/qtr</th>
+            <th class="text-right s" @click="fundSortBy('copy')" :class="fundSortCls('copy')">Kept 4 qtrs</th>
+            <th class="text-right s" @click="fundSortBy('options')" :class="fundSortCls('options')">Options</th>
+            <th class="text-right s" @click="fundSortBy('filed')" :class="fundSortCls('filed')">Last filed</th>
+            <th class="text-right s pr-3" @click="fundSortBy('first')" :class="fundSortCls('first')">History</th>
+          </tr></thead>
+          <tbody><template x-for="f in fundRows" :key="f.id">
+            <tr class="r" @click="openFund(f.id)">
+              <td class="pl-3"><span class="text-zinc-100" x-text="f.name"></span><span class="text-[10.5px] ml-2" style="color: var(--text-3)" x-text="f.people"></span><span x-show="f.status === 'history'" class="chip ml-2" style="color: var(--text-3)">no longer files</span></td>
+              <td class="text-[11px]" style="color: var(--text-3)" x-text="groupLabel(f.group)"></td>
+              <td class="text-right font-mono" x-text="fmtMoney(f.latest.value)"></td>
+              <td class="text-right font-mono" style="color: var(--text-2)" x-text="fmtMoney(f.latest.value_all)"></td>
+              <td class="text-right font-mono" x-text="fmtInt(f.latest.positions)"></td>
+              <td class="text-right font-mono" x-text="fmtPct(f.latest.top10, 0)"></td>
+              <td class="text-right font-mono" x-text="f.latest.eff_n ? f.latest.eff_n.toFixed(0) : '—'"></td>
+              <td class="text-right font-mono" x-text="fmtPct(f.turnover_avg, 0)"></td>
+              <td class="text-right font-mono" x-text="fmtPct(f.copy, 0)"></td>
+              <td class="text-right font-mono" :style="f.latest.options_share > 0.25 ? 'color:var(--amber)' : ''" x-text="fmtPct(f.latest.options_share, 0)"></td>
+              <td class="text-right font-mono text-[11px]" style="color: var(--text-2)" x-text="f.latest.filed"></td>
+              <td class="text-right font-mono text-[11px] pr-3" style="color: var(--text-3)" x-text="`${f.quarters} qtrs`"></td>
+            </tr></template></tbody>
+        </table></div>
+        <div class="px-3 py-2 border-t text-[10.5px]" style="border-color: var(--border); color: var(--text-3)">Long book excludes options. Eff. N = 1/Σw² (how many equal positions the book behaves like). Turnover = half the summed weight changes per quarter, 8-quarter average. Kept 4 qtrs = share of new positions still held four quarters later.</div>
+      </div>
+    </section>
+
+    <!-- ═════ OVERLAP ═════ -->
+    <section x-show="tab === 'overlap'">
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
+        <div class="panel cy xl:col-span-2">
+          <div class="p-head"><span class="p-dot"></span><span class="p-title">Portfolio overlap</span><span class="p-hint" x-text="overlap ? `${label(overlap.p)} · shared weight = Σ min(wᵃ, wᵇ) over common names` : ''"></span></div>
+          <div class="overflow-auto scrollbar" style="max-height: 720px"><table class="t heat">
+            <thead><tr><th class="pl-3">Fund</th><template x-for="id in overlapMatrix.ids" :key="id"><th class="text-center" style="writing-mode: vertical-rl; transform: rotate(180deg); height: 110px; padding: 6px 2px" x-text="fundShort(id)"></th></template></tr></thead>
+            <tbody><template x-for="(id, i) in overlapMatrix.ids" :key="id">
+              <tr><td class="pl-3 text-[11px] text-zinc-300 cursor-pointer" @click="openFund(id)" x-text="fundShort(id)"></td>
+                <template x-for="(v, j) in overlapMatrix.m[i]" :key="j"><td class="c" :style="i === j ? 'background:#111;color:#333' : `background: rgba(34,211,238,${(0.04 + v * 1.1).toFixed(3)}); color:${v > 0.4 ? '#fff' : 'var(--text-3)'}`" :title="`${fundShort(id)} × ${fundShort(overlapMatrix.ids[j])}: ${(v*100).toFixed(1)}%`" x-text="i === j ? '' : (v >= 0.005 ? Math.round(v * 100) : '·')"></td></template></tr>
+            </template></tbody>
+          </table></div>
+        </div>
+        <div class="panel">
+          <div class="p-head"><span class="p-dot" style="background: var(--cyan)"></span><span class="p-title">Most alike</span><span class="p-hint">shared weight</span></div>
+          <div class="overflow-y-auto scrollbar" style="max-height: 720px"><table class="t"><tbody>
+            <template x-for="x in overlapPairs" :key="x.a + x.b"><tr><td class="pl-3 text-[12px]"><span class="cursor-pointer text-zinc-200" @click="openFund(x.a)" x-text="fundShort(x.a)"></span><span style="color: var(--text-3)"> × </span><span class="cursor-pointer text-zinc-200" @click="openFund(x.b)" x-text="fundShort(x.b)"></span></td><td class="text-right font-mono pr-3" style="color: var(--cyan)" x-text="fmtPct(x.v, 0)"></td></tr></template>
+          </tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════ SYSTEMATIC ═════ -->
+    <section x-show="tab === 'systematic'">
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
+        <div class="panel cy xl:col-span-2">
+          <div class="p-head"><span class="p-dot"></span><span class="p-title">Systematic flow</span><span class="p-hint">Net funds opening or adding · kept apart from fundamental consensus (hedges and market-making inventory)</span></div>
+          <div class="overflow-x-auto scrollbar"><table class="t">
+            <thead><tr><th class="pl-3">Ticker</th><th>Company</th><th class="text-right">Holders</th><th class="text-right">Opened</th><th class="text-right">Added</th><th class="text-right">Trimmed</th><th class="text-right">Sold out</th><th class="text-right pr-3">Long value</th></tr></thead>
+            <tbody><template x-for="r in sysRows" :key="r[0]">
+              <tr class="r" @click="openStock(r[0])"><td class="pl-3 tk" x-text="tickerLabel(r[0])"></td><td class="truncate max-w-[200px]" style="color: var(--text-2)" x-text="nameOf(r[0])"></td>
+                <td class="text-right font-mono" x-text="r[1]"></td><td class="text-right font-mono" style="color: var(--up)" x-text="r[3] || '·'"></td><td class="text-right font-mono" style="color: var(--up)" x-text="r[4] || '·'"></td>
+                <td class="text-right font-mono" style="color: var(--down)" x-text="r[5] || '·'"></td><td class="text-right font-mono" style="color: var(--down)" x-text="r[6] || '·'"></td><td class="text-right font-mono pr-3" x-text="fmtMoney(r[16])"></td></tr>
+            </template></tbody>
+          </table></div>
+        </div>
+        <div class="panel am">
+          <div class="p-head"><span class="p-dot"></span><span class="p-title">Largest option books</span><span class="p-hint">call / put notional</span></div>
+          <div class="overflow-x-auto scrollbar"><table class="t">
+            <thead><tr><th class="pl-3">Ticker</th><th class="text-right">Calls</th><th class="text-right">Puts</th><th class="text-right pr-3">Put/call</th></tr></thead>
+            <tbody><template x-for="r in sysOptions" :key="r[0]">
+              <tr class="r" @click="openStock(r[0])"><td class="pl-3 tk" x-text="tickerLabel(r[0])"></td><td class="text-right font-mono" style="color: var(--up)" x-text="fmtMoney(r[12])"></td><td class="text-right font-mono" style="color: var(--down)" x-text="fmtMoney(r[13])"></td>
+                <td class="text-right font-mono pr-3" x-text="r[12] ? (r[13] / r[12]).toFixed(2) : '—'"></td></tr>
+            </template></tbody>
+          </table></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-6 pt-3 border-t text-[10.5px] leading-relaxed" style="border-color: var(--border); color: var(--text-3)">
+      13F filings show US-listed long positions and listed options at quarter end, filed up to 45 days later. Shorts, cash and most non-US holdings are not reported, and an option line shows the value of the underlying shares, not the premium paid. Share changes are split-adjusted. Holdings of a company's share classes are combined.
+    </footer>
+  </div>
+  </template>
+
+  <!-- ═════ FUND DRAWER ═════ -->
+  <template x-if="fund">
+    <div>
+      <div class="drawer-bg" @click="closeFund()"></div>
+      <div class="drawer scrollbar" @keydown.escape.window="closeFund()">
+        <div class="sticky top-0 z-10 flex items-start justify-between gap-3 px-5 py-4 border-b" style="background: #050505; border-color: var(--border)">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap"><span class="text-[17px] font-semibold text-zinc-100" x-text="fund.name"></span><span class="chip" style="color: var(--cyan)" x-text="groupLabel(fund.group)"></span><span x-show="fund.status === 'history'" class="chip" style="color: var(--text-3)">no longer files</span></div>
+            <div class="text-[11px] mt-1" style="color: var(--text-3)"><span x-text="fund.people"></span><span x-show="fund.people"> · </span><span x-text="fund.sec_name"></span> · <a class="underline decoration-dotted" target="_blank" rel="noopener" :href="`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${fund.cik}&type=13F&dateb=&owner=include&count=40`" x-text="`CIK ${fund.cik}`"></a></div>
+          </div>
+          <button class="text-xs px-2.5 py-1 rounded border shrink-0" style="border-color: var(--border-2); color: var(--text-2)" @click="closeFund()">Close ✕</button>
+        </div>
+        <div class="p-5 space-y-4">
+          <div class="mini">
+            <div><div class="label">Long book</div><div class="font-mono text-[16px] mt-1" x-text="fmtMoney(fund.latest.value)"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="`incl. options ${fmtMoney(fund.latest.value_all)}`"></div></div>
+            <div><div class="label">Positions</div><div class="font-mono text-[16px] mt-1" x-text="fmtInt(fund.latest.positions)"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="`top-10 ${fmtPct(fund.latest.top10, 0)} · eff. N ${fund.latest.eff_n ? fund.latest.eff_n.toFixed(0) : '—'}`"></div></div>
+            <div><div class="label">Turnover / qtr</div><div class="font-mono text-[16px] mt-1" x-text="fmtPct(fund.turnover_avg, 0)"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="`kept 4 qtrs ${fmtPct(fund.copy, 0)}`"></div></div>
+            <div><div class="label">Last filed</div><div class="font-mono text-[16px] mt-1" x-text="fund.latest.filed"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="`${label(fund.latest.p)} · since ${label(fund.first)}`"></div></div>
+          </div>
+          <div class="panel cy">
+            <div class="p-head"><span class="p-dot"></span><span class="p-title">13F value by quarter</span><span class="p-hint">solid = long book · outline = incl. options</span></div>
+            <div class="px-3 pt-3 pb-1">
+              <svg viewBox="0 0 100 40" preserveAspectRatio="none" class="w-full" style="height: 120px">
+                <template x-for="b in histBars(fund)" :key="b.p">
+                  <g><rect :x="b.x" :y="40 - b.ha * 0.4" :width="b.w" :height="b.ha * 0.4" fill="none" stroke="rgba(34,211,238,0.35)" stroke-width="0.25"></rect>
+                     <rect :x="b.x" :y="40 - b.hl * 0.4" :width="b.w" :height="b.hl * 0.4" fill="rgba(34,211,238,0.55)"><title x-text="`${label(b.p)}: ${fmtMoney(b.v)} long · ${fmtMoney(b.va)} incl. options`"></title></rect></g>
+                </template>
+              </svg>
+              <div class="flex justify-between text-[10px] font-mono mt-1" style="color: var(--text-3)"><span x-text="label((fund.hist.slice(-24)[0] || [])[0])"></span><span x-text="label(fund.latest.p)"></span></div>
+            </div>
+          </div>
+          <template x-if="fundData && fq">
+            <div class="space-y-4">
+              <div class="panel">
+                <div class="p-head flex-wrap gap-y-2"><span class="p-dot" style="background: var(--cyan)"></span><span class="p-title">Holdings</span>
+                  <select x-model.number="fundQi" class="bg-transparent border rounded px-2 py-1 text-[11px] font-mono" style="border-color: var(--border-2)"><template x-for="(qq, i) in fundData.quarters" :key="qq.p"><option :value="i" :selected="i === fundQi" x-text="`${label(qq.p)} · filed ${qq.filed}`" style="background:#111"></option></template></select>
+                  <div class="seg"><button :class="!compareMode ? 'on' : ''" @click="compareMode = false">Book</button><button :class="compareMode ? 'on' : ''" @click="compareMode = true">Compare</button></div>
+                  <select x-show="compareMode" x-model.number="compareQi" class="bg-transparent border rounded px-2 py-1 text-[11px] font-mono" style="border-color: var(--border-2)"><template x-for="(qq, i) in fundData.quarters" :key="qq.p"><option :value="i" :selected="i === compareQi" x-text="`vs ${label(qq.p)}`" style="background:#111"></option></template></select>
+                  <input x-model="fundFilter" placeholder="Filter" class="bg-transparent border rounded px-2 py-1 text-[11px] w-28" style="border-color: var(--border-2)">
+                  <button class="ml-auto text-[10.5px] font-mono px-2 py-1 rounded border" style="color: var(--cyan); border-color: rgba(34,211,238,0.3)" @click="exportFundCsv()">CSV</button>
+                </div>
+                <div class="px-3 py-2 text-[11px] border-b" style="border-color: var(--border); color: var(--text-2)" x-text="`${fq.n} long positions · ${fmtMoney(fq.value)} long · ${fmtMoney(fq.value_all)} incl. options · top: ${topLabels(fq)}`"></div>
+                <div class="overflow-auto scrollbar" style="max-height: 560px">
+                  <table class="t" x-show="!compareMode">
+                    <thead><tr><th class="pl-3">#</th><th>Ticker</th><th>Company</th><th class="text-right">Value</th><th class="text-right">Weight</th><th class="text-right">Shares</th><th class="text-right">Action</th><th class="text-right">Δ shares</th><th class="text-right">Calls</th><th class="text-right pr-3">Puts</th></tr></thead>
+                    <tbody><template x-for="h in fundHoldings" :key="h[0] + h[5]">
+                      <tr class="r" @click="openStock(h[0])" :style="h[5] === 'EXIT' ? 'opacity:0.55' : ''">
+                        <td class="pl-3 font-mono text-[11px]" style="color: var(--text-3)" x-text="h[4] || ''"></td><td class="tk" x-text="tickerLabel(h[0])"></td>
+                        <td class="truncate max-w-[220px]" style="color: var(--text-2)" x-text="nameOf(h[0])"></td>
+                        <td class="text-right font-mono" x-text="h[1] ? fmtMoney(h[1]) : '·'"></td><td class="text-right font-mono" x-text="h[3] ? fmtPct(h[3]) : '·'"></td>
+                        <td class="text-right font-mono" style="color: var(--text-2)" x-text="h[2] ? fmtInt(h[2]) : '·'"></td>
+                        <td class="text-right font-mono text-[11px]" :style="`color:${actColor(h[5])}`" x-text="h[5] === 'HOLD' ? '' : (h[5] || '').toLowerCase()"></td>
+                        <td class="text-right font-mono" :style="`color:${toneColor(h[6])}`" x-text="h[6] != null && h[5] !== 'HOLD' ? fmtSignedPct(h[6], 0) : ''"></td>
+                        <td class="text-right font-mono" style="color: var(--up)" x-text="h[7] ? fmtMoney(h[7]) : ''"></td><td class="text-right font-mono pr-3" style="color: var(--down)" x-text="h[8] ? fmtMoney(h[8]) : ''"></td>
+                      </tr></template></tbody>
+                  </table>
+                  <table class="t" x-show="compareMode">
+                    <thead><tr><th class="pl-3">Ticker</th><th>Company</th><th class="text-right" x-text="`Shares ${fqCompare ? label(fqCompare.p) : ''}`"></th><th class="text-right" x-text="`Shares ${label(fq.p)}`"></th><th class="text-right">Chg</th><th class="text-right" x-text="`Value ${fqCompare ? label(fqCompare.p) : ''}`"></th><th class="text-right" x-text="`Value ${label(fq.p)}`"></th><th class="text-right pr-3">Δ weight</th></tr></thead>
+                    <tbody><template x-for="c in compareRows" :key="c.k">
+                      <tr class="r" @click="openStock(c.k)"><td class="pl-3 tk" x-text="tickerLabel(c.k)"></td><td class="truncate max-w-[200px]" style="color: var(--text-2)" x-text="nameOf(c.k)"></td>
+                        <td class="text-right font-mono" style="color: var(--text-2)" x-text="c.s0 ? fmtInt(c.s0) : '·'"></td><td class="text-right font-mono" x-text="c.s1 ? fmtInt(c.s1) : '·'"></td>
+                        <td class="text-right font-mono" :style="`color:${toneColor(c.s1 - c.s0)}`" x-text="!c.s0 ? 'new' : !c.s1 ? 'sold' : fmtSignedPct(c.s1 / c.s0 - 1, 0)"></td>
+                        <td class="text-right font-mono" style="color: var(--text-2)" x-text="c.v0 ? fmtMoney(c.v0) : '·'"></td><td class="text-right font-mono" x-text="c.v1 ? fmtMoney(c.v1) : '·'"></td>
+                        <td class="text-right font-mono pr-3" :style="`color:${toneColor(c.w1 - c.w0)}`" x-text="fmtPp(c.w1 - c.w0)"></td></tr></template></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="panel">
+                  <div class="p-head"><span class="p-dot" style="background: var(--cyan)"></span><span class="p-title">Sectors</span><span class="p-hint">share of long book</span></div>
+                  <div class="p-3 space-y-2">
+                    <template x-for="s in fundSectors.slice(0, 10)" :key="s[0]"><div><div class="flex justify-between text-[11px]"><span style="color: var(--text-2)" x-text="s[0]"></span><span class="font-mono" x-text="fmtPct(s[1])"></span></div><div class="bar mt-1"><i :style="`width:${s[1]*100}%;background:var(--cyan)`"></i></div></div></template>
+                  </div>
+                </div>
+                <div class="panel am">
+                  <div class="p-head"><span class="p-dot"></span><span class="p-title">Options</span><span class="p-count" x-text="fundOptions.length"></span><span class="p-hint">notional = value of underlying shares</span></div>
+                  <div class="overflow-y-auto scrollbar" style="max-height: 300px"><table class="t">
+                    <thead><tr><th class="pl-3">Ticker</th><th class="text-right">Calls</th><th class="text-right pr-3">Puts</th></tr></thead>
+                    <tbody><template x-for="h in fundOptions.slice(0, 40)" :key="h[0]"><tr class="r" @click="openStock(h[0])"><td class="pl-3 tk" x-text="tickerLabel(h[0])"></td><td class="text-right font-mono" style="color: var(--up)" x-text="h[7] ? fmtMoney(h[7]) : '·'"></td><td class="text-right font-mono pr-3" style="color: var(--down)" x-text="h[8] ? fmtMoney(h[8]) : '·'"></td></tr></template>
+                      <tr x-show="!fundOptions.length"><td colspan="3" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)">No listed options reported this quarter.</td></tr></tbody>
+                  </table></div>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="p-head"><span class="p-dot" style="background: var(--text-3)"></span><span class="p-title">Filings</span><span class="p-count" x-text="fundData.quarters.length"></span><span class="p-hint">click a quarter to open its book</span></div>
+                <div class="overflow-y-auto scrollbar" style="max-height: 320px"><table class="t">
+                  <thead><tr><th class="pl-3">Quarter</th><th class="text-right">Positions</th><th class="text-right">Long book</th><th class="text-right">Incl. options</th><th>Top holdings</th><th class="text-right pr-3">Filed</th></tr></thead>
+                  <tbody><template x-for="(qq, i) in [...fundData.quarters].reverse()" :key="qq.p"><tr class="r" @click="fundQi = fundData.quarters.length - 1 - i; compareMode = false">
+                    <td class="pl-3 font-mono" x-text="label(qq.p)"></td><td class="text-right font-mono" x-text="qq.n"></td><td class="text-right font-mono" x-text="fmtMoney(qq.value)"></td><td class="text-right font-mono" style="color: var(--text-2)" x-text="fmtMoney(qq.value_all)"></td>
+                    <td class="truncate max-w-[300px] text-[11px]" style="color: var(--text-2)" x-text="topLabels(qq)"></td><td class="text-right font-mono text-[11px] pr-3" style="color: var(--text-3)" x-text="qq.filed"></td></tr></template></tbody>
+                </table></div>
+              </div>
+            </div>
+          </template>
+          <div x-show="!fundData" class="py-10 text-center text-xs" style="color: var(--text-3)">Loading filings…</div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- ═════ STOCK DRAWER ═════ -->
+  <template x-if="stock">
+    <div>
+      <div class="drawer-bg" style="z-index: 70" @click="closeStock()"></div>
+      <div class="drawer scrollbar" style="z-index: 71; width: min(760px, 100vw)" @keydown.escape.window="closeStock()">
+        <div class="sticky top-0 z-10 flex items-start justify-between gap-3 px-5 py-4 border-b" style="background: #050505; border-color: var(--border)">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap"><span class="font-mono text-[18px] font-semibold" style="color: var(--cyan)" x-text="tickerLabel(stock)"></span><span class="text-[13px] text-zinc-200 truncate" x-text="nameOf(stock)"></span></div>
+            <div class="text-[11px] mt-1" style="color: var(--text-3)"><span x-text="sectorOf(stock) || 'Sector n/a'"></span><template x-if="tick(stock)"><span> · <a class="underline decoration-dotted" :href="`stock.html?t=${encodeURIComponent(tick(stock))}`">stock page</a></span></template></div>
+          </div>
+          <button class="text-xs px-2.5 py-1 rounded border shrink-0" style="border-color: var(--border-2); color: var(--text-2)" @click="closeStock()">Close ✕</button>
+        </div>
+        <div class="p-5 space-y-4">
+          <template x-if="stockRow">
+            <div class="mini">
+              <div><div class="label">Score</div><div class="font-mono text-[16px] mt-1" style="color: var(--cyan)" x-text="stockRow[18].toFixed(0)"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="`${selLabel(sel)} · ${label(period)}`"></div></div>
+              <div><div class="label">Holders</div><div class="font-mono text-[16px] mt-1" x-text="stockRow[1]"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="`${stockRow[3]} new · ${stockRow[4]} added · ${stockRow[5]} trimmed · ${stockRow[6]} sold`"></div></div>
+              <div><div class="label">Avg / max weight</div><div class="font-mono text-[16px] mt-1" x-text="`${fmtPct(stockRow[7])} / ${fmtPct(stockRow[9])}`"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="stockRow[10] ? `max: ${fundName(stockRow[10])}` : ''"></div></div>
+              <div><div class="label">Since report</div><div class="font-mono text-[16px] mt-1" :style="`color:${toneColor(sinceReport(stockRow))}`" x-text="fmtSignedPct(sinceReport(stockRow))"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="stockRow[17] ? `$${stockRow[17].toFixed(2)} → $${(priceNow(stock) || 0).toFixed(2)}` : ''"></div></div>
+            </div>
+          </template>
+          <div class="panel cy">
+            <div class="p-head"><span class="p-dot"></span><span class="p-title">Tracked holders by quarter</span><span class="p-hint">all groups · long positions</span></div>
+            <div class="px-3 py-3 grid gap-2" :style="`grid-template-columns: repeat(${Math.max(1, stockPeriods.length)}, minmax(0, 1fr))`">
+              <template x-for="p in stockPeriods" :key="p"><div class="text-center">
+                <div class="mx-auto rounded-sm" :style="`height:${8 + stockCount(p) * 4}px; max-height: 90px; width: 70%; background: rgba(34,211,238,${p === period ? 0.7 : 0.3})`"></div>
+                <div class="font-mono text-[12px] mt-1" x-text="stockCount(p)"></div><div class="text-[9.5px] font-mono" style="color: var(--text-3)" x-text="label(p)"></div></div></template>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="p-head"><span class="p-dot" style="background: var(--cyan)"></span><span class="p-title" x-text="`Holders · ${label(period)}`"></span><span class="p-count" x-text="stockHolders.length"></span></div>
+            <div class="overflow-x-auto scrollbar"><table class="t">
+              <thead><tr><th class="pl-3">Fund</th><th>Group</th><th class="text-right">Weight</th><th class="text-right">Action</th><th class="text-right">Calls</th><th class="text-right pr-3">Puts</th></tr></thead>
+              <tbody><template x-for="x in stockHolders" :key="x.h[0]">
+                <tr class="r" @click="closeStock(); openFund(x.f.id)"><td class="pl-3 text-zinc-200" x-text="x.f.name"></td><td class="text-[11px]" style="color: var(--text-3)" x-text="groupLabel(x.f.group)"></td>
+                  <td class="text-right font-mono" x-text="x.h[1] ? fmtPct(x.h[1], 2) : '·'"></td><td class="text-right font-mono text-[11px]" :style="`color:${actColor(x.h[2])}`" x-text="x.h[2] === 'HOLD' ? 'held' : (x.h[2] || '').toLowerCase()"></td>
+                  <td class="text-right font-mono" style="color: var(--up)" x-text="x.h[3] ? fmtMoney(x.h[3]) : ''"></td><td class="text-right font-mono pr-3" style="color: var(--down)" x-text="x.h[4] ? fmtMoney(x.h[4]) : ''"></td></tr>
+              </template>
+              <tr x-show="!stockHolders.length"><td colspan="6" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)">Holder detail is kept for the top consensus names; open a fund to see its full book.</td></tr></tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+</div>
+</body>
+</html>
