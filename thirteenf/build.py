@@ -320,11 +320,30 @@ def build(network: bool = True) -> dict:
     overlap_out = {"p": default_period, "ids": [ov_ids[c] for c in ov.columns],
                    "m": [[_r(v, 3) for v in row] for row in ov.values]}
 
+    # options: hedges vs directional bets, per selection (fundamental funds only)
+    from . import options as opt_mod
+    is_fund_key = {k: bool(v.get("f")) for k, v in key_info.items()}
+    opts = opt_mod.classify(kp, is_fund_key)
+    book_by = books.set_index(["cik", "period"])["long_value"]
+    options_out = {}
+    for sel in [x for x in selections if x != "systematic"]:
+        ciks = giant_ciks if sel == "giants" else {f["cik"] for f in funds if f["group"] in selections[sel]}
+        views = {}
+        for q in periods:
+            v = opt_mod.stock_views(opts, ciks, q)
+            v["hedgers"] = [[c, n, _r(n / book_by.get((c, q), float("nan")), 4)] for c, n in v["hedgers"]]
+            views[q] = v
+            used_opt = {x[0] for lst in (v["bearish"], v["bullish"], v["protective"]) for x in lst}
+            prices_needed.update(ticker_of.get(k, "") for k in used_opt)
+        options_out[sel] = {"series": opt_mod.market_series(opts, books, ciks, all_periods), "views": views}
     # securities referenced anywhere
     used = set()
     for sel in cons_out.values():
         for rows in sel.values():
             used |= {r[0] for r in rows}
+    for sel in options_out.values():
+        for v in sel["views"].values():
+            used |= {x[0] for lst in (v["bearish"], v["bullish"], v["protective"]) for x in lst}
     for sel in heat_out.values():
         used |= set(sel["keys"])
     for sel in changes_out.values():
@@ -391,6 +410,7 @@ def build(network: bool = True) -> dict:
     _write("feed.json", {"filings": feed_13f, "stakes": stake_rows,
                          "launches": _load_json(DATA / "formd.json", {}).get("rows", [])[:200]})
     _write("stocks.json", stocks)
+    _write("options.json", options_out)
     print(f"13F build: {len(fund_rows)} funds, {len(periods)} quarters, {len(used)} securities, "
           f"default {default_period}, {time.time() - t0:.0f}s")
     return meta

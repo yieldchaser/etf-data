@@ -100,3 +100,22 @@ def test_factor_tilts_and_sectors():
     t = factors.tilts(book, prox, "2026-09-30")
     assert t["MTUM"] == 2.4 and t["VLUE"] == 0.0     # 60% in momentum names vs 25% for the market
     assert factors.sector_weights(book, {"AAA": "Technology"}) == [["Technology", 0.6], ["Other", 0.4]]
+
+
+def test_option_classification_and_market_series():
+    from thirteenf import options
+    kp = pd.DataFrame([
+        {"cik": 1, "period": Q[2], "key": "SPY", "long_value": 0, "call_value": 0, "put_value": 300},   # index hedge
+        {"cik": 1, "period": Q[2], "key": "AAA", "long_value": 500, "call_value": 0, "put_value": 100}, # protective put
+        {"cik": 1, "period": Q[2], "key": "BBB", "long_value": 0, "call_value": 0, "put_value": 50},     # bearish put
+        {"cik": 2, "period": Q[2], "key": "AAA", "long_value": 200, "call_value": 40, "put_value": 0},  # call overlay
+        {"cik": 2, "period": Q[2], "key": "CCC", "long_value": 0, "call_value": 80, "put_value": 0},    # bullish call
+    ])
+    o = options.classify(kp, {"SPY": True}).set_index(["cik", "key", "kind"])["notional"]
+    assert o[(1, "SPY", "index_hedge")] == 300 and o[(1, "AAA", "protective_put")] == 100
+    assert o[(1, "BBB", "bearish_put")] == 50 and o[(2, "AAA", "call_overlay")] == 40 and o[(2, "CCC", "bullish_call")] == 80
+    books = pd.DataFrame([{"cik": 1, "period": Q[2], "long_value": 1000.0}, {"cik": 2, "period": Q[2], "long_value": 1000.0}])
+    m = options.market_series(options.classify(kp, {"SPY": True}), books, {1, 2}, Q)
+    assert m["periods"] == [Q[2]] and m["hedge_ratio"] == [0.15] and m["dir_pc"] == [0.625] and m["funds_hedging"] == [1]
+    v = options.stock_views(options.classify(kp, {"SPY": True}), {1, 2}, Q[2])
+    assert v["bearish"][0][0] == "BBB" and v["bullish"][0][0] == "CCC"

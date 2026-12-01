@@ -35,10 +35,10 @@
         { id: 'overview', label: 'Overview' }, { id: 'consensus', label: 'Consensus' },
         { id: 'changes', label: 'Changes' }, { id: 'heatmap', label: 'Heatmap' },
         { id: 'funds', label: 'Funds' }, { id: 'overlap', label: 'Overlap' },
-        { id: 'factors', label: 'Sectors & factors' }, { id: 'systematic', label: 'Systematic flow' },
+        { id: 'options', label: 'Options' }, { id: 'factors', label: 'Sectors & factors' }, { id: 'systematic', label: 'Systematic flow' },
         { id: 'scout', label: 'Manager screen' }, { id: 'feed', label: 'Filings & stakes' },
       ],
-      factors: null, scout: null, feed: null, scoutFilter: 'all', scoutSort: 'ir', scoutDir: -1,
+      factors: null, scout: null, feed: null, optionsData: null, scoutFilter: 'all', scoutSort: 'ir', scoutDir: -1,
       q: '', minHolders: 2, sortKey: 'score', sortDir: -1, expanded: null, consLimit: 50,
       heatMetric: 'holders', fundSort: 'value', fundSortDir: -1, fundGroup: 'all', fundQ: '',
       // drawers
@@ -62,6 +62,7 @@
           getJSON(D + 'factors.json').then(o => { this.factors = o; }).catch(() => {});
           getJSON(D + 'scout.json').then(o => { this.scout = o; }).catch(() => {});
           getJSON(D + 'feed.json').then(o => { this.feed = o; }).catch(() => {});
+          getJSON(D + 'options.json').then(o => { this.optionsData = o; }).catch(() => {});
           if (qs.get('fund')) this.openFund(qs.get('fund'));
           if (qs.get('stock')) this.openStock(qs.get('stock'));
         } catch (e) {
@@ -293,6 +294,26 @@
         return { ids: order.map(x => x.id), m: order.map(a => order.map(b => o.m[a.i][b.i])) };
       },
       fundShort(id) { const f = this.funds.find(x => x.id === id); return f ? f.name : id; },
+
+      // ── options ──────────────────────────────────────────────────────────
+      get opt() { const o = this.optionsData; return o ? (o[this.sel] || o.all || null) : null; },
+      get optView() { const o = this.opt; return o ? (o.views[this.period] || {}) : {}; },
+      get optSeries() {
+        const o = this.opt; if (!o) return [];
+        const s = o.series, n = s.periods.length;
+        return s.periods.map((p, i) => ({ p, hr: s.hedge_ratio[i], pc: s.dir_pc[i], n: s.funds_hedging[i],
+          bear: s.bearish_put[i], bull: s.bullish_call[i], prot: s.protective_put[i], idx: s.index_hedge[i], ov: s.call_overlay[i], long: s.long[i] })).slice(-Math.min(n, 36));
+      },
+      get optNow() { return this.optSeries.find(x => x.p === this.period) || this.optSeries[this.optSeries.length - 1] || null; },
+      optPctile(key) {
+        const xs = this.optSeries.map(x => x[key]).filter(v => v != null), v = this.optNow ? this.optNow[key] : null;
+        if (v == null || !xs.length) return null;
+        return xs.filter(x => x <= v).length / xs.length;
+      },
+      optBars(key) {
+        const xs = this.optSeries, max = Math.max(1e-9, ...xs.map(x => x[key] || 0)), w = 100 / Math.max(1, xs.length);
+        return xs.map((x, i) => ({ x: i * w, w: w * 0.7, h: ((x[key] || 0) / max) * 100, p: x.p, v: x[key], on: x.p === this.period }));
+      },
 
       // ── sectors & factors ────────────────────────────────────────────────
       get fx() { return this.factors ? (this.factors[this.sel] || null) : null; },

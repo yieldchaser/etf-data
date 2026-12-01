@@ -413,6 +413,66 @@
     </section>
 
 
+    <!-- ═════ OPTIONS ═════ -->
+    <section x-show="tab === 'options'" class="space-y-3">
+      <div class="kpis">
+        <div class="kpi"><div class="label">Hedge ratio</div><div class="v" style="color: var(--amber)" x-text="optNow ? fmtPct(optNow.hr, 2) : '—'"></div><div class="n" x-text="optPctile('hr') != null ? `index puts ÷ long books · ${Math.round(optPctile('hr') * 100)}th pct since 2018` : 'index puts ÷ long books'"></div></div>
+        <div class="kpi"><div class="label">Directional put / call</div><div class="v" x-text="optNow && optNow.pc != null ? optNow.pc.toFixed(2) : '—'"></div><div class="n" x-text="optPctile('pc') != null ? `bearish puts ÷ bullish calls · ${Math.round(optPctile('pc') * 100)}th pct` : 'bearish puts ÷ bullish calls'"></div></div>
+        <div class="kpi"><div class="label">Funds hedging</div><div class="v" x-text="optNow ? optNow.n : '—'"></div><div class="n">holding index or ETF puts</div></div>
+        <div class="kpi"><div class="label">Bearish puts</div><div class="v" style="color: var(--down)" x-text="optNow ? fmtMoney(optNow.bear) : '—'"></div><div class="n">puts on stocks not owned</div></div>
+        <div class="kpi"><div class="label">Bullish calls</div><div class="v" style="color: var(--up)" x-text="optNow ? fmtMoney(optNow.bull) : '—'"></div><div class="n">calls without the shares</div></div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <template x-for="c in [{k:'hr', t:'Hedge ratio by quarter', c:'251,191,36', f:(v)=>fmtPct(v,2)}, {k:'pc', t:'Directional put / call by quarter', c:'251,113,133', f:(v)=>v==null?'—':v.toFixed(2)}]" :key="c.k">
+          <div class="panel">
+            <div class="p-head"><span class="p-dot" :style="`background: rgb(${c.c})`"></span><span class="p-title" x-text="c.t"></span><span class="p-hint" x-text="selLabel(sel)"></span></div>
+            <div class="px-3 pt-3 pb-2">
+              <svg viewBox="0 0 100 40" preserveAspectRatio="none" class="w-full" style="height: 130px">
+                <template x-for="b in optBars(c.k)" :key="b.p"><rect :x="b.x" :y="40 - b.h * 0.4" :width="b.w" :height="b.h * 0.4" :fill="`rgba(${c.c}, ${b.on ? 0.95 : 0.45})`"><title x-text="`${label(b.p)}: ${c.f(b.v)}`"></title></rect></template>
+              </svg>
+              <div class="flex justify-between text-[10px] font-mono mt-1" style="color: var(--text-3)"><span x-text="label((optSeries[0] || {}).p)"></span><span x-text="label((optSeries[optSeries.length - 1] || {}).p)"></span></div>
+            </div>
+          </div>
+        </template>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <template x-for="P in [{id:'bearish', t:'Bearish via puts', tone:'down', hint:'Puts on stocks the fund does not own'}, {id:'bullish', t:'Bullish via calls', tone:'up', hint:'Calls on stocks the fund does not own'}]" :key="P.id">
+          <div class="panel" :class="P.tone">
+            <div class="p-head"><span class="p-dot"></span><span class="p-title" x-text="P.t"></span><span class="p-count" x-text="(optView[P.id] || []).length"></span><span class="p-hint" x-text="P.hint"></span></div>
+            <div class="overflow-x-auto scrollbar"><table class="t">
+              <thead><tr><th class="pl-3">Ticker</th><th>Company</th><th class="text-right">Funds</th><th class="text-right pr-3">Notional</th></tr></thead>
+              <tbody><template x-for="x in (optView[P.id] || []).slice(0, 15)" :key="x[0]">
+                <tr class="r" @click="openStock(x[0])"><td class="pl-3 tk" x-text="tickerLabel(x[0])"></td><td class="truncate max-w-[220px]" style="color: var(--text-2)" x-text="nameOf(x[0])"></td>
+                  <td class="text-right font-mono" x-text="x[1]"></td><td class="text-right font-mono pr-3" x-text="fmtMoney(x[2])"></td></tr>
+              </template>
+              <tr x-show="!(optView[P.id] || []).length"><td colspan="4" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)">None reported by these funds this quarter.</td></tr></tbody>
+            </table></div>
+          </div>
+        </template>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="panel am">
+          <div class="p-head"><span class="p-dot"></span><span class="p-title">Largest hedgers</span><span class="p-hint">index puts + protective puts, as a share of the fund's long book</span></div>
+          <div class="overflow-x-auto scrollbar"><table class="t">
+            <thead><tr><th class="pl-3">Fund</th><th>Group</th><th class="text-right">Put notional</th><th class="text-right pr-3">vs long book</th></tr></thead>
+            <tbody><template x-for="x in (optView.hedgers || []).slice(0, 15)" :key="x[0]">
+              <tr class="r" @click="fundByCik(x[0]) && openFund(fundByCik(x[0]).id)"><td class="pl-3 text-zinc-200" x-text="fundName(x[0])"></td><td class="text-[11px]" style="color: var(--text-3)" x-text="groupLabel((fundByCik(x[0]) || {}).group)"></td>
+                <td class="text-right font-mono" x-text="fmtMoney(x[1])"></td><td class="text-right font-mono pr-3" style="color: var(--amber)" x-text="x[2] != null ? fmtPct(x[2], 0) : '—'"></td></tr>
+            </template>
+            <tr x-show="!(optView.hedgers || []).length"><td colspan="4" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)">No hedges reported by these funds this quarter.</td></tr></tbody>
+          </table></div>
+        </div>
+        <div class="panel">
+          <div class="p-head"><span class="p-dot" style="background: var(--text-2)"></span><span class="p-title">How to read 13F options</span></div>
+          <div class="p-4 text-[12px] leading-relaxed space-y-2" style="color: var(--text-2)">
+            <p>A 13F lists only options a manager <span class="text-zinc-200">holds</span> (bought calls and puts). Options it has written, strikes, expiries and premiums are not reported, and the value shown is the <span class="text-zinc-200">underlying shares</span>, not what the options cost. A $1B put line can cost a few million.</p>
+            <p>Each line is read against the same fund's book that quarter: a put on an ETF or index is a <span style="color: var(--amber)">hedge</span>; a put on a stock the fund owns is <span style="color: var(--amber)">insurance</span>; a put on a stock it does not own is a <span style="color: var(--down)">bearish bet</span>; a call without the shares is a <span style="color: var(--up)">bullish bet</span>; a call on a stock it owns adds to that position.</p>
+            <p>Market-wide readings use fundamental funds only. Quants and market makers hold options as inventory and hedges, so they are left out. Readings are quarter-end snapshots; options are often rolled or closed long before the filing is public.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ═════ SECTORS & FACTORS ═════ -->
     <section x-show="tab === 'factors'" class="space-y-3">
       <div class="panel cy">
