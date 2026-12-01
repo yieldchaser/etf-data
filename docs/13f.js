@@ -36,7 +36,7 @@
         { id: 'changes', label: 'Changes' }, { id: 'heatmap', label: 'Heatmap' },
         { id: 'funds', label: 'Funds' }, { id: 'overlap', label: 'Overlap' },
         { id: 'factors', label: 'Sectors & factors' }, { id: 'systematic', label: 'Systematic flow' },
-        { id: 'scout', label: 'Fund Scout' }, { id: 'feed', label: 'Filings & stakes' },
+        { id: 'scout', label: 'Manager screen' }, { id: 'feed', label: 'Filings & stakes' },
       ],
       factors: null, scout: null, feed: null, scoutFilter: 'all', scoutSort: 'ir', scoutDir: -1,
       q: '', minHolders: 2, sortKey: 'score', sortDir: -1, expanded: null, consLimit: 50,
@@ -93,7 +93,7 @@
       fundByCik(c) { return this.funds.find(f => f.cik === c); },
       fundName(c) { const f = this.fundByCik(c); return f ? f.name : `CIK ${c}`; },
       groupLabel(g) { return ((this.meta.groups || {})[g] || {}).label || g; },
-      selLabel(s) { return s === 'all' ? 'All fundamental' : s === 'giants' ? 'Concentrated giants' : this.groupLabel(s); },
+      selLabel(s) { return s === 'all' ? 'All fundamental' : s === 'giants' ? 'Large concentrated' : this.groupLabel(s); },
       inSel(f, s) { s = s || this.sel; return s === 'giants' ? !!f.giant : ((this.meta.selections || {})[s] || []).includes(f.group); },
       get selections() { return Object.keys(this.meta.selections || {}).filter(s => s !== 'systematic'); },
       priceNow(k) { const t = this.tick(k); return t && this.prices[t] ? this.prices[t][0] : null; },
@@ -116,7 +116,7 @@
         const sell = [...r].sort((a, b) => (a[3] + a[4] - a[5] - a[6]) - (b[3] + b[4] - b[5] - b[6]) || b[1] - a[1]).slice(0, 3);
         const names = (xs) => xs.map(x => this.tickerLabel(x[0]));
         const join = (a) => a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : (a[0] || '—');
-        return `Funds bought ${join(names(buy))}; sold ${join(names(sell))}`;
+        return `Most net buying: ${join(names(buy))} · most net selling: ${join(names(sell))}`;
       },
       get cards() {
         const r = this.rows.filter(x => !this.isFundSec(x[0]));
@@ -130,10 +130,10 @@
         const calls = pick(x => x[12]);
         const puts = pick(x => x[13]);
         return [
-          { l: 'Most bought', k: bought[0], v: `${bought[3]} opened · ${bought[4]} added`, c: 'var(--up)' },
-          { l: 'Most sold', k: sold[0], v: `${sold[6]} sold out · ${sold[5]} trimmed`, c: 'var(--down)' },
-          { l: 'Most crowded', k: crowd[0], v: `${crowd[1]} funds · ${fmtPct(crowd[7])} avg`, c: 'var(--cyan)' },
-          { l: 'Biggest bet', k: bet[0], v: `${fmtPct(bet[9])} of ${this.fundName(bet[10])}`, c: 'var(--amber)' },
+          { l: 'Most net buying', k: bought[0], v: `${bought[3]} opened · ${bought[4]} added`, c: 'var(--up)' },
+          { l: 'Most net selling', k: sold[0], v: `${sold[6]} sold out · ${sold[5]} trimmed`, c: 'var(--down)' },
+          { l: 'Most widely held', k: crowd[0], v: `${crowd[1]} funds · ${fmtPct(crowd[7])} avg`, c: 'var(--cyan)' },
+          { l: 'Largest single position', k: bet[0], v: `${fmtPct(bet[9])} of ${this.fundName(bet[10])}`, c: 'var(--amber)' },
           { l: 'Most call notional', k: calls[0], v: calls[12] ? `${fmtMoney(calls[12])} · ${calls[14]} fund${calls[14] === 1 ? '' : 's'}` : '—', c: 'var(--up)' },
           { l: 'Most put notional', k: puts[0], v: puts[13] ? `${fmtMoney(puts[13])} · ${puts[15]} fund${puts[15] === 1 ? '' : 's'}` : '—', c: 'var(--down)' },
         ];

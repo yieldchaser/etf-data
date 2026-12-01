@@ -1,4 +1,4 @@
-"""Fund Scout: screen every 13F filer for strong, lesser-known managers.
+"""Manager screen: score every concentrated 13F filer on its reported holdings.
 
 Eligibility (latest data):
     filed >= 8 of the last 12 quarters; long book $100M-$50B; top-10 >= 35% of the book;
@@ -14,8 +14,8 @@ flatters returns a little; the page says so.
 Regimes (calendar quarters, by period end):
     2018 Q4 sell-off · 2020 Q1 crash · 2020 Q2-2021 rally · 2022 bear · 2023-24 AI rally · 2025-26
 Tags:
-    steady compounder  beat SPY in >= 4 of 6 regimes and drawdown no worse than SPY's
-    regime-sensitive   top-quintile excess in the 2020-21 rally and bottom-quintile in 2022
+    consistent         beat SPY in >= 4 of 6 regimes and drawdown no worse than SPY's
+    cycle-dependent    top-quintile excess in the 2020-21 rally and bottom-quintile in 2022
 """
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ MIN_FILED, WINDOW = 8, 12
 MIN_BOOK, MAX_BOOK = 100e6, 50e9
 MIN_TOP10, MAX_FUNDS_SHARE = 0.35, 0.25
 MIN_PRICED = 0.80
-GIANT_BOOK, GIANT_TOP10 = 5e9, 0.70          # "concentrated giants": big books in a handful of names
+GIANT_BOOK, GIANT_TOP10 = 5e9, 0.70          # large concentrated portfolios: $5B+ in a handful of names
 
 
 def giants(rows: pd.DataFrame, filers: pd.DataFrame, cmap: dict) -> pd.DataFrame:

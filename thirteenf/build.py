@@ -199,7 +199,7 @@ def build(network: bool = True) -> dict:
     consensus_groups = [g for g, v in groups.items() if v.get("consensus")]
     systematic_groups = [g for g, v in groups.items() if v.get("systematic")]
     selections = {"all": consensus_groups, **{g: [g] for g in consensus_groups}}
-    # Concentrated giants: chosen by the numbers, whatever group a fund is in (TCI-style books)
+    # Large concentrated portfolios: chosen by the numbers, whatever group a fund is in (TCI-style books)
     lastm = metrics.sort_values("period").groupby("cik").tail(1).set_index("cik")
     giant_ciks = {int(c) for c, r in lastm.iterrows()
                   if r["value"] >= 5e9 and r["top10"] >= 0.70 and r["period"] >= periods[max(0, len(periods) - 3)]
@@ -293,15 +293,15 @@ def build(network: bool = True) -> dict:
                 prices_needed.add(ticker_of.get(x[0], ""))
         _write(f"funds/{f['id']}.json", {"id": f["id"], "quarters": qs})
         last = m.iloc[-1]
-        # blow-up watch: book collapse, stopped filing, options-dominated book
+        # material changes: reported book far below its recent high, filings stopped, mostly options
         flags = []
         prior = m["value"].iloc[-5:-1]
         if len(prior) and prior.max() > 0 and last["value"] < 0.35 * prior.max():
-            flags.append(f"Book down {1 - last['value'] / prior.max():.0%} from its recent peak")
+            flags.append(f"Reported long book {1 - last['value'] / prior.max():.0%} below its 4-quarter high")
         if last["period"] < periods[max(0, len(periods) - 3)]:
-            flags.append(f"No 13F since {quarter_label(last['period'])}")
+            flags.append(f"Last 13F filed for {quarter_label(last['period'])}")
         if last["options_share"] >= 0.5:
-            flags.append(f"{last['options_share']:.0%} of the book in options")
+            flags.append(f"Options are {last['options_share']:.0%} of reported value")
         top_now = [ticker_of.get(h[0]) or key_info.get(h[0], {}).get("n", h[0]).split(" ")[0] for h in (qs[-1]["h"] if qs else []) if h[5] != "EXIT"][:5]
         fund_rows.append({**f, "flags": flags, "giant": f["cik"] in giant_ciks, "top": top_now, "latest": {"p": last["period"], "filed": last["filed"], "value": _r(last["value"], 0),
                                           "value_all": _r(last["value_all"], 0), "positions": int(last["positions"]),

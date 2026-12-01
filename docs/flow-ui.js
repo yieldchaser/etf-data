@@ -1065,7 +1065,7 @@
       get flowZModelTooltip() {
         switch (this.flowZModel) {
           case 'robust':
-            return 'Active Model: Hurdle Robust. Outlier-resistant zero-inflated MAD score that prevents giant single-day prints from suppressing subsequent flow shocks. Click to cycle.';
+            return 'Active Model: Hurdle Robust. Outlier-resistant zero-inflated MAD score that prevents very large single-day prints from suppressing subsequent flow shocks. Click to cycle.';
           case 'volume':
             return 'Active Model: Turnover-Normalized Volume Z-Score. Measures daily net flow as a fraction of trading dollar volume to reveal market order imbalance urgency. Click to cycle.';
           case 'momentum':
@@ -3262,7 +3262,7 @@
             </polygon>`;
           } else if (isEuphoria) {
             climaxMarkers += `<circle cx="${x.toFixed(1)}" cy="${(y - 12).toFixed(1)}" r="4.5" fill="#f59e0b" stroke="#05070a" stroke-width="1.2">
-              <title>${safeDate}: Euphoria Peak (Z=${z?.toFixed(2)}σ into 5D surge)</title>
+              <title>${safeDate}: Price and flow surge (Z=${z?.toFixed(2)}σ into 5D surge)</title>
             </circle>`;
           }
         });
@@ -3304,7 +3304,7 @@
         const zLowerY = yZ(-1.8);
         const zThresholds = `
           <line x1="${padLeft}" y1="${zUpperY.toFixed(1)}" x2="${width - padRight}" y2="${zUpperY.toFixed(1)}" stroke="#fbbf24" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.6"/>
-          <text x="${width - padRight - 4}" y="${(zUpperY - 3).toFixed(1)}" text-anchor="end" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="8.5" opacity="0.8">+1.8σ EUPHORIA</text>
+          <text x="${width - padRight - 4}" y="${(zUpperY - 3).toFixed(1)}" text-anchor="end" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="8.5" opacity="0.8">+1.8σ SURGE</text>
           <line x1="${padLeft}" y1="${zLowerY.toFixed(1)}" x2="${width - padRight}" y2="${zLowerY.toFixed(1)}" stroke="#22d3ee" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.6"/>
           <text x="${width - padRight - 4}" y="${(zLowerY + 9).toFixed(1)}" text-anchor="end" fill="#22d3ee" font-family="ui-monospace, monospace" font-size="8.5" opacity="0.8">−1.8σ WASHOUT</text>
           <line x1="${padLeft}" y1="${zeroFlowY.toFixed(1)}" x2="${width - padRight}" y2="${zeroFlowY.toFixed(1)}" stroke="${COLORS.axis}" stroke-width="1"/>
