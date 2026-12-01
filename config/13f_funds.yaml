@@ -48,12 +48,12 @@ funds:
   - {id: toronado, name: Toronado, group: tech, people: Jim Ross, match: [TORONADO]}
   - {id: tybourne, name: Tybourne, group: tech, people: Eashwar Krishnan, match: [TYBOURNE]}
   - {id: greenoaks, name: Greenoaks, group: tech, people: Neil Mehta, match: [GREENOAKS]}
-  - {id: suvretta, name: Suvretta, group: tech, people: Aaron Cowen, match: [SUVRETTA]}
+  - {id: suvretta, name: Montanova (formerly Suvretta), group: tech, people: Aaron Cowen, cik: 1569064}
   - {id: maverick, name: Maverick Capital, group: tech, people: Lee Ainslie, match: [MAVERICK, CAPITAL]}
   - {id: steadfast, name: Steadfast, group: tech, people: Robert Pitts, match: [STEADFAST, CAPITAL]}
   - {id: discovery, name: Discovery Capital, group: tech, people: Rob Citrone, match: [DISCOVERY, CAPITAL, MANAGEMENT]}
   - {id: tekne, name: Tekne Capital, group: tech, people: Ali Yahya, match: [TEKNE]}
-  - {id: militia, name: Militia Capital, group: tech, people: David Orr, match: [MILITIA, CAPITAL]}
+  - {id: militia, name: Militia Capital, group: tech, people: David Orr, cik: 2130487}
   - {id: viking, name: Viking Global, group: tech, people: Andreas Halvorsen, match: [VIKING, GLOBAL, INVESTORS]}
   # ── Growth long-only references (regime / bubble contrast) ─────────────────
   - {id: ark, name: ARK Invest, group: growth_ref, people: Cathie Wood, match: [ARK, INVESTMENT, MANAGEMENT]}
@@ -110,7 +110,7 @@ funds:
   - {id: exoduspoint, name: ExodusPoint, group: multistrat, people: Michael Gelband, cik: 1736225}
   - {id: verition, name: Verition, group: multistrat, people: Nick Maounis, cik: 1454027}
   - {id: schonfeld, name: Schonfeld, group: multistrat, people: Steven Schonfeld, match: [SCHONFELD, STRATEGIC]}
-  - {id: walleye, name: Walleye, group: multistrat, match: [WALLEYE]}
+  - {id: walleye, name: Walleye Capital, group: multistrat, cik: 1758720}
   # ── Quant / systematic ──────────────────────────────────────────────────────
   - {id: renaissance, name: Renaissance, group: quant, people: Jim Simons (founder), cik: 1037389}
   - {id: de-shaw, name: D. E. Shaw, group: quant, people: David Shaw, match: [SHAW, D, E, CO]}

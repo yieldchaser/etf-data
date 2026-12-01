@@ -155,6 +155,10 @@ def build(network: bool = True) -> dict:
     pos = pd.read_parquet(DATA / "positions.parquet")
     books = pd.read_parquet(DATA / "books.parquet")
     pos = pos[pos["cik"].isin(cik_fund)]
+    from .normalize import fix_units
+    pos, books, unit_fixed = fix_units(pos, books)
+    if unit_fixed:
+        print(f"  unit fix: {len(unit_fixed)} books reported in thousands after 2023, scaled x1000")
     cmap = securities.load(DATA / "cusip_map.json")
     keys = securities.security_keys(pos["cusip"].unique().tolist(), cmap)
 

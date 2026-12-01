@@ -171,3 +171,11 @@ data/jkp_research/*.zip
 data/jkp_research/page_*.html
 data/jkp_research/*.pdf
 data/jkp_research/
+
+# 13F Funds page: pipeline state and page data are committed by the 13F workflows
+!data/13f/
+!data/13f/*.json
+!docs/data/13f/
+!docs/data/13f/*.json
+!docs/data/13f/funds/
+!docs/data/13f/funds/*.json

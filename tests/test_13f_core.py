@@ -177,3 +177,15 @@ def test_ftd_fill_exact_symbols():
     n = securities.ftd_fill(cache, ["67066G104", "78462F103", "037833100", "000000000"], ftd)
     assert n == 2 and cache["67066G104"]["ticker"] == "NVDA" and cache["037833100"]["ticker"] == "AAPL"
     assert securities.is_fund(cache["78462F103"]) and not securities.is_fund(cache["67066G104"])
+
+
+def test_fix_units_scales_books_reported_in_thousands():
+    pos = pd.DataFrame([
+        {"cik": 1, "period": "2026-06-30", "long_value": 3_900.0, "long_shares": 50_000.0, "call_value": 10.0, "put_value": 0.0, "prn_value": 0.0},
+        {"cik": 2, "period": "2026-06-30", "long_value": 5_000_000.0, "long_shares": 50_000.0, "call_value": 0.0, "put_value": 0.0, "prn_value": 0.0}])
+    books = pd.DataFrame([{"cik": 1, "period": "2026-06-30", "long_value": 3_900.0, "call_value": 10.0, "put_value": 0.0, "prn_value": 0.0},
+                          {"cik": 2, "period": "2026-06-30", "long_value": 5_000_000.0, "call_value": 0.0, "put_value": 0.0, "prn_value": 0.0}])
+    p, b, bad = normalize.fix_units(pos, books)
+    assert bad == [(1, "2026-06-30")]
+    assert p.loc[0, "long_value"] == 3_900_000 and p.loc[0, "call_value"] == 10_000 and p.loc[1, "long_value"] == 5_000_000
+    assert b.loc[0, "long_value"] == 3_900_000

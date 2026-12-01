@@ -58,3 +58,23 @@ def with_weights(pos: pd.DataFrame) -> pd.DataFrame:
     p["rank"] = (p.groupby(["cik", "period"])["long_value"].rank(ascending=False, method="first")
                  .where(p["long_value"] > 0)).astype("Int64")
     return p
+
+
+UNIT_PRICE_FLOOR = 0.50      # a book's median value/share below this means values were reported in thousands
+
+
+def fix_units(pos: pd.DataFrame, books: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, list]:
+    """Some managers kept reporting in thousands after the SEC moved 13F to whole dollars (Jan 2023).
+    Detect it per filed book from the median implied share price and scale that book by 1,000."""
+    x = pos[(pos["long_shares"] > 0) & (pos["long_value"] > 0)]
+    med = (x["long_value"] / x["long_shares"]).groupby([x["cik"], x["period"]]).median()
+    bad = set(med[med < UNIT_PRICE_FLOOR].index)
+    if not bad:
+        return pos, books, []
+    vcols = ["long_value", "call_value", "put_value", "prn_value"]
+    p, b = pos.copy(), books.copy()
+    pm = pd.Series(list(zip(p["cik"], p["period"]))).isin(bad).values
+    bm = pd.Series(list(zip(b["cik"], b["period"]))).isin(bad).values
+    p.loc[pm, vcols] = p.loc[pm, vcols] * 1000
+    b.loc[bm, [c for c in vcols if c in b.columns]] = b.loc[bm, [c for c in vcols if c in b.columns]] * 1000
+    return p, b, sorted(bad)
