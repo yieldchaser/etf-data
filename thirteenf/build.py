@@ -315,7 +315,12 @@ def build(network: bool = True) -> dict:
             used |= {h[0] for h in q["h"]}
     tick = sorted({ticker_of.get(k, "") for k in used} - {""})
     prices = fetch_prices(sorted(prices_needed - {""}), DATA / "prices_now.json", network)
-    sectors = fetch_sectors(tick, DATA / "sectors.json", network)
+    # sectors for every ticker held in published quarters (feeds fund sector bars and group sector mix)
+    held_ticks = sorted({ticker_of.get(k, "") for k in kp.loc[kp["period"].isin(periods) & (kp["long_value"] > 0), "key"]} - {""})
+    sectors = fetch_sectors(sorted(set(tick) | set(held_ticks)), DATA / "sectors.json", network)
+    from . import factors as factor_mod
+    fsel = {s: {f["cik"] for f in funds if f["group"] in gs} for s, gs in selections.items()}
+    _write("factors.json", factor_mod.build(kp, fsel, all_periods[-24:], ticker_of, sectors))
     sec_out = {k: [key_info.get(k, {}).get("t", ""), key_info.get(k, {}).get("n", k), sectors.get(ticker_of.get(k, ""), "") or "",
                    key_info.get(k, {}).get("f", 0)] for k in used}
 

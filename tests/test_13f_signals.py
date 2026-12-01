@@ -90,3 +90,13 @@ def test_build_writes_page_data(tmp_path, monkeypatch):
     assert sec["BBB000"][0] == "BBB"
     fund = json.loads((out / "funds/berkshire.json").read_text())
     assert any(h[5] == "EXIT" for h in fund["quarters"][-1]["h"])
+
+
+def test_factor_tilts_and_sectors():
+    from thirteenf import factors
+    prox = pd.DataFrame({"ETF_Ticker": ["IWB"] * 4 + ["MTUM", "VLUE"], "t": ["AAA", "BBB", "CCC", "DDD", "AAA", "DDD"],
+                         "weight": [0.25] * 4 + [1.0, 1.0], "asof": ["2026-09-01"] * 6})
+    book = pd.Series({"AAA": 0.6, "BBB": 0.4})
+    t = factors.tilts(book, prox, "2026-09-30")
+    assert t["MTUM"] == 2.4 and t["VLUE"] == 0.0     # 60% in momentum names vs 25% for the market
+    assert factors.sector_weights(book, {"AAA": "Technology"}) == [["Technology", 0.6], ["Other", 0.4]]
