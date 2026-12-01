@@ -176,7 +176,10 @@ def run(rows: pd.DataFrame, filers: pd.DataFrame, cmap: dict, sector_of: dict, t
     giant = giants(rows, filers, cmap)
     r = rows[rows["cik"].isin(set(elig.index) | set(giant.index))].copy()
     r["period"] = r["period"].astype(str)
-    ticker_of = {c: (cmap.get(c) or {}).get("ticker", "") for c in r["cusip"].unique()}
+    def _priceable(info):          # equities and funds only; bonds / preferreds have no usable price series
+        t = (info or {}).get("ticker", "")
+        return t if t and " " not in t and (info or {}).get("type", "") not in ("Corp", "Muni", "Govt", "Preferred Stock", "Mtge") else ""
+    ticker_of = {c: _priceable(cmap.get(c)) for c in r["cusip"].unique()}
     tickers = sorted({t for t in ticker_of.values() if t} | {"SPY", "QQQ"})
     px = monthly_prices(tickers, "2017-11-01", price_cache, network)
     eff = filers.sort_values("filed").drop_duplicates(["cik", "period"], keep="last")

@@ -189,3 +189,11 @@ def test_fix_units_scales_books_reported_in_thousands():
     assert bad == [(1, "2026-06-30")]
     assert p.loc[0, "long_value"] == 3_900_000 and p.loc[0, "call_value"] == 10_000 and p.loc[1, "long_value"] == 5_000_000
     assert b.loc[0, "long_value"] == 3_900_000
+
+
+def test_map_cusips_keeps_priority_order(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(securities, "_post", lambda jobs, s: seen.extend(j["idValue"] for j in jobs) or [{"data": []} for _ in jobs])
+    monkeypatch.setattr(securities, "PAUSE", 0)
+    securities.map_cusips(["ZZZ999999", "AAA111111", "MMM555555"], tmp_path / "m.json")
+    assert seen[:3] == ["ZZZ999999", "AAA111111", "MMM555555"]

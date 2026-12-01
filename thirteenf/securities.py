@@ -57,7 +57,7 @@ def _post(jobs: list[dict], session: requests.Session) -> list:
 def map_cusips(cusips: list[str], cache_path: Path, budget_s: float | None = None) -> dict:
     """Resolve unseen CUSIPs into the cache. Misses are cached as {} so they are not retried every run."""
     cache = load(cache_path)
-    todo = sorted({c for c in cusips if c and c not in cache})
+    todo = [c for c in dict.fromkeys(cusips) if c and c not in cache]     # keep the caller's priority order
     s = requests.Session()
     s.headers["Content-Type"] = "application/json"
     if os.environ.get("OPENFIGI_API_KEY"):
