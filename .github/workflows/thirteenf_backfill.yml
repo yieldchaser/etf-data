@@ -1,0 +1,69 @@
+name: 13F history backfill (manual)
+
+# One-off / occasional rebuild of 13F history from the SEC Form 13F bulk data sets
+# (every filer, every quarter since `since`). Writes data/13f/*.parquet and commits them to the
+# branch it runs on. Needs the SEC_USER_AGENT secret ("Name contact-email"): SEC refuses
+# automated requests without a declared contact.
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "Earliest bulk-set end date to include (YYYY-MM-DD)"
+        required: false
+        default: "2018-01-01"
+        type: string
+      map_budget:
+        description: "Seconds to spend mapping CUSIPs to tickers (OpenFIGI)"
+        required: false
+        default: "2700"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: thirteenf-data
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Backfill from SEC bulk data sets
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python -m thirteenf.backfill --since "${{ inputs.since }}" --cache /tmp/13f_bulk
+
+      - name: Map CUSIPs to tickers (most important first)
+        run: python -m thirteenf.mapjob --budget "${{ inputs.map_budget }}"
+
+      - name: 13F tests
+        run: python -m pytest -q tests/test_13f_core.py
+
+      - name: Commit 13F data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/13f
+          if git diff --staged --quiet; then echo "no change"; exit 0; fi
+          git commit -m "13F: backfill history from SEC bulk data sets (since ${{ inputs.since }})"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "${{ github.ref_name }}" && git push origin "HEAD:${{ github.ref_name }}" && exit 0
+            sleep $((attempt * 10))
+          done
+          exit 1
