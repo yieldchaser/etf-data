@@ -77,7 +77,7 @@
       </div>
       <div class="text-xs flex flex-wrap items-center gap-x-4 gap-y-1" style="color: var(--text-2)">
         <span><span class="num font-mono" x-text="funds.length"></span> funds tracked</span><span>·</span>
-        <span><span class="font-mono" x-text="label(period)"></span>: <span class="num font-mono" style="color: var(--text)" x-text="`${filing.filed || 0} of ${filing.expected || 0}`"></span> filed</span><span>·</span>
+        <span><span class="font-mono" x-text="label(period)"></span>: <span class="num font-mono" style="color: var(--text)" x-text="`${totals.funds || 0} of ${selFunds.filter(f => f.status !== 'history').length}`"></span> <span x-text="selLabel(sel).toLowerCase()"></span> funds filed</span><span>·</span>
         <span>due <span class="num font-mono" x-text="filing.due || '—'"></span></span>
       </div>
     </div>
@@ -427,9 +427,7 @@
           <div class="panel">
             <div class="p-head"><span class="p-dot" :style="`background: rgb(${c.c})`"></span><span class="p-title" x-text="c.t"></span><span class="p-hint" x-text="selLabel(sel)"></span></div>
             <div class="px-3 pt-3 pb-2">
-              <svg viewBox="0 0 100 40" preserveAspectRatio="none" class="w-full" style="height: 130px">
-                <template x-for="b in optBars(c.k)" :key="b.p"><rect :x="b.x" :y="40 - b.h * 0.4" :width="b.w" :height="b.h * 0.4" :fill="`rgba(${c.c}, ${b.on ? 0.95 : 0.45})`"><title x-text="`${label(b.p)}: ${c.f(b.v)}`"></title></rect></template>
-              </svg>
+              <div x-html="optSvg(c)"></div>
               <div class="flex justify-between text-[10px] font-mono mt-1" style="color: var(--text-3)"><span x-text="label((optSeries[0] || {}).p)"></span><span x-text="label((optSeries[optSeries.length - 1] || {}).p)"></span></div>
             </div>
           </div>
@@ -514,7 +512,7 @@
             <template x-for="r in (scout?.regimes || [])" :key="r"><th class="text-center" x-text="r"></th></template><th class="text-right pr-3">Filing for</th></tr></thead>
           <tbody><template x-for="g in (scout?.giants || [])" :key="g.cik">
             <tr class="r" @click="g.tracked ? openFund(g.tracked) : (funds.find(f => f.cik === g.cik) ? openFund(funds.find(f => f.cik === g.cik).id) : null)">
-              <td class="pl-3"><span class="text-zinc-100" x-text="g.name"></span><span x-show="g.tracked" class="chip ml-2" style="color: var(--cyan)">tracked</span></td>
+              <td class="pl-3"><span class="text-zinc-100" x-text="g.name"></span><span x-show="g.tracked" class="chip ml-2" style="color: var(--cyan)">tracked</span><span x-show="g.top1 >= 0.9" class="chip ml-2" style="color: var(--text-3)">single position</span></td>
               <td class="text-right font-mono" x-text="fmtMoney(g.book)"></td><td class="text-right font-mono" x-text="fmtPct(g.top10, 0)"></td><td class="text-right font-mono" x-text="fmtPct(g.top1, 0)"></td>
               <td class="text-right font-mono" :style="`color:${toneColor(g.ex)}`" x-text="fmtSignedPct(g.ex)"></td><td class="text-right font-mono" style="color: var(--down)" x-text="fmtPct(g.dd, 0)"></td>
               <td class="text-right font-mono" x-text="g.beta != null ? g.beta.toFixed(2) : '—'"></td>
@@ -612,12 +610,7 @@
           <div class="panel cy">
             <div class="p-head"><span class="p-dot"></span><span class="p-title">13F value by quarter</span><span class="p-hint">solid = long book · outline = incl. options</span></div>
             <div class="px-3 pt-3 pb-1">
-              <svg viewBox="0 0 100 40" preserveAspectRatio="none" class="w-full" style="height: 120px">
-                <template x-for="b in histBars(fund)" :key="b.p">
-                  <g><rect :x="b.x" :y="40 - b.ha * 0.4" :width="b.w" :height="b.ha * 0.4" fill="none" stroke="rgba(34,211,238,0.35)" stroke-width="0.25"></rect>
-                     <rect :x="b.x" :y="40 - b.hl * 0.4" :width="b.w" :height="b.hl * 0.4" fill="rgba(34,211,238,0.55)"><title x-text="`${label(b.p)}: ${fmtMoney(b.v)} long · ${fmtMoney(b.va)} incl. options`"></title></rect></g>
-                </template>
-              </svg>
+              <div x-html="histSvg(fund)"></div>
               <div class="flex justify-between text-[10px] font-mono mt-1" style="color: var(--text-3)"><span x-text="label((fund.hist.slice(-24)[0] || [])[0])"></span><span x-text="label(fund.latest.p)"></span></div>
             </div>
           </div>

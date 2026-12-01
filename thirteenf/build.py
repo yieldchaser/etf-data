@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import securities, signals
+from . import names, securities, signals
 from .resolve import load_config
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -171,7 +171,7 @@ def build(network: bool = True) -> dict:
     key_info = {}
     for r in rep.itertuples():
         info = cmap.get(r.cusip) or {}
-        key_info[r.key] = {"t": info.get("ticker") or "", "n": (info.get("name") or r.issuer or "").title()[:60],
+        key_info[r.key] = {"t": (info.get("ticker") or "").rstrip("*"), "n": names.clean(info.get("name") or r.issuer or "")[:60],
                            "f": 1 if securities.is_fund(info) else 0}
     ticker_of = {k: v["t"] for k, v in key_info.items()}
 
@@ -304,7 +304,7 @@ def build(network: bool = True) -> dict:
             flags.append(f"Reported long book {1 - last['value'] / prior.max():.0%} below its 4-quarter high")
         if last["period"] < periods[max(0, len(periods) - 3)]:
             flags.append(f"Last 13F filed for {quarter_label(last['period'])}")
-        if last["options_share"] >= 0.5:
+        if last["options_share"] >= 0.5 and f["group"] not in systematic_groups:   # options are inventory for systematic books
             flags.append(f"Options are {last['options_share']:.0%} of reported value")
         top_now = [ticker_of.get(h[0]) or key_info.get(h[0], {}).get("n", h[0]).split(" ")[0] for h in (qs[-1]["h"] if qs else []) if h[5] != "EXIT"][:5]
         fund_rows.append({**f, "flags": flags, "giant": f["cik"] in giant_ciks, "top": top_now, "latest": {"p": last["period"], "filed": last["filed"], "value": _r(last["value"], 0),

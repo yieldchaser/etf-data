@@ -174,9 +174,14 @@ def ftd_fill(cache: dict, cusips: list[str], ftd: dict[str, tuple[str, str]]) ->
     """Fill unmapped CUSIPs with their exact SEC symbol. Funds/ETFs are recognised by description."""
     filled = 0
     for c in cusips:
-        if cache.get(c) or c not in ftd:
+        if c not in ftd:
             continue
         sym, desc = ftd[c]
+        if cache.get(c):                                   # mapped already: the official SEC symbol wins
+            if cache[c].get("ticker") != sym.replace("/", "."):
+                cache[c]["ticker"] = sym.replace("/", ".")
+                filled += 1
+            continue
         is_fund = bool(re.search(r"\bETF\b|\bFUND\b|\bTRUST\b.*\bSHS\b|ISHARES|SPDR|INVESCO QQQ|PROSHARES|DIREXION|VANGUARD", desc.upper()))
         cache[c] = {"ticker": sym.replace("/", "."), "name": desc.title(), "type": "ETP" if is_fund else "Common Stock",
                     "exch": "US", "figi": "", "src": "ftd"}

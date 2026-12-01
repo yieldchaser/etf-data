@@ -11,7 +11,8 @@ quarter resolves most of that ambiguity:
     call on a stock / ETF it does not hold        -> bullish call       (directional)
 
 Market-level readings use fundamental funds only (systematic books hold options as inventory):
-    hedge ratio          index-hedge notional / long books
+    hedge ratio          average over funds of index-hedge notional / that fund's long book (capped at 100%),
+                         so one large macro fund cannot set the market reading
     directional P/C      bearish-put notional / bullish-call notional
 All figures are notional (underlying value), so they show direction and scale of intent, not
 delta-adjusted exposure.
@@ -47,6 +48,9 @@ def market_series(opts: pd.DataFrame, books: pd.DataFrame, ciks: set[int], perio
     k = o.groupby(["period", "kind"])["notional"].sum().unstack(fill_value=0.0)
     out = {"periods": [], "long": [], "hedge_ratio": [], "dir_pc": [], "funds_hedging": [], **{x: [] for x in KINDS}}
     hedgers = o[o["kind"] == "index_hedge"].groupby("period")["cik"].nunique()
+    # equal-weight hedge ratio: each fund's index-put notional / its long book (capped at 100%), averaged
+    per = o[o["kind"] == "index_hedge"].groupby(["period", "cik"])["notional"].sum()
+    fb = books[books["cik"].isin(ciks)].set_index(["period", "cik"])["long_value"] if "period" in books.columns else None
     for q in periods:
         if q not in b.index or b[q] <= 0:
             continue
@@ -56,7 +60,9 @@ def market_series(opts: pd.DataFrame, books: pd.DataFrame, ciks: set[int], perio
         out["long"].append(round(float(b[q]), 0))
         for x in KINDS:
             out[x].append(round(get(x), 0))
-        out["hedge_ratio"].append(round(get("index_hedge") / float(b[q]), 4))
+        nfunds = int((books[(books["period"] == q) & books["cik"].isin(ciks)]["long_value"] > 0).sum())
+        ratios = [min(1.0, v / fb.get((q, c), float("nan"))) for (qq, c), v in per.items() if qq == q and fb.get((q, c), 0) > 0]
+        out["hedge_ratio"].append(round(sum(ratios) / nfunds, 4) if nfunds else None)
         out["dir_pc"].append(round(get("bearish_put") / get("bullish_call"), 3) if get("bullish_call") > 0 else None)
         out["funds_hedging"].append(int(hedgers.get(q, 0)))
     return out

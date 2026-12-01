@@ -85,7 +85,7 @@ funds:
   - {id: soros, name: Soros Fund Mgmt, group: macro, people: George Soros, match: [SOROS, FUND, MANAGEMENT]}
   - {id: appaloosa, name: Appaloosa, group: macro, people: David Tepper, match: [APPALOOSA, LP]}
   - {id: third-point, name: Third Point, group: macro, people: Dan Loeb, match: [THIRD, POINT]}
-  - {id: greenlight, name: Greenlight Capital, group: macro, people: David Einhorn, match: [GREENLIGHT, CAPITAL, INC]}
+  - {id: greenlight, name: Greenlight Capital, group: macro, people: David Einhorn, match: [DME, CAPITAL, MANAGEMENT]}
   - {id: paulson, name: Paulson & Co, group: macro, people: John Paulson, match: [PAULSON, CO]}
   - {id: scion, name: Scion, group: macro, people: Michael Burry, cik: 1649339, status: history}
   # ── Activist ────────────────────────────────────────────────────────────────

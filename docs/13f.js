@@ -86,7 +86,7 @@
 
       // ── helpers ──────────────────────────────────────────────────────────
       fmtMoney, fmtPct, fmtSignedPct, fmtPp, fmtInt,
-      label(p) { return (this.meta.labels || {})[p] || p; },
+      label(p) { if (!p) return ''; const l = (this.meta.labels || {})[p]; if (l) return l; const d = new Date(p + 'T00:00:00Z'); return isNaN(d) ? p : `${d.getUTCFullYear()} Q${Math.floor(d.getUTCMonth() / 3) + 1}`; },
       tick(k) { return (this.sec[k] || [])[0] || ''; },
       nameOf(k) { return (this.sec[k] || [])[1] || k; },
       sectorOf(k) { return (this.sec[k] || [])[2] || ''; },
@@ -147,7 +147,8 @@
       },
       fundFiledOn(f, p) { return f.latest.p === p ? f.latest.filed : ''; },
 
-      get watchList() { return this.funds.filter(f => (f.flags || []).length && f.status !== 'history').sort((a, b) => (b.latest.value_all || 0) - (a.latest.value_all || 0)); },
+      get watchList() { const sysg = Object.entries(this.meta.groups || {}).filter(([, v]) => v.systematic).map(([g]) => g);
+        return this.funds.filter(f => (f.flags || []).length && f.status !== 'history' && !sysg.includes(f.group)).sort((a, b) => (b.latest.value_all || 0) - (a.latest.value_all || 0)); },
       get giantList() { return this.funds.filter(f => f.giant).sort((a, b) => (b.latest.value || 0) - (a.latest.value || 0)); },
 
       // ── consensus table ──────────────────────────────────────────────────
@@ -263,6 +264,13 @@
         a.download = `13f_${this.fund.id}_${this.fq.p}.csv`; a.click();
       },
       compareMode: false,
+      barsSvg(bars, fill, outline, height) {
+        const r = bars.map(b => (outline && b.ha != null ? `<rect x="${b.x.toFixed(2)}" y="${(40 - b.ha * 0.4).toFixed(2)}" width="${b.w.toFixed(2)}" height="${(b.ha * 0.4).toFixed(2)}" fill="none" stroke="${outline}" stroke-width="0.25"/>` : '')
+          + `<rect x="${b.x.toFixed(2)}" y="${(40 - b.h * 0.4).toFixed(2)}" width="${b.w.toFixed(2)}" height="${(b.h * 0.4).toFixed(2)}" fill="${b.on ? fill.replace(/[\d.]+\)$/, '0.95)') : fill}"><title>${b.tip}</title></rect>`).join('');
+        return `<svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width:100%;height:${height}px;display:block">${r}</svg>`;
+      },
+      histSvg(f) { return this.barsSvg(this.histBars(f).map(b => ({ ...b, h: b.hl, tip: `${this.label(b.p)}: ${fmtMoney(b.v)} long · ${fmtMoney(b.va)} incl. options` })), 'rgba(34,211,238,0.55)', 'rgba(34,211,238,0.35)', 120); },
+      optSvg(c) { return this.barsSvg(this.optBars(c.k).map(b => ({ ...b, tip: `${this.label(b.p)}: ${c.f(b.v)}` })), `rgba(${c.c}, 0.45)`, null, 130); },
       histBars(f) {
         const h = f.hist.slice(-24), max = Math.max(1, ...h.map(x => x[2] || x[1] || 0));
         const w = 100 / Math.max(1, h.length);

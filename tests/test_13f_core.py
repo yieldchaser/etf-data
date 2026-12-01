@@ -172,10 +172,12 @@ def test_name_fallback_exact_only():
 
 
 def test_ftd_fill_exact_symbols():
-    cache = {"037833100": {"ticker": "AAPL"}}
-    ftd = {"67066G104": ("NVDA", "NVIDIA CORP"), "78462F103": ("SPY", "SPDR S&P 500 ETF TRUST"), "037833100": ("XXX", "x")}
-    n = securities.ftd_fill(cache, ["67066G104", "78462F103", "037833100", "000000000"], ftd)
-    assert n == 2 and cache["67066G104"]["ticker"] == "NVDA" and cache["037833100"]["ticker"] == "AAPL"
+    cache = {"037833100": {"ticker": "AAPL", "type": "Common Stock"}, "30231G102": {"ticker": "EXMOC", "type": "Common Stock"}}
+    ftd = {"67066G104": ("NVDA", "NVIDIA CORP"), "78462F103": ("SPY", "SPDR S&P 500 ETF TRUST"), "037833100": ("AAPL", "APPLE INC"),
+           "30231G102": ("XOM", "EXXON MOBIL CORP")}
+    n = securities.ftd_fill(cache, ["67066G104", "78462F103", "037833100", "30231G102", "000000000"], ftd)
+    assert n == 3 and cache["67066G104"]["ticker"] == "NVDA" and cache["037833100"]["ticker"] == "AAPL"
+    assert cache["30231G102"] == {"ticker": "XOM", "type": "Common Stock"}       # the official SEC symbol wins, type kept
     assert securities.is_fund(cache["78462F103"]) and not securities.is_fund(cache["67066G104"])
 
 

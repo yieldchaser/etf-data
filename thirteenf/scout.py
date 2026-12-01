@@ -27,6 +27,7 @@ import numpy as np
 import pandas as pd
 
 from . import securities
+from .names import clean
 
 REGIMES = [("2018 Q4 sell-off", "2018-12-31", "2018-12-31"), ("2020 crash", "2020-03-31", "2020-03-31"),
            ("2020-21 rally", "2020-06-30", "2021-12-31"), ("2022 bear", "2022-03-31", "2022-12-31"),
@@ -51,7 +52,9 @@ def giants(rows: pd.DataFrame, filers: pd.DataFrame, cmap: dict) -> pd.DataFrame
         top1=("w", "max"), lines=("cusip", "count"))
     g = g[(g["book"] >= GIANT_BOOK) & (g["top10"] >= GIANT_TOP10)]
     names = filers.sort_values("filed").groupby("cik").agg(manager=("manager", "last"), first_filed=("filed", "min"))
-    return g.join(names, how="left")
+    g = g.join(names, how="left")
+    from .names import is_manager
+    return g[g["manager"].map(is_manager).astype(bool)]
 
 
 def eligible(rows: pd.DataFrame, filers: pd.DataFrame, cmap: dict) -> pd.DataFrame:
@@ -69,7 +72,9 @@ def eligible(rows: pd.DataFrame, filers: pd.DataFrame, cmap: dict) -> pd.DataFra
     ok = last[(filed.reindex(last.index) >= MIN_FILED) & last["book"].between(MIN_BOOK, MAX_BOOK)
               & (last["top10"] >= MIN_TOP10) & (last["funds_share"] <= MAX_FUNDS_SHARE)]
     names = filers.sort_values("filed").groupby("cik").agg(manager=("manager", "last"), first_filed=("filed", "min"))
-    return ok.join(names, how="left")
+    ok = ok.join(names, how="left")
+    from .names import is_manager
+    return ok[ok["manager"].map(is_manager).astype(bool)]
 
 
 def monthly_prices(tickers: list[str], start: str, cache_path: Path, network: bool) -> pd.DataFrame:
@@ -212,14 +217,14 @@ def run(rows: pd.DataFrame, filers: pd.DataFrame, cmap: dict, sector_of: dict, t
                 & (st["tracked"] == "")]
     picks = stable.head(picks_n)
     def rec(x):
-        return {"cik": int(x.cik), "name": str(x.manager or "").title(), "book": round(float(x.book), 0), "top10": round(float(x.top10), 3),
+        return {"cik": int(x.cik), "name": clean(str(x.manager or "")), "book": round(float(x.book), 0), "top10": round(float(x.top10), 3),
                 "tech": float(x.tech_share), "years": x.years, "q": int(x.quarters), "ex": x.ann_excess, "ir": x.ir,
                 "hit": x.hit, "dd": x.max_dd, "beta": x.beta, "copy": x.copy_ann_excess, "reg": x.regimes,
                 "steady": bool(x.steady), "sensitive": bool(x.regime_sensitive), "tracked": x.tracked}
     gs = giant.join(st_all.set_index("cik"), how="left")
     gs["tracked"] = [tracked.get(int(c), "") for c in gs.index]
     gs = gs.sort_values("book", ascending=False)
-    giant_rows = [{"cik": int(c), "name": str(x.manager or "").title(), "book": round(float(x.book), 0),
+    giant_rows = [{"cik": int(c), "name": clean(str(x.manager or "")), "book": round(float(x.book), 0),
                    "top10": round(float(x.top10), 3), "top1": round(float(x.top1), 3), "period": x.period,
                    "years": round((pd.Timestamp.now() - pd.Timestamp(x.first_filed)).days / 365.25, 1) if isinstance(x.first_filed, str) else None,
                    "ex": None if pd.isna(x.ann_excess) else x.ann_excess, "ir": None if pd.isna(x.ir) else x.ir,
