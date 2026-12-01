@@ -43,9 +43,17 @@ def main() -> None:
     a = ap.parse_args()
     todo = priority()
     before = len(securities.load(CACHE))
-    # 1) exact-name fallback first (instant, no rate limit) where SEC's ticker list is reachable
+    # 1) exact CUSIP -> symbol from SEC fails-to-deliver files, then exact-name matches (both instant)
     import os
     if os.environ.get("SEC_USER_AGENT"):
+        try:
+            cache0 = securities.load(CACHE)
+            ftd = securities.ftd_symbols()
+            n = securities.ftd_fill(cache0, todo, ftd)
+            securities.save(CACHE, cache0)
+            print(f"fails-to-deliver symbols: {len(ftd):,} CUSIPs known, {n:,} filled")
+        except Exception as exc:  # noqa: BLE001
+            print(f"fails-to-deliver fill skipped: {exc}")
         try:
             from . import edgar
             j = edgar.get_json("https://www.sec.gov/files/company_tickers_exchange.json")

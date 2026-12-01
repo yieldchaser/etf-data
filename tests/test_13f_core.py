@@ -169,3 +169,11 @@ def test_name_fallback_exact_only():
                                          "99999Z999": "UNKNOWN THING LTD"}, sec)
     assert n == 1 and cache["037833100"]["ticker"] == "AAPL"
     assert "00000A100" not in cache          # two companies share the cleaned name: skipped, not guessed
+
+
+def test_ftd_fill_exact_symbols():
+    cache = {"037833100": {"ticker": "AAPL"}}
+    ftd = {"67066G104": ("NVDA", "NVIDIA CORP"), "78462F103": ("SPY", "SPDR S&P 500 ETF TRUST"), "037833100": ("XXX", "x")}
+    n = securities.ftd_fill(cache, ["67066G104", "78462F103", "037833100", "000000000"], ftd)
+    assert n == 2 and cache["67066G104"]["ticker"] == "NVDA" and cache["037833100"]["ticker"] == "AAPL"
+    assert securities.is_fund(cache["78462F103"]) and not securities.is_fund(cache["67066G104"])

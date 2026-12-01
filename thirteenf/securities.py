@@ -141,3 +141,44 @@ def name_fallback(cache: dict, issuers: dict[str, str], sec_tickers: list[list])
             cache[cusip] = {"ticker": t.replace("-", "."), "name": issuer, "type": "Common Stock", "exch": "US", "figi": "", "src": "name"}
             filled += 1
     return filled
+
+
+# ── exact CUSIP -> symbol from SEC fails-to-deliver data (official, no rate limit) ──
+FTD_PAGE = "https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data"
+
+
+def ftd_symbols(files: int = 96) -> dict[str, tuple[str, str]]:
+    """{cusip: (symbol, description)} from the last `files` half-month SEC fails-to-deliver files.
+    Newer files win, so a CUSIP whose ticker changed gets its latest symbol."""
+    import io
+    import zipfile
+    from . import edgar
+    html = edgar.get(FTD_PAGE).text
+    links = sorted(set(re.findall(r'href="([^"]*cnsfails\d{6}[ab]\.zip)"', html)))
+    out: dict[str, tuple[str, str]] = {}
+    for u in links[-files:]:
+        full = u if u.startswith("http") else "https://www.sec.gov" + u
+        r = edgar.get(full)
+        if r.status_code != 200 or r.content[:2] != b"PK":
+            continue
+        with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+            for name in z.namelist():
+                for line in z.read(name).decode("latin-1").splitlines()[1:]:
+                    parts = line.split("|")
+                    if len(parts) >= 5 and len(parts[1].strip()) == 9 and parts[2].strip():
+                        out[parts[1].strip().upper()] = (parts[2].strip().upper(), parts[4].strip())
+    return out
+
+
+def ftd_fill(cache: dict, cusips: list[str], ftd: dict[str, tuple[str, str]]) -> int:
+    """Fill unmapped CUSIPs with their exact SEC symbol. Funds/ETFs are recognised by description."""
+    filled = 0
+    for c in cusips:
+        if cache.get(c) or c not in ftd:
+            continue
+        sym, desc = ftd[c]
+        is_fund = bool(re.search(r"\bETF\b|\bFUND\b|\bTRUST\b.*\bSHS\b|ISHARES|SPDR|INVESCO QQQ|PROSHARES|DIREXION|VANGUARD", desc.upper()))
+        cache[c] = {"ticker": sym.replace("/", "."), "name": desc.title(), "type": "ETP" if is_fund else "Common Stock",
+                    "exch": "US", "figi": "", "src": "ftd"}
+        filled += 1
+    return filled
