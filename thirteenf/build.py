@@ -32,8 +32,21 @@ def _write(name: str, obj) -> None:
     path = OUT / name
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(obj, separators=(",", ":"), default=_json_default), encoding="utf-8")
+    tmp.write_text(json.dumps(_finite(obj), separators=(",", ":"), default=_json_default, allow_nan=False), encoding="utf-8")
     tmp.replace(path)
+
+
+def _finite(o):
+    """Browsers reject NaN / Infinity in JSON: turn them into null everywhere."""
+    if isinstance(o, float):
+        return o if np.isfinite(o) else None
+    if isinstance(o, dict):
+        return {k: _finite(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_finite(v) for v in o]
+    if isinstance(o, np.floating):
+        return float(o) if np.isfinite(o) else None
+    return o
 
 
 def _json_default(o):

@@ -88,6 +88,8 @@ def test_build_writes_page_data(tmp_path, monkeypatch):
     assert funds["coatue"]["latest"]["positions"] == 2
     sec = json.loads((out / "securities.json").read_text())
     assert sec["BBB000"][0] == "BBB"
+    for f in out.rglob("*.json"):                     # strict JSON: browsers reject NaN / Infinity
+        json.loads(f.read_text(), parse_constant=lambda c: (_ for _ in ()).throw(ValueError(f"{f.name}: {c}")))
     fund = json.loads((out / "funds/berkshire.json").read_text())
     assert any(h[5] == "EXIT" for h in fund["quarters"][-1]["h"])
 
@@ -99,7 +101,10 @@ def test_factor_tilts_and_sectors():
     book = pd.Series({"AAA": 0.6, "BBB": 0.4})
     t = factors.tilts(book, prox, "2026-09-30")
     assert t["MTUM"] == 2.4 and t["VLUE"] == 0.0     # 60% in momentum names vs 25% for the market
-    assert factors.sector_weights(book, {"AAA": "Technology"}) == [["Technology", 0.6], ["Other", 0.4]]
+    assert factors.sector_weights(book, {"AAA": "Technology"}) == [["Technology", 0.6], ["Not classified", 0.4]]
+    # weight outside the Russell 1000 does not dilute the tilt
+    diluted = pd.Series({"AAA": 0.3, "BBB": 0.2, "FOREIGN": 0.5})
+    assert factors.tilts(diluted, prox, "2026-09-30")["MTUM"] == 2.4
 
 
 def test_option_classification_and_market_series():

@@ -242,7 +242,7 @@
       get fundSectors() {
         const q = this.fq; if (!q) return [];
         const m = {};
-        q.h.forEach(h => { if (h[3] > 0) { const s = this.isFundSec(h[0]) ? 'ETFs & funds' : (this.sectorOf(h[0]) || 'Other'); m[s] = (m[s] || 0) + h[3]; } });
+        q.h.forEach(h => { if (h[3] > 0) { const s = this.isFundSec(h[0]) ? 'ETFs & funds' : (this.sectorOf(h[0]) || 'Not classified'); m[s] = (m[s] || 0) + h[3]; } });
         return Object.entries(m).sort((a, b) => b[1] - a[1]);
       },
       topLabels(q) {
@@ -327,11 +327,23 @@
       get fx() { return this.factors ? (this.factors[this.sel] || null) : null; },
       get factorNames() { return this.factors ? this.factors.factors : {}; },
       get fxIndex() { const f = this.fx; return f ? f.periods.indexOf(this.period) : -1; },
-      get dominant() { const f = this.fx, i = this.fxIndex; return f && i >= 0 ? f.dominant[i] : null; },
-      tiltCell(v) {
+      tiltStats(e) {
+        const xs = (this.fx ? this.fx.tilt[e] : []).filter(v => v != null);
+        if (xs.length < 4) return null;
+        const m = xs.reduce((a, b) => a + b, 0) / xs.length, sd = Math.sqrt(xs.reduce((a, b) => a + (b - m) ** 2, 0) / xs.length);
+        return { m, sd: sd || 1e-9 };
+      },
+      tiltZ(e, v) { const s = this.tiltStats(e); return s && v != null ? (v - s.m) / s.sd : null; },
+      get dominant() {
+        const f = this.fx, i = this.fxIndex; if (!f || i < 0) return null;
+        let best = null, bz = -1e9;
+        Object.keys(this.factorNames).forEach(e => { const z = this.tiltZ(e, f.tilt[e][i]); if (z != null && z > bz) { bz = z; best = e; } });
+        return best;
+      },
+      tiltCell(v, e) {
         if (v == null) return { txt: '—', style: 'color: var(--text-3)' };
-        const l = Math.log(v), a = Math.min(1, Math.abs(l) / 0.7);
-        const c = l >= 0 ? '52,211,153' : '251,113,133';
+        const z = this.tiltZ(e, v) ?? 0, a = Math.min(1, Math.abs(z) / 2);
+        const c = z >= 0 ? '52,211,153' : '251,113,133';
         return { txt: v.toFixed(2), style: `background: rgba(${c}, ${(0.05 + a * 0.45).toFixed(3)}); color: ${a > 0.6 ? '#fff' : 'var(--text-2)'}` };
       },
       get sectorRows() {
@@ -358,6 +370,13 @@
       },
       scoutSortBy(k) { if (this.scoutSort === k) this.scoutDir *= -1; else { this.scoutSort = k; this.scoutDir = -1; } },
       scoutSortCls(k) { return this.scoutSort === k ? (this.scoutDir < 0 ? 'sort-desc' : 'sort-asc') : ''; },
+      giantsMode: 'managers',
+      get giantRows() {
+        const g = (this.scout && this.scout.giants) || [];
+        if (this.giantsMode === 'all') return g;
+        const corporate = /\b(CORP|CORPORATION|FOUNDATION|TRUST|PJSC|AB|AG|SE|PLC|GROUP INC|INVESTMENT CO)\.?$/i;
+        return g.filter(x => x.tracked || (x.top1 < 0.9 && !corporate.test(x.name.replace(/[.,]+$/, ''))));
+      },
       isPick(c) { return !!(this.scout && this.scout.picks.some(p => p.cik === c)); },
       regCell(v) {
         if (v == null) return { txt: '—', style: 'color: var(--text-3)' };

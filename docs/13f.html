@@ -474,13 +474,13 @@
     <!-- ═════ SECTORS & FACTORS ═════ -->
     <section x-show="tab === 'factors'" class="space-y-3">
       <div class="panel cy">
-        <div class="p-head"><span class="p-dot"></span><span class="p-title">Factor tilt</span><span class="p-count" x-show="dominant" x-text="dominant ? `${factorNames[dominant]} leads` : ''"></span>
-          <span class="p-hint">Share of the funds' books in each factor ETF's stocks ÷ the market's share (IWB). Above 1 = leaning in. Each fund counts equally.</span></div>
+        <div class="p-head"><span class="p-dot"></span><span class="p-title">Factor tilt</span><span class="p-count" x-show="dominant" x-text="dominant ? `Most above its norm: ${factorNames[dominant]}` : ''"></span>
+          <span class="p-hint">Share of the funds' Russell 1000 holdings in each factor ETF's stocks ÷ the index's share. Colour: above (green) or below (red) that factor's own average since 2020.</span></div>
         <div class="overflow-x-auto scrollbar"><table class="t heat">
           <thead><tr><th class="pl-3">Factor</th><template x-for="p in (fx ? fx.periods.slice(-12) : [])" :key="p"><th class="text-center" :style="p === period ? 'color: var(--cyan)' : ''" x-text="label(p)"></th></template></tr></thead>
           <tbody><template x-for="(nm, e) in factorNames" :key="e">
             <tr><td class="pl-3"><span class="text-zinc-200" x-text="nm"></span><span class="text-[10px] font-mono ml-2" style="color: var(--text-3)" x-text="e"></span></td>
-              <template x-for="(v, j) in (fx ? fx.tilt[e].slice(-12) : [])" :key="j"><td class="c" :style="tiltCell(v).style" x-text="tiltCell(v).txt"></td></template></tr>
+              <template x-for="(v, j) in (fx ? fx.tilt[e].slice(-12) : [])" :key="j"><td class="c" :style="tiltCell(v, e).style" x-text="tiltCell(v, e).txt"></td></template></tr>
           </template></tbody>
         </table></div>
       </div>
@@ -505,12 +505,13 @@
     <!-- ═════ FUND SCOUT ═════ -->
     <section x-show="tab === 'scout'" class="space-y-3">
       <div class="panel am">
-        <div class="p-head"><span class="p-dot"></span><span class="p-title">Large concentrated portfolios</span><span class="p-count" x-text="(scout?.giants || []).length"></span>
+        <div class="p-head"><span class="p-dot"></span><span class="p-title">Large concentrated portfolios</span><span class="p-count" x-text="giantRows.length"></span>
+          <div class="seg ml-2"><button :class="giantsMode === 'managers' ? 'on' : ''" @click="giantsMode = 'managers'">Investment managers</button><button :class="giantsMode === 'all' ? 'on' : ''" @click="giantsMode = 'all'">All filers</button></div>
           <span class="p-hint">Every 13F filer with a long book of $5B or more and at least 70% in its ten largest positions</span></div>
         <div class="overflow-x-auto scrollbar"><table class="t heat">
           <thead><tr><th class="pl-3">Manager</th><th class="text-right">Long book</th><th class="text-right">Top-10</th><th class="text-right">Top-1</th><th class="text-right">Excess/yr</th><th class="text-right">Max DD</th><th class="text-right">Beta</th>
             <template x-for="r in (scout?.regimes || [])" :key="r"><th class="text-center" x-text="r"></th></template><th class="text-right pr-3">Filing for</th></tr></thead>
-          <tbody><template x-for="g in (scout?.giants || [])" :key="g.cik">
+          <tbody><template x-for="g in giantRows" :key="g.cik">
             <tr class="r" @click="g.tracked ? openFund(g.tracked) : (funds.find(f => f.cik === g.cik) ? openFund(funds.find(f => f.cik === g.cik).id) : null)">
               <td class="pl-3"><span class="text-zinc-100" x-text="g.name"></span><span x-show="g.tracked" class="chip ml-2" style="color: var(--cyan)">tracked</span><span x-show="g.top1 >= 0.9" class="chip ml-2" style="color: var(--text-3)">single position</span></td>
               <td class="text-right font-mono" x-text="fmtMoney(g.book)"></td><td class="text-right font-mono" x-text="fmtPct(g.top10, 0)"></td><td class="text-right font-mono" x-text="fmtPct(g.top1, 0)"></td>

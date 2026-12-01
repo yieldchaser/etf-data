@@ -53,9 +53,18 @@ def group_book(p: pd.DataFrame, ciks: set[int], period: str, ticker_of: dict[str
     return s / s.sum() if s.sum() > 0 else s
 
 
+MIN_COVERAGE = 0.30     # the part of a book inside the Russell 1000 (IWB) must be at least this large
+
+
 def tilts(book: pd.Series, prox: pd.DataFrame, period: str) -> dict[str, float | None]:
+    """Compare like with like: the book is renormalised to its stocks inside the Russell 1000 (IWB),
+    so foreign listings, small caps and unmapped names do not dilute every factor equally."""
     mkt = snapshot(prox, "IWB", period)
     out = {}
+    inside = book[book.index.isin(set(mkt.index))]
+    if mkt.empty or book.empty or inside.sum() < MIN_COVERAGE * book.sum():
+        return {etf: None for etf in FACTORS}
+    book = inside / inside.sum()
     for etf in FACTORS:
         members = set(snapshot(prox, etf, period).index)
         if not members or book.empty or mkt.empty:
@@ -70,7 +79,7 @@ def tilts(book: pd.Series, prox: pd.DataFrame, period: str) -> dict[str, float |
 def sector_weights(book: pd.Series, sector_of: dict[str, str]) -> list[list]:
     if book.empty:
         return []
-    s = book.groupby(book.index.map(lambda t: sector_of.get(t) or "Other")).sum().sort_values(ascending=False)
+    s = book.groupby(book.index.map(lambda t: sector_of.get(t) or "Not classified")).sum().sort_values(ascending=False)
     return [[k, round(float(v), 4)] for k, v in s.items()]
 
 

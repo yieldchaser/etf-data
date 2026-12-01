@@ -80,7 +80,7 @@ def eligible(rows: pd.DataFrame, filers: pd.DataFrame, cmap: dict) -> pd.DataFra
 def monthly_prices(tickers: list[str], start: str, cache_path: Path, network: bool) -> pd.DataFrame:
     """Month-end closes (adjusted) for tickers; cached as parquet."""
     have = pd.read_parquet(cache_path) if cache_path.exists() else pd.DataFrame()
-    todo = sorted(set(tickers) - set(have.columns))
+    todo = sorted(set(tickers) - set(have.columns), key=lambda t: (t not in ("SPY", "QQQ"), t))   # benchmarks first
     if network and todo:
         import yfinance as yf
         parts = []
