@@ -1,0 +1,977 @@
+[
+ {
+  "id": "coatue",
+  "name": "Coatue",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1135730,
+  "sec_name": "COATUE MANAGEMENT LLC",
+  "others": []
+ },
+ {
+  "id": "tiger-global",
+  "name": "Tiger Global",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1167483,
+  "sec_name": "TIGER GLOBAL MANAGEMENT LLC",
+  "others": []
+ },
+ {
+  "id": "whale-rock",
+  "name": "Whale Rock",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1387322,
+  "sec_name": "Whale Rock Capital Management LLC",
+  "others": []
+ },
+ {
+  "id": "light-street",
+  "name": "Light Street",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1569049,
+  "sec_name": "LIGHT STREET CAPITAL MANAGEMENT, LLC",
+  "others": []
+ },
+ {
+  "id": "altimeter",
+  "name": "Altimeter",
+  "group": "tech",
+  "status": "pinned",
+  "cik": 1541617,
+  "sec_name": "Altimeter Capital Management, LP"
+ },
+ {
+  "id": "d1",
+  "name": "D1 Capital",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1747057,
+  "sec_name": "D1 Capital Partners L.P.",
+  "others": []
+ },
+ {
+  "id": "lone-pine",
+  "name": "Lone Pine",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1061165,
+  "sec_name": "LONE PINE CAPITAL LLC",
+  "others": []
+ },
+ {
+  "id": "dragoneer",
+  "name": "Dragoneer",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1602189,
+  "sec_name": "Dragoneer Investment Group, LLC",
+  "others": []
+ },
+ {
+  "id": "durable",
+  "name": "Durable Capital",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1798849,
+  "sec_name": "Durable Capital Partners LP",
+  "others": []
+ },
+ {
+  "id": "atreides",
+  "name": "Atreides",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1777813,
+  "sec_name": "Atreides Management, LP",
+  "others": []
+ },
+ {
+  "id": "altarock",
+  "name": "Altarock",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1631014,
+  "sec_name": "ALTAROCK PARTNERS LP",
+  "others": []
+ },
+ {
+  "id": "scge",
+  "name": "SCGE",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1537530,
+  "sec_name": "SCGE MANAGEMENT, L.P.",
+  "others": []
+ },
+ {
+  "id": "situational-awareness",
+  "name": "Situational Awareness",
+  "group": "tech",
+  "status": "pinned",
+  "cik": 2045724,
+  "sec_name": "Situational Awareness LP"
+ },
+ {
+  "id": "matrix",
+  "name": "Matrix Capital",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1410830,
+  "sec_name": "Matrix Capital Management Company, LP",
+  "others": []
+ },
+ {
+  "id": "jericho",
+  "name": "Jericho Capital",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1525234,
+  "sec_name": "Jericho Capital Asset Management L.P.",
+  "others": []
+ },
+ {
+  "id": "sylebra",
+  "name": "Sylebra",
+  "group": "tech",
+  "status": "resolved-ambiguous",
+  "cik": 2003074,
+  "sec_name": "SYLEBRA CAPITAL LLC",
+  "others": [
+   {
+    "cik": 1627436,
+    "name": "Sylebra Capital Ltd",
+    "last_filed": "2023-11-15"
+   }
+  ]
+ },
+ {
+  "id": "hitchwood",
+  "name": "Hitchwood",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1611613,
+  "sec_name": "Hitchwood Capital Management LP",
+  "others": []
+ },
+ {
+  "id": "valinor",
+  "name": "Valinor",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1401388,
+  "sec_name": "VALINOR MANAGEMENT, L.P.",
+  "others": []
+ },
+ {
+  "id": "toronado",
+  "name": "Toronado",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1749611,
+  "sec_name": "Toronado Partners, LLC",
+  "others": []
+ },
+ {
+  "id": "tybourne",
+  "name": "Tybourne",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1553936,
+  "sec_name": "TYBOURNE CAPITAL MANAGEMENT (HK) LTD",
+  "others": []
+ },
+ {
+  "id": "greenoaks",
+  "name": "Greenoaks",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1840735,
+  "sec_name": "GREENOAKS LLC",
+  "others": []
+ },
+ {
+  "id": "suvretta",
+  "name": "Montanova (formerly Suvretta)",
+  "group": "tech",
+  "status": "pinned",
+  "cik": 1569064,
+  "sec_name": "MONTANOVA CAPITAL, LLC"
+ },
+ {
+  "id": "maverick",
+  "name": "Maverick Capital",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 934639,
+  "sec_name": "MAVERICK CAPITAL LTD",
+  "others": []
+ },
+ {
+  "id": "steadfast",
+  "name": "Steadfast",
+  "group": "tech",
+  "status": "resolved-ambiguous",
+  "cik": 1214822,
+  "sec_name": "STEADFAST CAPITAL MANAGEMENT LP",
+  "others": [
+   {
+    "cik": 1872297,
+    "name": "Steadfast Capital Management (UK) Ltd.",
+    "last_filed": "2022-08-15"
+   }
+  ]
+ },
+ {
+  "id": "discovery",
+  "name": "Discovery Capital",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1389507,
+  "sec_name": "DISCOVERY CAPITAL MANAGEMENT, LLC / CT",
+  "others": []
+ },
+ {
+  "id": "tekne",
+  "name": "Tekne Capital",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1558971,
+  "sec_name": "Tekne Capital Management, LLC",
+  "others": []
+ },
+ {
+  "id": "militia",
+  "name": "Militia Capital",
+  "group": "tech",
+  "status": "pinned",
+  "cik": 2130487,
+  "sec_name": "Militia Capital Management LLC"
+ },
+ {
+  "id": "viking",
+  "name": "Viking Global",
+  "group": "tech",
+  "status": "resolved",
+  "cik": 1103804,
+  "sec_name": "VIKING GLOBAL INVESTORS LP",
+  "others": []
+ },
+ {
+  "id": "ark",
+  "name": "ARK Invest",
+  "group": "growth_ref",
+  "status": "resolved",
+  "cik": 1697748,
+  "sec_name": "ARK Investment Management LLC",
+  "others": []
+ },
+ {
+  "id": "baillie-gifford",
+  "name": "Baillie Gifford",
+  "group": "growth_ref",
+  "status": "resolved",
+  "cik": 1088875,
+  "sec_name": "BAILLIE GIFFORD & CO",
+  "others": []
+ },
+ {
+  "id": "sands",
+  "name": "Sands Capital",
+  "group": "growth_ref",
+  "status": "resolved",
+  "cik": 1020066,
+  "sec_name": "SANDS CAPITAL MANAGEMENT, LLC",
+  "others": []
+ },
+ {
+  "id": "berkshire",
+  "name": "Berkshire Hathaway",
+  "group": "value",
+  "status": "pinned",
+  "cik": 1067983,
+  "sec_name": "Berkshire Hathaway Inc"
+ },
+ {
+  "id": "tci",
+  "name": "TCI",
+  "group": "value",
+  "status": "pinned",
+  "cik": 1647251,
+  "sec_name": "TCI FUND MANAGEMENT LTD"
+ },
+ {
+  "id": "himalaya",
+  "name": "Himalaya Capital",
+  "group": "value",
+  "status": "pinned",
+  "cik": 1709323,
+  "sec_name": "Himalaya Capital Management LLC"
+ },
+ {
+  "id": "turtle-creek",
+  "name": "Turtle Creek",
+  "group": "value",
+  "status": "resolved-ambiguous",
+  "cik": 1484148,
+  "sec_name": "TURTLE CREEK ASSET MANAGEMENT INC.",
+  "others": [
+   {
+    "cik": 2007171,
+    "name": "Turtle Creek Wealth Advisors, LLC",
+    "last_filed": "2026-07-27"
+   }
+  ]
+ },
+ {
+  "id": "gqg",
+  "name": "GQG Partners",
+  "group": "value",
+  "status": "resolved",
+  "cik": 1697233,
+  "sec_name": "GQG Partners LLC",
+  "others": []
+ },
+ {
+  "id": "pershing",
+  "name": "Pershing Square",
+  "group": "value",
+  "status": "resolved",
+  "cik": 1336528,
+  "sec_name": "Pershing Square Capital Management, L.P.",
+  "others": []
+ },
+ {
+  "id": "baupost",
+  "name": "Baupost",
+  "group": "value",
+  "status": "resolved",
+  "cik": 1061768,
+  "sec_name": "BAUPOST GROUP LLC/MA",
+  "others": []
+ },
+ {
+  "id": "akre",
+  "name": "Akre Capital",
+  "group": "value",
+  "status": "resolved",
+  "cik": 1112520,
+  "sec_name": "AKRE CAPITAL MANAGEMENT LLC",
+  "others": []
+ },
+ {
+  "id": "fundsmith",
+  "name": "Fundsmith",
+  "group": "value",
+  "status": "resolved-ambiguous",
+  "cik": 1569205,
+  "sec_name": "Fundsmith LLP",
+  "others": [
+   {
+    "cik": 1868537,
+    "name": "FUNDSMITH INVESTMENT SERVICES LTD.",
+    "last_filed": "2026-08-14"
+   },
+   {
+    "cik": 1813932,
+    "name": "Fundsmith Long/Short Master Fund",
+    "last_filed": "2021-05-14"
+   },
+   {
+    "cik": 1520023,
+    "name": "Fundsmith Equity Fund, L.P.",
+    "last_filed": "2018-09-04"
+   }
+  ]
+ },
+ {
+  "id": "markel",
+  "name": "Markel Group",
+  "group": "value",
+  "status": "resolved",
+  "cik": 1096343,
+  "sec_name": "Markel Group Inc.",
+  "others": []
+ },
+ {
+  "id": "ruane",
+  "name": "Ruane Cunniff",
+  "group": "value",
+  "status": "resolved-ambiguous",
+  "cik": 1720792,
+  "sec_name": "Ruane, Cunniff & Goldfarb L.P.",
+  "others": [
+   {
+    "cik": 728014,
+    "name": "RUANE, CUNNIFF & GOLDFARB INC",
+    "last_filed": "2018-05-15"
+   }
+  ]
+ },
+ {
+  "id": "lindsell-train",
+  "name": "Lindsell Train",
+  "group": "value",
+  "status": "resolved",
+  "cik": 1484150,
+  "sec_name": "Lindsell Train Ltd",
+  "others": []
+ },
+ {
+  "id": "egerton",
+  "name": "Egerton Capital",
+  "group": "value",
+  "status": "resolved",
+  "cik": 1581811,
+  "sec_name": "Egerton Capital (UK) LLP",
+  "others": []
+ },
+ {
+  "id": "shawspring",
+  "name": "ShawSpring",
+  "group": "value",
+  "status": "resolved",
+  "cik": 1766908,
+  "sec_name": "ShawSpring Partners LLC",
+  "others": []
+ },
+ {
+  "id": "wedgewood",
+  "name": "Wedgewood Partners",
+  "group": "value",
+  "status": "resolved",
+  "cik": 859804,
+  "sec_name": "WEDGEWOOD PARTNERS INC",
+  "others": []
+ },
+ {
+  "id": "abrams",
+  "name": "Abrams Capital",
+  "group": "value",
+  "status": "resolved",
+  "cik": 1358706,
+  "sec_name": "ABRAMS CAPITAL MANAGEMENT, L.P.",
+  "others": []
+ },
+ {
+  "id": "gardner-russo",
+  "name": "Gardner Russo",
+  "group": "value",
+  "status": "resolved",
+  "cik": 860643,
+  "sec_name": "GARDNER RUSSO & QUINN LLC",
+  "others": []
+ },
+ {
+  "id": "tyro",
+  "name": "Tyro Partners",
+  "group": "value",
+  "status": "resolved",
+  "cik": 1915395,
+  "sec_name": "Tyro Capital Management LLC",
+  "others": []
+ },
+ {
+  "id": "duquesne",
+  "name": "Duquesne Family Office",
+  "group": "macro",
+  "status": "pinned",
+  "cik": 1536411,
+  "sec_name": "Duquesne Family Office LLC"
+ },
+ {
+  "id": "tudor",
+  "name": "Tudor",
+  "group": "macro",
+  "status": "resolved",
+  "cik": 923093,
+  "sec_name": "TUDOR INVESTMENT CORP ET AL",
+  "others": []
+ },
+ {
+  "id": "thiel-macro",
+  "name": "Thiel Macro",
+  "group": "macro",
+  "status": "resolved",
+  "cik": 1562087,
+  "sec_name": "Thiel Macro LLC",
+  "others": []
+ },
+ {
+  "id": "soros",
+  "name": "Soros Fund Mgmt",
+  "group": "macro",
+  "status": "resolved",
+  "cik": 1029160,
+  "sec_name": "SOROS FUND MANAGEMENT LLC",
+  "others": []
+ },
+ {
+  "id": "appaloosa",
+  "name": "Appaloosa",
+  "group": "macro",
+  "status": "resolved",
+  "cik": 1656456,
+  "sec_name": "APPALOOSA LP",
+  "others": []
+ },
+ {
+  "id": "third-point",
+  "name": "Third Point",
+  "group": "macro",
+  "status": "resolved",
+  "cik": 1040273,
+  "sec_name": "Third Point LLC",
+  "others": []
+ },
+ {
+  "id": "greenlight",
+  "name": "Greenlight Capital",
+  "group": "macro",
+  "status": "resolved",
+  "cik": 1489933,
+  "sec_name": "DME Capital Management, LP",
+  "others": []
+ },
+ {
+  "id": "paulson",
+  "name": "Paulson & Co",
+  "group": "macro",
+  "status": "resolved",
+  "cik": 1035674,
+  "sec_name": "PAULSON & CO. INC.",
+  "others": []
+ },
+ {
+  "id": "scion",
+  "name": "Scion",
+  "group": "macro",
+  "status": "pinned",
+  "cik": 1649339,
+  "sec_name": "Scion Asset Management, LLC"
+ },
+ {
+  "id": "elliott",
+  "name": "Elliott",
+  "group": "activist",
+  "status": "pinned",
+  "cik": 1791786,
+  "sec_name": "Elliott Investment Management L.P."
+ },
+ {
+  "id": "trian",
+  "name": "Trian",
+  "group": "activist",
+  "status": "resolved",
+  "cik": 1345471,
+  "sec_name": "TRIAN FUND MANAGEMENT, L.P.",
+  "others": []
+ },
+ {
+  "id": "valueact",
+  "name": "ValueAct",
+  "group": "activist",
+  "status": "resolved",
+  "cik": 1418814,
+  "sec_name": "ValueAct Holdings, L.P.",
+  "others": []
+ },
+ {
+  "id": "starboard",
+  "name": "Starboard Value",
+  "group": "activist",
+  "status": "resolved",
+  "cik": 1517137,
+  "sec_name": "Starboard Value LP",
+  "others": []
+ },
+ {
+  "id": "icahn",
+  "name": "Icahn",
+  "group": "activist",
+  "status": "resolved",
+  "cik": 921669,
+  "sec_name": "ICAHN CARL C",
+  "others": []
+ },
+ {
+  "id": "jana",
+  "name": "JANA Partners",
+  "group": "activist",
+  "status": "resolved-ambiguous",
+  "cik": 1998597,
+  "sec_name": "JANA Partners Management, LP",
+  "others": [
+   {
+    "cik": 1159159,
+    "name": "JANA PARTNERS LLC",
+    "last_filed": "2023-08-14"
+   }
+  ]
+ },
+ {
+  "id": "corvex",
+  "name": "Corvex",
+  "group": "activist",
+  "status": "resolved",
+  "cik": 1535472,
+  "sec_name": "Corvex Management LP",
+  "others": []
+ },
+ {
+  "id": "baker-bros",
+  "name": "Baker Bros",
+  "group": "health",
+  "status": "resolved",
+  "cik": 1263508,
+  "sec_name": "BAKER BROS. ADVISORS LP",
+  "others": []
+ },
+ {
+  "id": "ra-capital",
+  "name": "RA Capital",
+  "group": "health",
+  "status": "resolved",
+  "cik": 1346824,
+  "sec_name": "RA CAPITAL MANAGEMENT, L.P.",
+  "others": []
+ },
+ {
+  "id": "perceptive",
+  "name": "Perceptive Advisors",
+  "group": "health",
+  "status": "resolved",
+  "cik": 1224962,
+  "sec_name": "PERCEPTIVE ADVISORS LLC",
+  "others": []
+ },
+ {
+  "id": "deerfield",
+  "name": "Deerfield",
+  "group": "health",
+  "status": "resolved",
+  "cik": 1009258,
+  "sec_name": "DEERFIELD MANAGEMENT COMPANY, L.P.",
+  "others": []
+ },
+ {
+  "id": "ecor1",
+  "name": "EcoR1",
+  "group": "health",
+  "status": "resolved",
+  "cik": 1587114,
+  "sec_name": "EcoR1 Capital, LLC",
+  "others": []
+ },
+ {
+  "id": "citadel",
+  "name": "Citadel Advisors",
+  "group": "multistrat",
+  "status": "resolved",
+  "cik": 1423053,
+  "sec_name": "CITADEL ADVISORS LLC",
+  "others": []
+ },
+ {
+  "id": "millennium",
+  "name": "Millennium",
+  "group": "multistrat",
+  "status": "resolved-ambiguous",
+  "cik": 1273087,
+  "sec_name": "MILLENNIUM MANAGEMENT LLC",
+  "others": [
+   {
+    "cik": 1599955,
+    "name": "Millennium TVP Management Co., LLC",
+    "last_filed": "2022-02-04"
+   }
+  ]
+ },
+ {
+  "id": "point72",
+  "name": "Point72",
+  "group": "multistrat",
+  "status": "resolved",
+  "cik": 1603466,
+  "sec_name": "Point72 Asset Management, L.P.",
+  "others": []
+ },
+ {
+  "id": "balyasny",
+  "name": "Balyasny",
+  "group": "multistrat",
+  "status": "resolved",
+  "cik": 1218710,
+  "sec_name": "Balyasny Asset Management L.P.",
+  "others": []
+ },
+ {
+  "id": "exoduspoint",
+  "name": "ExodusPoint",
+  "group": "multistrat",
+  "status": "pinned",
+  "cik": 1736225,
+  "sec_name": "ExodusPoint Capital Management, LP"
+ },
+ {
+  "id": "verition",
+  "name": "Verition",
+  "group": "multistrat",
+  "status": "pinned",
+  "cik": 1454027,
+  "sec_name": "Verition Fund Management LLC"
+ },
+ {
+  "id": "schonfeld",
+  "name": "Schonfeld",
+  "group": "multistrat",
+  "status": "resolved",
+  "cik": 1665241,
+  "sec_name": "Schonfeld Strategic Advisors LLC",
+  "others": []
+ },
+ {
+  "id": "walleye",
+  "name": "Walleye Capital",
+  "group": "multistrat",
+  "status": "pinned",
+  "cik": 1758720,
+  "sec_name": "Walleye Capital LLC"
+ },
+ {
+  "id": "renaissance",
+  "name": "Renaissance",
+  "group": "quant",
+  "status": "pinned",
+  "cik": 1037389,
+  "sec_name": "RENAISSANCE TECHNOLOGIES LLC"
+ },
+ {
+  "id": "de-shaw",
+  "name": "D. E. Shaw",
+  "group": "quant",
+  "status": "resolved",
+  "cik": 1009207,
+  "sec_name": "D. E. Shaw & Co., Inc.",
+  "others": []
+ },
+ {
+  "id": "aqr",
+  "name": "AQR",
+  "group": "quant",
+  "status": "resolved",
+  "cik": 1167557,
+  "sec_name": "AQR CAPITAL MANAGEMENT LLC",
+  "others": []
+ },
+ {
+  "id": "two-sigma-inv",
+  "name": "Two Sigma Investments",
+  "group": "quant",
+  "status": "pinned",
+  "cik": 1179392,
+  "sec_name": "TWO SIGMA INVESTMENTS, LP"
+ },
+ {
+  "id": "two-sigma-adv",
+  "name": "Two Sigma Advisers",
+  "group": "quant",
+  "status": "pinned",
+  "cik": 1478735,
+  "sec_name": "TWO SIGMA ADVISERS, LP"
+ },
+ {
+  "id": "man-group",
+  "name": "Man Group",
+  "group": "quant",
+  "status": "pinned",
+  "cik": 1637460,
+  "sec_name": "Man Group plc"
+ },
+ {
+  "id": "arrowstreet",
+  "name": "Arrowstreet",
+  "group": "quant",
+  "status": "pinned",
+  "cik": 1164508,
+  "sec_name": "ARROWSTREET CAPITAL, LIMITED PARTNERSHIP"
+ },
+ {
+  "id": "squarepoint",
+  "name": "Squarepoint",
+  "group": "quant",
+  "status": "pinned",
+  "cik": 1642575,
+  "sec_name": "Squarepoint Ops LLC"
+ },
+ {
+  "id": "qube",
+  "name": "Qube Research",
+  "group": "quant",
+  "status": "pinned",
+  "cik": 1729829,
+  "sec_name": "Qube Research & Technologies Ltd"
+ },
+ {
+  "id": "worldquant",
+  "name": "WorldQuant",
+  "group": "quant",
+  "status": "pinned",
+  "cik": 1745981,
+  "sec_name": "WORLDQUANT MILLENNIUM ADVISORS LLC"
+ },
+ {
+  "id": "pdt",
+  "name": "PDT Partners",
+  "group": "quant",
+  "status": "pinned",
+  "cik": 1564702,
+  "sec_name": "PDT Partners, LLC"
+ },
+ {
+  "id": "voleon",
+  "name": "Voleon",
+  "group": "quant",
+  "status": "pinned",
+  "cik": 1479847,
+  "sec_name": "Voleon Capital Management LP"
+ },
+ {
+  "id": "engineers-gate",
+  "name": "Engineers Gate",
+  "group": "quant",
+  "status": "pinned",
+  "cik": 1620220,
+  "sec_name": "Engineers Gate Manager LP"
+ },
+ {
+  "id": "bridgewater",
+  "name": "Bridgewater",
+  "group": "quant",
+  "status": "pinned",
+  "cik": 1350694,
+  "sec_name": "Bridgewater Associates, LP"
+ },
+ {
+  "id": "graham",
+  "name": "Graham Capital",
+  "group": "quant",
+  "status": "resolved-ambiguous",
+  "cik": 1315421,
+  "sec_name": "Graham Capital Management, L.P.",
+  "others": [
+   {
+    "cik": 1907528,
+    "name": "GRAHAM CAPITAL WEALTH MANAGEMENT, LLC",
+    "last_filed": "2026-08-07"
+   }
+  ]
+ },
+ {
+  "id": "cubist",
+  "name": "Cubist Systematic",
+  "group": "quant",
+  "status": "pinned",
+  "cik": 1603465,
+  "sec_name": "Cubist Systematic Strategies, LLC"
+ },
+ {
+  "id": "jane-street",
+  "name": "Jane Street",
+  "group": "mm",
+  "status": "pinned",
+  "cik": 1595888,
+  "sec_name": "JANE STREET GROUP, LLC"
+ },
+ {
+  "id": "susquehanna",
+  "name": "Susquehanna (SIG)",
+  "group": "mm",
+  "status": "resolved-ambiguous",
+  "cik": 1446194,
+  "sec_name": "SUSQUEHANNA INTERNATIONAL GROUP, LLP",
+  "others": [
+   {
+    "cik": 1765924,
+    "name": "Susquehanna International Group Ltd.",
+    "last_filed": "2024-11-14"
+   }
+  ]
+ },
+ {
+  "id": "tower",
+  "name": "Tower Research",
+  "group": "mm",
+  "status": "pinned",
+  "cik": 1533421,
+  "sec_name": "Tower Research Capital LLC (TRC)"
+ },
+ {
+  "id": "akuna",
+  "name": "Akuna",
+  "group": "mm",
+  "status": "pinned",
+  "cik": 1529090,
+  "sec_name": "AKUNA SECURITIES LLC"
+ },
+ {
+  "id": "wolverine",
+  "name": "Wolverine Trading",
+  "group": "mm",
+  "status": "pinned",
+  "cik": 927337,
+  "sec_name": "WOLVERINE TRADING, LLC"
+ },
+ {
+  "id": "jump",
+  "name": "Jump Trading",
+  "group": "mm",
+  "status": "resolved",
+  "cik": 1831577,
+  "sec_name": "Jump Financial, LLC",
+  "others": []
+ },
+ {
+  "id": "hrt",
+  "name": "Hudson River Trading",
+  "group": "mm",
+  "status": "no-13f-filer",
+  "cik": null,
+  "sec_name": ""
+ },
+ {
+  "id": "imc",
+  "name": "IMC",
+  "group": "mm",
+  "status": "resolved",
+  "cik": 1452861,
+  "sec_name": "IMC-Chicago, LLC",
+  "others": []
+ },
+ {
+  "id": "optiver",
+  "name": "Optiver",
+  "group": "mm",
+  "status": "resolved-ambiguous",
+  "cik": 1859606,
+  "sec_name": "Optiver Holding B.V.",
+  "others": [
+   {
+    "cik": 1716559,
+    "name": "Optiver US LLC",
+    "last_filed": "2021-02-10"
+   }
+  ]
+ },
+ {
+  "id": "virtu",
+  "name": "Virtu",
+  "group": "mm",
+  "status": "resolved",
+  "cik": 1533964,
+  "sec_name": "Virtu Financial LLC",
+  "others": []
+ }
+]

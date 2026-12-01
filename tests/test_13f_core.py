@@ -159,3 +159,43 @@ def test_trim_systematic_keeps_book_totals():
     t = trim_systematic(pos, {9})
     assert len(t) == bf.SYSTEMATIC_TOP + 1 and t["long_value"].sum() == pos["long_value"].sum()
     assert (t["cusip"] == "OTHER").sum() == 1
+
+
+def test_name_fallback_exact_only():
+    sec = [[320193, "Apple Inc.", "AAPL", "Nasdaq"], [1652044, "Alphabet Inc.", "GOOGL", "Nasdaq"],
+           [1, "Acme Corp", "ACM", "NYSE"], [2, "ACME CORP /DE/", "ACX", "NYSE"]]
+    cache = {"02079K305": {"ticker": "GOOGL"}}
+    n = securities.name_fallback(cache, {"037833100": "APPLE INC", "02079K305": "ALPHABET INC", "00000A100": "ACME CORP",
+                                         "99999Z999": "UNKNOWN THING LTD"}, sec)
+    assert n == 1 and cache["037833100"]["ticker"] == "AAPL"
+    assert "00000A100" not in cache          # two companies share the cleaned name: skipped, not guessed
+
+
+def test_ftd_fill_exact_symbols():
+    cache = {"037833100": {"ticker": "AAPL", "type": "Common Stock"}, "30231G102": {"ticker": "EXMOC", "type": "Common Stock"}}
+    ftd = {"67066G104": ("NVDA", "NVIDIA CORP"), "78462F103": ("SPY", "SPDR S&P 500 ETF TRUST"), "037833100": ("AAPL", "APPLE INC"),
+           "30231G102": ("XOM", "EXXON MOBIL CORP")}
+    n = securities.ftd_fill(cache, ["67066G104", "78462F103", "037833100", "30231G102", "000000000"], ftd)
+    assert n == 3 and cache["67066G104"]["ticker"] == "NVDA" and cache["037833100"]["ticker"] == "AAPL"
+    assert cache["30231G102"] == {"ticker": "XOM", "type": "Common Stock"}       # the official SEC symbol wins, type kept
+    assert securities.is_fund(cache["78462F103"]) and not securities.is_fund(cache["67066G104"])
+
+
+def test_fix_units_scales_books_reported_in_thousands():
+    pos = pd.DataFrame([
+        {"cik": 1, "period": "2026-06-30", "long_value": 3_900.0, "long_shares": 50_000.0, "call_value": 10.0, "put_value": 0.0, "prn_value": 0.0},
+        {"cik": 2, "period": "2026-06-30", "long_value": 5_000_000.0, "long_shares": 50_000.0, "call_value": 0.0, "put_value": 0.0, "prn_value": 0.0}])
+    books = pd.DataFrame([{"cik": 1, "period": "2026-06-30", "long_value": 3_900.0, "call_value": 10.0, "put_value": 0.0, "prn_value": 0.0},
+                          {"cik": 2, "period": "2026-06-30", "long_value": 5_000_000.0, "call_value": 0.0, "put_value": 0.0, "prn_value": 0.0}])
+    p, b, bad = normalize.fix_units(pos, books)
+    assert bad == [(1, "2026-06-30")]
+    assert p.loc[0, "long_value"] == 3_900_000 and p.loc[0, "call_value"] == 10_000 and p.loc[1, "long_value"] == 5_000_000
+    assert b.loc[0, "long_value"] == 3_900_000
+
+
+def test_map_cusips_keeps_priority_order(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(securities, "_post", lambda jobs, s: seen.extend(j["idValue"] for j in jobs) or [{"data": []} for _ in jobs])
+    monkeypatch.setattr(securities, "PAUSE", 0)
+    securities.map_cusips(["ZZZ999999", "AAA111111", "MMM555555"], tmp_path / "m.json")
+    assert seen[:3] == ["ZZZ999999", "AAA111111", "MMM555555"]

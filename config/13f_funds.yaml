@@ -22,6 +22,8 @@ groups:
   multistrat: {label: "Multi-strat pods",   consensus: false, systematic: true}
   quant:      {label: "Quant / Systematic", consensus: false, systematic: true}
   mm:         {label: "Market makers",      consensus: false, systematic: true}
+  scout:      {label: "Screen selections",        consensus: false, selection: true}   # selected by the manager screen
+  concentrated: {label: "Large concentrated", consensus: false, selection: true}  # $5B+ books, top-10 >= 70%, data-picked
 
 funds:
   # ── Tech / Growth specialists ──────────────────────────────────────────────
@@ -46,12 +48,12 @@ funds:
   - {id: toronado, name: Toronado, group: tech, people: Jim Ross, match: [TORONADO]}
   - {id: tybourne, name: Tybourne, group: tech, people: Eashwar Krishnan, match: [TYBOURNE]}
   - {id: greenoaks, name: Greenoaks, group: tech, people: Neil Mehta, match: [GREENOAKS]}
-  - {id: suvretta, name: Suvretta, group: tech, people: Aaron Cowen, match: [SUVRETTA]}
+  - {id: suvretta, name: Montanova (formerly Suvretta), group: tech, people: Aaron Cowen, cik: 1569064}
   - {id: maverick, name: Maverick Capital, group: tech, people: Lee Ainslie, match: [MAVERICK, CAPITAL]}
   - {id: steadfast, name: Steadfast, group: tech, people: Robert Pitts, match: [STEADFAST, CAPITAL]}
   - {id: discovery, name: Discovery Capital, group: tech, people: Rob Citrone, match: [DISCOVERY, CAPITAL, MANAGEMENT]}
   - {id: tekne, name: Tekne Capital, group: tech, people: Ali Yahya, match: [TEKNE]}
-  - {id: militia, name: Militia Capital, group: tech, people: David Orr, match: [MILITIA, CAPITAL]}
+  - {id: militia, name: Militia Capital, group: tech, people: David Orr, cik: 2130487}
   - {id: viking, name: Viking Global, group: tech, people: Andreas Halvorsen, match: [VIKING, GLOBAL, INVESTORS]}
   # ── Growth long-only references (regime / bubble contrast) ─────────────────
   - {id: ark, name: ARK Invest, group: growth_ref, people: Cathie Wood, match: [ARK, INVESTMENT, MANAGEMENT]}
@@ -83,7 +85,7 @@ funds:
   - {id: soros, name: Soros Fund Mgmt, group: macro, people: George Soros, match: [SOROS, FUND, MANAGEMENT]}
   - {id: appaloosa, name: Appaloosa, group: macro, people: David Tepper, match: [APPALOOSA, LP]}
   - {id: third-point, name: Third Point, group: macro, people: Dan Loeb, match: [THIRD, POINT]}
-  - {id: greenlight, name: Greenlight Capital, group: macro, people: David Einhorn, match: [GREENLIGHT, CAPITAL, INC]}
+  - {id: greenlight, name: Greenlight Capital, group: macro, people: David Einhorn, match: [DME, CAPITAL, MANAGEMENT]}
   - {id: paulson, name: Paulson & Co, group: macro, people: John Paulson, match: [PAULSON, CO]}
   - {id: scion, name: Scion, group: macro, people: Michael Burry, cik: 1649339, status: history}
   # ── Activist ────────────────────────────────────────────────────────────────
@@ -108,7 +110,7 @@ funds:
   - {id: exoduspoint, name: ExodusPoint, group: multistrat, people: Michael Gelband, cik: 1736225}
   - {id: verition, name: Verition, group: multistrat, people: Nick Maounis, cik: 1454027}
   - {id: schonfeld, name: Schonfeld, group: multistrat, people: Steven Schonfeld, match: [SCHONFELD, STRATEGIC]}
-  - {id: walleye, name: Walleye, group: multistrat, match: [WALLEYE]}
+  - {id: walleye, name: Walleye Capital, group: multistrat, cik: 1758720}
   # ── Quant / systematic ──────────────────────────────────────────────────────
   - {id: renaissance, name: Renaissance, group: quant, people: Jim Simons (founder), cik: 1037389}
   - {id: de-shaw, name: D. E. Shaw, group: quant, people: David Shaw, match: [SHAW, D, E, CO]}

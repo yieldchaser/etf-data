@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from pathlib import Path
 
@@ -56,7 +57,7 @@ def _post(jobs: list[dict], session: requests.Session) -> list:
 def map_cusips(cusips: list[str], cache_path: Path, budget_s: float | None = None) -> dict:
     """Resolve unseen CUSIPs into the cache. Misses are cached as {} so they are not retried every run."""
     cache = load(cache_path)
-    todo = sorted({c for c in cusips if c and c not in cache})
+    todo = [c for c in dict.fromkeys(cusips) if c and c not in cache]     # keep the caller's priority order
     s = requests.Session()
     s.headers["Content-Type"] = "application/json"
     if os.environ.get("OPENFIGI_API_KEY"):
@@ -103,3 +104,86 @@ def security_keys(cusips: list[str], cache: dict) -> dict[str, str]:
         equity = bool(info) and not is_fund(info) and ("Common" in typ or typ in ("ADR", "REIT", "Ordinary Shares"))
         keys[c] = c[:6] if equity else c
     return keys
+
+
+# ── exact name fallback (no rate limit) ──────────────────────────────────────
+_SUFFIX = re.compile(r"\b(INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LTD|LIMITED|PLC|LLC|LP|L P|SA|S A|NV|N V|AG|SE|HOLDINGS?|"
+                     r"GROUP|THE|NEW|DEL|DE|MD|COM|CL [A-Z]|CLASS [A-Z]|ORD|SHS|ADR|SPONSORED|SPON)\b")
+
+
+def norm_name(n: str) -> str:
+    n = re.sub(r"/[A-Z]{2,3}/?", " ", str(n or "").upper())          # /DE/, /MD/ state tags
+    n = re.sub(r"[^A-Z0-9 ]", " ", n.replace("&", " AND "))
+    n = _SUFFIX.sub(" ", n)
+    return " ".join(n.split())
+
+
+def name_fallback(cache: dict, issuers: dict[str, str], sec_tickers: list[list]) -> int:
+    """Fill CUSIPs OpenFIGI has not mapped (missing or cached miss) by an EXACT normalised-name match
+    against SEC's company ticker list. Names shared by several companies are skipped, never guessed.
+    `sec_tickers` rows: [cik, name, ticker, exchange]. Returns how many were filled."""
+    by_name: dict[str, set] = {}
+    tick_ex: dict[str, str] = {}
+    for _cik, name, ticker, exch in sec_tickers:
+        if not ticker:
+            continue
+        by_name.setdefault(norm_name(name), set()).add(_cik)
+        tick_ex.setdefault(f"{_cik}", ticker)            # first listed ticker = primary class
+    filled = 0
+    for cusip, issuer in issuers.items():
+        if cache.get(cusip):
+            continue
+        ciks = by_name.get(norm_name(issuer))
+        if not ciks or len(ciks) != 1:
+            continue
+        t = tick_ex.get(f"{next(iter(ciks))}")
+        if t:
+            cache[cusip] = {"ticker": t.replace("-", "."), "name": issuer, "type": "Common Stock", "exch": "US", "figi": "", "src": "name"}
+            filled += 1
+    return filled
+
+
+# ── exact CUSIP -> symbol from SEC fails-to-deliver data (official, no rate limit) ──
+FTD_PAGE = "https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data"
+
+
+def ftd_symbols(files: int = 96) -> dict[str, tuple[str, str]]:
+    """{cusip: (symbol, description)} from the last `files` half-month SEC fails-to-deliver files.
+    Newer files win, so a CUSIP whose ticker changed gets its latest symbol."""
+    import io
+    import zipfile
+    from . import edgar
+    html = edgar.get(FTD_PAGE).text
+    links = sorted(set(re.findall(r'href="([^"]*cnsfails\d{6}[ab]\.zip)"', html)))
+    out: dict[str, tuple[str, str]] = {}
+    for u in links[-files:]:
+        full = u if u.startswith("http") else "https://www.sec.gov" + u
+        r = edgar.get(full)
+        if r.status_code != 200 or r.content[:2] != b"PK":
+            continue
+        with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+            for name in z.namelist():
+                for line in z.read(name).decode("latin-1").splitlines()[1:]:
+                    parts = line.split("|")
+                    if len(parts) >= 5 and len(parts[1].strip()) == 9 and parts[2].strip():
+                        out[parts[1].strip().upper()] = (parts[2].strip().upper(), parts[4].strip())
+    return out
+
+
+def ftd_fill(cache: dict, cusips: list[str], ftd: dict[str, tuple[str, str]]) -> int:
+    """Fill unmapped CUSIPs with their exact SEC symbol. Funds/ETFs are recognised by description."""
+    filled = 0
+    for c in cusips:
+        if c not in ftd:
+            continue
+        sym, desc = ftd[c]
+        if cache.get(c):                                   # mapped already: the official SEC symbol wins
+            if cache[c].get("ticker") != sym.replace("/", "."):
+                cache[c]["ticker"] = sym.replace("/", ".")
+                filled += 1
+            continue
+        is_fund = bool(re.search(r"\bETF\b|\bFUND\b|\bTRUST\b.*\bSHS\b|ISHARES|SPDR|INVESCO QQQ|PROSHARES|DIREXION|VANGUARD", desc.upper()))
+        cache[c] = {"ticker": sym.replace("/", "."), "name": desc.title(), "type": "ETP" if is_fund else "Common Stock",
+                    "exch": "US", "figi": "", "src": "ftd"}
+        filled += 1
+    return filled
