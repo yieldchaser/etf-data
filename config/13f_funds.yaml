@@ -23,6 +23,7 @@ groups:
   quant:      {label: "Quant / Systematic", consensus: false, systematic: true}
   mm:         {label: "Market makers",      consensus: false, systematic: true}
   scout:      {label: "Scout picks",        consensus: false, selection: true}   # data-picked by Fund Scout
+  concentrated: {label: "Concentrated giants", consensus: false, selection: true}  # $5B+ books, top-10 >= 70%, data-picked
 
 funds:
   # ── Tech / Growth specialists ──────────────────────────────────────────────

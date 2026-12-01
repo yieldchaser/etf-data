@@ -48,7 +48,7 @@ def tracked_funds() -> list[dict]:
         known = {f["cik"] for f in out}
         for p in json.loads(picks.read_text(encoding="utf-8")):
             if p["cik"] not in known:
-                out.append({"id": f"scout-{p['cik']}", "name": p["name"], "group": "scout", "cik": p["cik"], "status": "resolved"})
+                out.append({"id": f"scout-{p['cik']}", "name": p["name"], "group": p.get("group", "scout"), "cik": p["cik"], "status": "resolved"})
     return out
 
 

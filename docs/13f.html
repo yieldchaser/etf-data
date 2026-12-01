@@ -172,6 +172,30 @@
           </table></div>
         </div>
       </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-3">
+        <div class="panel down">
+          <div class="p-head"><span class="p-dot"></span><span class="p-title">Blow-up watch</span><span class="p-count" x-text="watchList.length"></span><span class="p-hint">book collapse · stopped filing · options-dominated book</span></div>
+          <div class="overflow-y-auto scrollbar" style="max-height: 340px"><table class="t">
+            <thead><tr><th class="pl-3">Fund</th><th>Signal</th><th class="text-right pr-3">Long book</th></tr></thead>
+            <tbody><template x-for="f in watchList" :key="f.id">
+              <tr class="r" @click="openFund(f.id)"><td class="pl-3 text-zinc-200" x-text="f.name"></td><td class="text-[11px] truncate max-w-[340px]" style="color: var(--down)" x-text="f.flags.join(' · ')"></td><td class="text-right font-mono pr-3" x-text="fmtMoney(f.latest.value)"></td></tr>
+            </template>
+            <tr x-show="!watchList.length"><td colspan="3" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)">No tracked fund shows a warning sign.</td></tr></tbody>
+          </table></div>
+        </div>
+        <div class="panel am">
+          <div class="p-head"><span class="p-dot"></span><span class="p-title">Concentrated giants</span><span class="p-count" x-text="giantList.length"></span><span class="p-hint">$5B+ long books with 70%+ in the top 10</span></div>
+          <div class="overflow-y-auto scrollbar" style="max-height: 340px"><table class="t">
+            <thead><tr><th class="pl-3">Fund</th><th class="text-right">Long book</th><th class="text-right">Top-10</th><th class="text-right">Eff. N</th><th>Top holdings</th></tr></thead>
+            <tbody><template x-for="f in giantList" :key="f.id">
+              <tr class="r" @click="openFund(f.id)"><td class="pl-3 text-zinc-200" x-text="f.name"></td><td class="text-right font-mono" x-text="fmtMoney(f.latest.value)"></td>
+                <td class="text-right font-mono" x-text="fmtPct(f.latest.top10, 0)"></td><td class="text-right font-mono" x-text="f.latest.eff_n ? f.latest.eff_n.toFixed(0) : '—'"></td>
+                <td class="text-[11px] truncate max-w-[220px] pr-3" style="color: var(--text-2)" x-text="(f.top || []).join(', ')"></td></tr>
+            </template></tbody>
+          </table></div>
+        </div>
+      </div>
     </section>
 
     <!-- ═════ CONSENSUS ═════ -->
@@ -321,7 +345,7 @@
           </tr></thead>
           <tbody><template x-for="f in fundRows" :key="f.id">
             <tr class="r" @click="openFund(f.id)">
-              <td class="pl-3"><span class="text-zinc-100" x-text="f.name"></span><span class="text-[10.5px] ml-2" style="color: var(--text-3)" x-text="f.people"></span><span x-show="f.status === 'history'" class="chip ml-2" style="color: var(--text-3)">no longer files</span></td>
+              <td class="pl-3"><span class="text-zinc-100" x-text="f.name"></span><span class="text-[10.5px] ml-2" style="color: var(--text-3)" x-text="f.people"></span><span x-show="f.status === 'history'" class="chip ml-2" style="color: var(--text-3)">no longer files</span><span x-show="f.giant" class="chip ml-2" style="color: var(--amber)">concentrated</span><span x-show="(f.flags || []).length" class="chip ml-2" style="color: var(--down)" :title="(f.flags || []).join(' · ')">watch</span></td>
               <td class="text-[11px]" style="color: var(--text-3)" x-text="groupLabel(f.group)"></td>
               <td class="text-right font-mono" x-text="fmtMoney(f.latest.value)"></td>
               <td class="text-right font-mono" style="color: var(--text-2)" x-text="fmtMoney(f.latest.value_all)"></td>
@@ -388,6 +412,117 @@
       </div>
     </section>
 
+
+    <!-- ═════ SECTORS & FACTORS ═════ -->
+    <section x-show="tab === 'factors'" class="space-y-3">
+      <div class="panel cy">
+        <div class="p-head"><span class="p-dot"></span><span class="p-title">Factor tilt</span><span class="p-count" x-show="dominant" x-text="dominant ? `${factorNames[dominant]} leads` : ''"></span>
+          <span class="p-hint">Share of the funds' books in each factor ETF's stocks ÷ the market's share (IWB). Above 1 = leaning in. Each fund counts equally.</span></div>
+        <div class="overflow-x-auto scrollbar"><table class="t heat">
+          <thead><tr><th class="pl-3">Factor</th><template x-for="p in (fx ? fx.periods.slice(-12) : [])" :key="p"><th class="text-center" :style="p === period ? 'color: var(--cyan)' : ''" x-text="label(p)"></th></template></tr></thead>
+          <tbody><template x-for="(nm, e) in factorNames" :key="e">
+            <tr><td class="pl-3"><span class="text-zinc-200" x-text="nm"></span><span class="text-[10px] font-mono ml-2" style="color: var(--text-3)" x-text="e"></span></td>
+              <template x-for="(v, j) in (fx ? fx.tilt[e].slice(-12) : [])" :key="j"><td class="c" :style="tiltCell(v).style" x-text="tiltCell(v).txt"></td></template></tr>
+          </template></tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <div class="p-head"><span class="p-dot" style="background: var(--cyan)"></span><span class="p-title">Sector mix</span><span class="p-hint" x-text="`${selLabel(sel)} · share of long books, each fund counted equally`"></span></div>
+        <div class="p-3">
+          <div class="flex h-6 rounded overflow-hidden mb-3" x-show="sectorRows.length">
+            <template x-for="(r, i) in sectorRows" :key="r.n"><div :style="`width:${r.cur * 100}%; background:${sectorColor(i)}`" :title="`${r.n}: ${fmtPct(r.cur)}`"></div></template>
+          </div>
+          <div class="overflow-x-auto scrollbar"><table class="t">
+            <thead><tr><th class="pl-3">Sector</th><template x-for="p in sectorPeriods" :key="p"><th class="text-right" :style="p === period ? 'color: var(--cyan)' : ''" x-text="label(p)"></th></template><th class="text-right pr-3">Change</th></tr></thead>
+            <tbody><template x-for="(r, i) in sectorRows" :key="r.n">
+              <tr><td class="pl-3"><span class="inline-block w-2 h-2 rounded-sm mr-2" :style="`background:${sectorColor(i)}`"></span><span x-text="r.n"></span></td>
+                <template x-for="(v, j) in r.vals" :key="j"><td class="text-right font-mono" :style="j === r.vals.length - 1 ? '' : 'color: var(--text-2)'" x-text="fmtPct(v)"></td></template>
+                <td class="text-right font-mono pr-3" :style="`color:${toneColor(r.vals[r.vals.length - 1] - r.vals[0])}`" x-text="fmtPp(r.vals[r.vals.length - 1] - r.vals[0])"></td></tr>
+            </template></tbody>
+          </table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════ FUND SCOUT ═════ -->
+    <section x-show="tab === 'scout'" class="space-y-3">
+      <div class="panel am">
+        <div class="p-head"><span class="p-dot"></span><span class="p-title">Concentrated giants</span><span class="p-count" x-text="(scout?.giants || []).length"></span>
+          <span class="p-hint">Every 13F filer with a $5B+ long book and 70%+ in its top 10 — the "must be right" books</span></div>
+        <div class="overflow-x-auto scrollbar"><table class="t heat">
+          <thead><tr><th class="pl-3">Manager</th><th class="text-right">Long book</th><th class="text-right">Top-10</th><th class="text-right">Top-1</th><th class="text-right">Excess/yr</th><th class="text-right">Max DD</th><th class="text-right">Beta</th>
+            <template x-for="r in (scout?.regimes || [])" :key="r"><th class="text-center" x-text="r"></th></template><th class="text-right pr-3">Filing for</th></tr></thead>
+          <tbody><template x-for="g in (scout?.giants || [])" :key="g.cik">
+            <tr class="r" @click="g.tracked ? openFund(g.tracked) : (funds.find(f => f.cik === g.cik) ? openFund(funds.find(f => f.cik === g.cik).id) : null)">
+              <td class="pl-3"><span class="text-zinc-100" x-text="g.name"></span><span x-show="g.tracked" class="chip ml-2" style="color: var(--cyan)">tracked</span></td>
+              <td class="text-right font-mono" x-text="fmtMoney(g.book)"></td><td class="text-right font-mono" x-text="fmtPct(g.top10, 0)"></td><td class="text-right font-mono" x-text="fmtPct(g.top1, 0)"></td>
+              <td class="text-right font-mono" :style="`color:${toneColor(g.ex)}`" x-text="fmtSignedPct(g.ex)"></td><td class="text-right font-mono" style="color: var(--down)" x-text="fmtPct(g.dd, 0)"></td>
+              <td class="text-right font-mono" x-text="g.beta != null ? g.beta.toFixed(2) : '—'"></td>
+              <template x-for="(v, j) in (g.reg.length ? g.reg : (scout?.regimes || []).map(() => null))" :key="j"><td class="c" :style="regCell(v).style" x-text="regCell(v).txt"></td></template>
+              <td class="text-right font-mono text-[11px] pr-3" style="color: var(--text-3)" x-text="g.years != null ? `${g.years} yrs` : '—'"></td></tr>
+          </template></tbody>
+        </table></div>
+      </div>
+      <div class="panel cy">
+        <div class="p-head flex-wrap"><span class="p-dot"></span><span class="p-title">Fund Scout</span><span class="p-count" x-text="scoutRows.length"></span>
+          <div class="seg ml-2"><template x-for="o in [['all','All'],['steady','Steady compounders'],['sensitive','Regime-sensitive'],['tech','Tech-heavy'],['untracked','Not yet tracked']]" :key="o[0]"><button :class="scoutFilter === o[0] ? 'on' : ''" @click="scoutFilter = o[0]" x-text="o[1]"></button></template></div>
+          <span class="p-hint" x-text="scout ? `${scout.scored} of ${scout.eligible} concentrated 13F books scored since 2018` : ''"></span></div>
+        <div class="overflow-x-auto scrollbar"><table class="t heat">
+          <thead><tr><th class="pl-3">Manager</th><th class="text-right">Long book</th><th class="text-right">Top-10</th><th class="text-right">Tech</th>
+            <th class="text-right s" @click="scoutSortBy('ex')" :class="scoutSortCls('ex')">Excess/yr</th><th class="text-right s" @click="scoutSortBy('copy')" :class="scoutSortCls('copy')">Copy/yr</th>
+            <th class="text-right s" @click="scoutSortBy('ir')" :class="scoutSortCls('ir')">IR</th><th class="text-right s" @click="scoutSortBy('hit')" :class="scoutSortCls('hit')">Hit</th>
+            <th class="text-right s" @click="scoutSortBy('dd')" :class="scoutSortCls('dd')">Max DD</th>
+            <template x-for="r in (scout?.regimes || [])" :key="r"><th class="text-center" x-text="r"></th></template><th class="text-right s pr-3" @click="scoutSortBy('years')" :class="scoutSortCls('years')">Filing for</th></tr></thead>
+          <tbody><template x-for="x in scoutRows.slice(0, 120)" :key="x.cik">
+            <tr :class="x.tracked ? 'r' : ''" @click="x.tracked && openFund(x.tracked)">
+              <td class="pl-3"><span class="text-zinc-100" x-text="x.name"></span>
+                <span x-show="x.steady" class="chip ml-2" style="color: var(--up)">steady</span><span x-show="x.sensitive" class="chip ml-2" style="color: var(--amber)">regime-sensitive</span>
+                <span x-show="isPick(x.cik)" class="chip ml-2" style="color: var(--violet)">scout pick</span><span x-show="x.tracked" class="chip ml-2" style="color: var(--cyan)">tracked</span></td>
+              <td class="text-right font-mono" x-text="fmtMoney(x.book)"></td><td class="text-right font-mono" x-text="fmtPct(x.top10, 0)"></td><td class="text-right font-mono" style="color: var(--text-2)" x-text="fmtPct(x.tech, 0)"></td>
+              <td class="text-right font-mono" :style="`color:${toneColor(x.ex)}`" x-text="fmtSignedPct(x.ex)"></td><td class="text-right font-mono" :style="`color:${toneColor(x.copy)}`" x-text="fmtSignedPct(x.copy)"></td>
+              <td class="text-right font-mono" x-text="x.ir != null ? x.ir.toFixed(2) : '—'"></td><td class="text-right font-mono" x-text="fmtPct(x.hit, 0)"></td><td class="text-right font-mono" style="color: var(--down)" x-text="fmtPct(x.dd, 0)"></td>
+              <template x-for="(v, j) in x.reg" :key="j"><td class="c" :style="regCell(v).style" x-text="regCell(v).txt"></td></template>
+              <td class="text-right font-mono text-[11px] pr-3" style="color: var(--text-3)" x-text="x.years != null ? `${x.years} yrs` : '—'"></td></tr>
+          </template></tbody>
+        </table></div>
+        <div class="px-3 py-2 border-t text-[10.5px] leading-relaxed" style="border-color: var(--border); color: var(--text-3)">Returns replicate each quarter's reported long book (value-weighted, monthly closes) against SPY. Excess/yr holds the book from quarter end; Copy/yr buys it the month the filing became public, which is what a follower could actually get. Shorts, trading within the quarter, cash and fees are invisible, and names without price history are skipped, so these rank what managers hold, not their fund returns. Regime cells show excess return over each period. Steady = beat SPY in 4+ of 6 periods with a drawdown no worse than SPY's; regime-sensitive = top-fifth in the 2020-21 rally and bottom-fifth in the 2022 bear.</div>
+      </div>
+    </section>
+
+    <!-- ═════ FILINGS & STAKES ═════ -->
+    <section x-show="tab === 'feed'">
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
+        <div class="panel cy">
+          <div class="p-head"><span class="p-dot"></span><span class="p-title">Latest 13Fs</span><span class="p-hint">tracked funds</span></div>
+          <div class="overflow-y-auto scrollbar" style="max-height: 640px"><table class="t"><thead><tr><th class="pl-3">Filed</th><th>Fund</th><th>Quarter</th><th class="text-right pr-3">Form</th></tr></thead>
+            <tbody><template x-for="x in (feed?.filings || []).slice(0, 80)" :key="x[5]">
+              <tr class="r" @click="openFund(x[0])"><td class="pl-3 font-mono text-[11px]" style="color: var(--text-2)" x-text="x[2]"></td><td class="truncate max-w-[160px]" x-text="(fundById(x[0]) || {}).name || x[0]"></td>
+                <td class="font-mono text-[11px]" x-text="label(x[1])"></td><td class="text-right pr-3 text-[10.5px] font-mono" :style="x[4] ? 'color: var(--amber)' : 'color: var(--text-3)'" x-text="x[4] ? x[4].toLowerCase() : x[3]"></td></tr>
+            </template></tbody></table></div>
+        </div>
+        <div class="panel am">
+          <div class="p-head"><span class="p-dot"></span><span class="p-title">13D / 13G stakes</span><span class="p-hint">5%+ of a class · filed within days</span></div>
+          <div class="overflow-y-auto scrollbar" style="max-height: 640px"><table class="t"><thead><tr><th class="pl-3">Filed</th><th>Fund</th><th>Issuer</th><th class="text-right">% class</th><th class="text-right pr-3">Form</th></tr></thead>
+            <tbody><template x-for="x in (feed?.stakes || []).slice(0, 120)" :key="x.acc">
+              <tr><td class="pl-3 font-mono text-[11px]" style="color: var(--text-2)" x-text="x.filed"></td><td class="truncate max-w-[110px] text-[11px]" x-text="(fundById(x.fund) || {}).name || x.fund"></td>
+                <td class="truncate max-w-[170px]"><a class="hover:underline" target="_blank" rel="noopener" :href="edgarLink((fundById(x.fund) || {}).cik, x.acc)" x-text="x.issuer || '—'"></a></td>
+                <td class="text-right font-mono" x-text="x.pct != null ? x.pct.toFixed(1) + '%' : '—'"></td>
+                <td class="text-right pr-3 text-[10.5px] font-mono" :style="/13D/.test(x.form) ? 'color: var(--amber)' : 'color: var(--text-3)'" x-text="x.form.replace('SCHEDULE ', '').replace('SC ', '')"></td></tr>
+            </template>
+            <tr x-show="!(feed?.stakes || []).length"><td colspan="5" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)">Stakes load with the first daily sync.</td></tr></tbody></table></div>
+        </div>
+        <div class="panel up">
+          <div class="p-head"><span class="p-dot"></span><span class="p-title">New hedge-fund launches</span><span class="p-hint">Form D first notices</span></div>
+          <div class="overflow-y-auto scrollbar" style="max-height: 640px"><table class="t"><thead><tr><th class="pl-3">Filed</th><th>Fund</th><th class="text-right pr-3">Raised</th></tr></thead>
+            <tbody><template x-for="(x, i) in (feed?.launches || []).slice(0, 120)" :key="i">
+              <tr><td class="pl-3 font-mono text-[11px]" style="color: var(--text-2)" x-text="x[3]"></td><td class="truncate max-w-[220px]" :title="`${x[0]} · ${x[2]} · first sale ${x[4] || '—'}`" x-text="x[0]"></td>
+                <td class="text-right font-mono pr-3" x-text="x[5] ? fmtMoney(x[5]) : '—'"></td></tr>
+            </template>
+            <tr x-show="!(feed?.launches || []).length"><td colspan="3" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)">Launches load with the quarterly refresh.</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
     <footer class="mt-6 pt-3 border-t text-[10.5px] leading-relaxed" style="border-color: var(--border); color: var(--text-3)">
       13F filings show US-listed long positions and listed options at quarter end, filed up to 45 days later. Shorts, cash and most non-US holdings are not reported, and an option line shows the value of the underlying shares, not the premium paid. Share changes are split-adjusted. Holdings of a company's share classes are combined.
     </footer>
@@ -401,7 +536,8 @@
       <div class="drawer scrollbar" @keydown.escape.window="closeFund()">
         <div class="sticky top-0 z-10 flex items-start justify-between gap-3 px-5 py-4 border-b" style="background: #050505; border-color: var(--border)">
           <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap"><span class="text-[17px] font-semibold text-zinc-100" x-text="fund.name"></span><span class="chip" style="color: var(--cyan)" x-text="groupLabel(fund.group)"></span><span x-show="fund.status === 'history'" class="chip" style="color: var(--text-3)">no longer files</span></div>
+            <div class="flex items-center gap-2 flex-wrap"><span class="text-[17px] font-semibold text-zinc-100" x-text="fund.name"></span><span class="chip" style="color: var(--cyan)" x-text="groupLabel(fund.group)"></span><span x-show="fund.status === 'history'" class="chip" style="color: var(--text-3)">no longer files</span><span x-show="fund.giant" class="chip" style="color: var(--amber)">concentrated giant</span></div>
+            <template x-for="fl in (fund.flags || [])" :key="fl"><div class="mt-1.5 text-[11px] px-2 py-1 rounded border inline-block mr-1" style="color: var(--down); border-color: rgba(251,113,133,0.3); background: rgba(251,113,133,0.06)" x-text="fl"></div></template>
             <div class="text-[11px] mt-1" style="color: var(--text-3)"><span x-text="fund.people"></span><span x-show="fund.people"> · </span><span x-text="fund.sec_name"></span> · <a class="underline decoration-dotted" target="_blank" rel="noopener" :href="`https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${fund.cik}&type=13F&dateb=&owner=include&count=40`" x-text="`CIK ${fund.cik}`"></a></div>
           </div>
           <button class="text-xs px-2.5 py-1 rounded border shrink-0" style="border-color: var(--border-2); color: var(--text-2)" @click="closeFund()">Close ✕</button>

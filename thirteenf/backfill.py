@@ -95,8 +95,8 @@ def run(since: str, cache: Path, keep_zips: bool) -> dict:
         known = {f["cik"] for f in tracked}
         for p in json.loads(picks.read_text(encoding="utf-8")):
             if p["cik"] not in known:
-                tracked.append({"id": f"scout-{p['cik']}", "name": p["name"], "group": "scout", "cik": p["cik"]})
-                report.append({"id": f"scout-{p['cik']}", "name": p["name"], "group": "scout", "cik": p["cik"],
+                tracked.append({"id": f"scout-{p['cik']}", "name": p["name"], "group": p.get("group", "scout"), "cik": p["cik"]})
+                report.append({"id": f"scout-{p['cik']}", "name": p["name"], "group": p.get("group", "scout"), "cik": p["cik"],
                                "status": "resolved", "sec_name": p["name"]})
     (OUT / "resolution.json").write_text(json.dumps(report, indent=1, default=str), encoding="utf-8")
     tracked_ciks = {f["cik"] for f in tracked}

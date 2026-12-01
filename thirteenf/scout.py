@@ -35,6 +35,23 @@ MIN_FILED, WINDOW = 8, 12
 MIN_BOOK, MAX_BOOK = 100e6, 50e9
 MIN_TOP10, MAX_FUNDS_SHARE = 0.35, 0.25
 MIN_PRICED = 0.80
+GIANT_BOOK, GIANT_TOP10 = 5e9, 0.70          # "concentrated giants": big books in a handful of names
+
+
+def giants(rows: pd.DataFrame, filers: pd.DataFrame, cmap: dict) -> pd.DataFrame:
+    """Every filer whose latest long book is >= $5B with >= 70% in its top 10 (funds/ETFs excluded)."""
+    r = rows.copy()
+    r["period"] = r["period"].astype(str)
+    last = r.groupby("cik")["period"].transform("max")
+    newest = r["period"].max()
+    r = r[(r["period"] == last) & (last >= str((pd.Timestamp(newest) - pd.Timedelta(days=200)).date()))]
+    r = r[~r["cusip"].map(lambda c: securities.is_fund(cmap.get(c)))]
+    g = r.assign(w=r["value_usd"] / r["book_value"]).groupby("cik").agg(
+        period=("period", "first"), book=("book_value", "first"), top10=("w", lambda w: w.nlargest(10).sum()),
+        top1=("w", "max"), lines=("cusip", "count"))
+    g = g[(g["book"] >= GIANT_BOOK) & (g["top10"] >= GIANT_TOP10)]
+    names = filers.sort_values("filed").groupby("cik").agg(manager=("manager", "last"), first_filed=("filed", "min"))
+    return g.join(names, how="left")
 
 
 def eligible(rows: pd.DataFrame, filers: pd.DataFrame, cmap: dict) -> pd.DataFrame:
@@ -156,7 +173,8 @@ def tag(st: pd.DataFrame, spy_dd: float) -> pd.DataFrame:
 def run(rows: pd.DataFrame, filers: pd.DataFrame, cmap: dict, sector_of: dict, tracked: dict[int, str],
         price_cache: Path, network: bool, top: int = 200, picks_n: int = 25) -> dict:
     elig = eligible(rows, filers, cmap)
-    r = rows[rows["cik"].isin(elig.index)].copy()
+    giant = giants(rows, filers, cmap)
+    r = rows[rows["cik"].isin(set(elig.index) | set(giant.index))].copy()
     r["period"] = r["period"].astype(str)
     ticker_of = {c: (cmap.get(c) or {}).get("ticker", "") for c in r["cusip"].unique()}
     tickers = sorted({t for t in ticker_of.values() if t} | {"SPY", "QQQ"})
@@ -175,7 +193,8 @@ def run(rows: pd.DataFrame, filers: pd.DataFrame, cmap: dict, sector_of: dict, t
         return {"rows": [], "picks": [], "regimes": [x[0] for x in REGIMES]}
     spy_cum = (1 + spy).cumprod()
     st = tag(st, float((spy_cum / spy_cum.cummax() - 1).min()))
-    st = st.join(elig, on="cik")
+    st_all = st.copy()
+    st = st[st["cik"].isin(elig.index)].join(elig, on="cik")
     # tech share of the latest book
     last_q = r.groupby("cik")["period"].transform("max")
     lb = r[r["period"] == last_q]
@@ -194,6 +213,17 @@ def run(rows: pd.DataFrame, filers: pd.DataFrame, cmap: dict, sector_of: dict, t
                 "tech": float(x.tech_share), "years": x.years, "q": int(x.quarters), "ex": x.ann_excess, "ir": x.ir,
                 "hit": x.hit, "dd": x.max_dd, "beta": x.beta, "copy": x.copy_ann_excess, "reg": x.regimes,
                 "steady": bool(x.steady), "sensitive": bool(x.regime_sensitive), "tracked": x.tracked}
+    gs = giant.join(st_all.set_index("cik"), how="left")
+    gs["tracked"] = [tracked.get(int(c), "") for c in gs.index]
+    gs = gs.sort_values("book", ascending=False)
+    giant_rows = [{"cik": int(c), "name": str(x.manager or "").title(), "book": round(float(x.book), 0),
+                   "top10": round(float(x.top10), 3), "top1": round(float(x.top1), 3), "period": x.period,
+                   "years": round((pd.Timestamp.now() - pd.Timestamp(x.first_filed)).days / 365.25, 1) if isinstance(x.first_filed, str) else None,
+                   "ex": None if pd.isna(x.ann_excess) else x.ann_excess, "ir": None if pd.isna(x.ir) else x.ir,
+                   "dd": None if pd.isna(x.max_dd) else x.max_dd, "beta": None if pd.isna(x.beta) else x.beta,
+                   "reg": x.regimes if isinstance(x.regimes, list) else [], "tracked": x.tracked}
+                  for c, x in gs.iterrows()]
     return {"rows": [rec(x) for x in st.head(top).itertuples()], "picks": [rec(x) for x in picks.itertuples()],
+            "giants": giant_rows,
             "regimes": [x[0] for x in REGIMES], "eligible": int(len(elig)), "scored": int(len(st)),
             "spy_dd": round(float((spy_cum / spy_cum.cummax() - 1).min()), 4)}

@@ -35,8 +35,10 @@
         { id: 'overview', label: 'Overview' }, { id: 'consensus', label: 'Consensus' },
         { id: 'changes', label: 'Changes' }, { id: 'heatmap', label: 'Heatmap' },
         { id: 'funds', label: 'Funds' }, { id: 'overlap', label: 'Overlap' },
-        { id: 'systematic', label: 'Systematic flow' },
+        { id: 'factors', label: 'Sectors & factors' }, { id: 'systematic', label: 'Systematic flow' },
+        { id: 'scout', label: 'Fund Scout' }, { id: 'feed', label: 'Filings & stakes' },
       ],
+      factors: null, scout: null, feed: null, scoutFilter: 'all', scoutSort: 'ir', scoutDir: -1,
       q: '', minHolders: 2, sortKey: 'score', sortDir: -1, expanded: null, consLimit: 50,
       heatMetric: 'holders', fundSort: 'value', fundSortDir: -1, fundGroup: 'all', fundQ: '',
       // drawers
@@ -57,6 +59,9 @@
           if (this.sel !== 'systematic') this.loadSel('systematic');
           getJSON(D + 'stocks.json').then(s => { this.stocks = s; }).catch(() => {});
           getJSON(D + 'overlap.json').then(o => { this.overlap = o; }).catch(() => {});
+          getJSON(D + 'factors.json').then(o => { this.factors = o; }).catch(() => {});
+          getJSON(D + 'scout.json').then(o => { this.scout = o; }).catch(() => {});
+          getJSON(D + 'feed.json').then(o => { this.feed = o; }).catch(() => {});
           if (qs.get('fund')) this.openFund(qs.get('fund'));
           if (qs.get('stock')) this.openStock(qs.get('stock'));
         } catch (e) {
@@ -88,7 +93,8 @@
       fundByCik(c) { return this.funds.find(f => f.cik === c); },
       fundName(c) { const f = this.fundByCik(c); return f ? f.name : `CIK ${c}`; },
       groupLabel(g) { return ((this.meta.groups || {})[g] || {}).label || g; },
-      selLabel(s) { return s === 'all' ? 'All fundamental' : this.groupLabel(s); },
+      selLabel(s) { return s === 'all' ? 'All fundamental' : s === 'giants' ? 'Concentrated giants' : this.groupLabel(s); },
+      inSel(f, s) { s = s || this.sel; return s === 'giants' ? !!f.giant : ((this.meta.selections || {})[s] || []).includes(f.group); },
       get selections() { return Object.keys(this.meta.selections || {}).filter(s => s !== 'systematic'); },
       priceNow(k) { const t = this.tick(k); return t && this.prices[t] ? this.prices[t][0] : null; },
       sinceReport(r) { const now = this.priceNow(r[0]); return now && r[17] ? now / r[17] - 1 : null; },
@@ -102,7 +108,7 @@
       get totals() { return ((this.data.totals || {})[this.period]) || {}; },
       get filing() { return ((this.meta.filing || {})[this.period]) || {}; },
       get filedPct() { const f = this.filing; return f.expected ? f.filed / f.expected : 0; },
-      get selFunds() { const gs = (this.meta.selections || {})[this.sel] || []; return this.funds.filter(f => gs.includes(f.group)); },
+      get selFunds() { return this.funds.filter(f => this.inSel(f)); },
 
       get summaryLine() {
         const r = this.rows.filter(x => x[1] > 0 || x[6] > 0);
@@ -140,6 +146,9 @@
       },
       fundFiledOn(f, p) { return f.latest.p === p ? f.latest.filed : ''; },
 
+      get watchList() { return this.funds.filter(f => (f.flags || []).length && f.status !== 'history').sort((a, b) => (b.latest.value_all || 0) - (a.latest.value_all || 0)); },
+      get giantList() { return this.funds.filter(f => f.giant).sort((a, b) => (b.latest.value || 0) - (a.latest.value || 0)); },
+
       // ── consensus table ──────────────────────────────────────────────────
       get consRows() {
         const q = this.q.trim().toUpperCase();
@@ -154,8 +163,7 @@
       sortCls(k) { return this.sortKey === k ? (this.sortDir < 0 ? 'sort-desc' : 'sort-asc') : ''; },
       holdersOf(k, p) { return ((this.stocks[k] || {})[p || this.period]) || []; },
       selHolders(k) {
-        const gs = (this.meta.selections || {})[this.sel] || [];
-        return this.holdersOf(k).filter(h => gs.includes((this.fundByCik(h[0]) || {}).group))
+        return this.holdersOf(k).filter(h => { const f = this.fundByCik(h[0]); return f && this.inSel(f); })
           .sort((a, b) => b[1] - a[1]);
       },
       exportCsv() {
@@ -285,6 +293,52 @@
         return { ids: order.map(x => x.id), m: order.map(a => order.map(b => o.m[a.i][b.i])) };
       },
       fundShort(id) { const f = this.funds.find(x => x.id === id); return f ? f.name : id; },
+
+      // ── sectors & factors ────────────────────────────────────────────────
+      get fx() { return this.factors ? (this.factors[this.sel] || null) : null; },
+      get factorNames() { return this.factors ? this.factors.factors : {}; },
+      get fxIndex() { const f = this.fx; return f ? f.periods.indexOf(this.period) : -1; },
+      get dominant() { const f = this.fx, i = this.fxIndex; return f && i >= 0 ? f.dominant[i] : null; },
+      tiltCell(v) {
+        if (v == null) return { txt: '—', style: 'color: var(--text-3)' };
+        const l = Math.log(v), a = Math.min(1, Math.abs(l) / 0.7);
+        const c = l >= 0 ? '52,211,153' : '251,113,133';
+        return { txt: v.toFixed(2), style: `background: rgba(${c}, ${(0.05 + a * 0.45).toFixed(3)}); color: ${a > 0.6 ? '#fff' : 'var(--text-2)'}` };
+      },
+      get sectorRows() {
+        const f = this.fx; if (!f) return [];
+        const ps = f.periods.slice(-8);
+        const names = new Set(); ps.forEach(p => (f.sectors[p] || []).forEach(x => names.add(x[0])));
+        const cur = Object.fromEntries((f.sectors[this.period] || f.sectors[ps[ps.length - 1]] || []));
+        return [...names].map(n => ({ n, vals: ps.map(p => (Object.fromEntries(f.sectors[p] || [])[n]) || 0), cur: cur[n] || 0 }))
+          .sort((a, b) => b.cur - a.cur);
+      },
+      get sectorPeriods() { return this.fx ? this.fx.periods.slice(-8) : []; },
+      sectorColor(i) { return ['#22d3ee', '#34d399', '#fbbf24', '#c084fc', '#60a5fa', '#fb7185', '#f472b6', '#a3e635', '#2dd4bf', '#f97316', '#94a3b8', '#e879f9'][i % 12]; },
+
+      // ── fund scout ───────────────────────────────────────────────────────
+      get scoutRows() {
+        if (!this.scout) return [];
+        let r = this.scout.rows;
+        if (this.scoutFilter === 'steady') r = r.filter(x => x.steady);
+        if (this.scoutFilter === 'sensitive') r = r.filter(x => x.sensitive);
+        if (this.scoutFilter === 'tech') r = r.filter(x => x.tech >= 0.5);
+        if (this.scoutFilter === 'untracked') r = r.filter(x => !x.tracked);
+        const k = this.scoutSort;
+        return [...r].sort((a, b) => this.scoutDir * ((a[k] ?? -99) - (b[k] ?? -99)));
+      },
+      scoutSortBy(k) { if (this.scoutSort === k) this.scoutDir *= -1; else { this.scoutSort = k; this.scoutDir = -1; } },
+      scoutSortCls(k) { return this.scoutSort === k ? (this.scoutDir < 0 ? 'sort-desc' : 'sort-asc') : ''; },
+      isPick(c) { return !!(this.scout && this.scout.picks.some(p => p.cik === c)); },
+      regCell(v) {
+        if (v == null) return { txt: '—', style: 'color: var(--text-3)' };
+        const a = Math.min(1, Math.abs(v) / 0.4);
+        return { txt: fmtSignedPct(v, 0), style: `background: rgba(${v >= 0 ? '52,211,153' : '251,113,133'}, ${(0.05 + a * 0.45).toFixed(3)}); color: ${a > 0.6 ? '#fff' : 'var(--text-2)'}` };
+      },
+
+      // ── feed ─────────────────────────────────────────────────────────────
+      fundById(id) { return this.funds.find(f => f.id === id); },
+      edgarLink(cik, acc) { return `https://www.sec.gov/Archives/edgar/data/${cik}/${String(acc).replace(/-/g, '')}/`; },
 
       // ── systematic ───────────────────────────────────────────────────────
       get sysRows() {

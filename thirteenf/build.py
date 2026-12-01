@@ -199,6 +199,14 @@ def build(network: bool = True) -> dict:
     consensus_groups = [g for g, v in groups.items() if v.get("consensus")]
     systematic_groups = [g for g, v in groups.items() if v.get("systematic")]
     selections = {"all": consensus_groups, **{g: [g] for g in consensus_groups}}
+    # Concentrated giants: chosen by the numbers, whatever group a fund is in (TCI-style books)
+    lastm = metrics.sort_values("period").groupby("cik").tail(1).set_index("cik")
+    giant_ciks = {int(c) for c, r in lastm.iterrows()
+                  if r["value"] >= 5e9 and r["top10"] >= 0.70 and r["period"] >= periods[max(0, len(periods) - 3)]
+                  and cik_fund.get(int(c), {}).get("group") not in systematic_groups}
+    giant_ciks |= {f["cik"] for f in funds if f["group"] == "concentrated"}
+    if giant_ciks:
+        selections["giants"] = ["__giants__"]
     if any(f["group"] == "scout" for f in funds):
         selections["scout"] = ["scout"]
     selections["systematic"] = systematic_groups
@@ -206,7 +214,7 @@ def build(network: bool = True) -> dict:
     prices_needed = set()
     cons_out, changes_out, ranks, heat_out, totals_out = {}, {}, {}, {}, {}
     for sel, gs in selections.items():
-        ciks = {f["cik"] for f in funds if f["group"] in gs}
+        ciks = giant_ciks if sel == "giants" else {f["cik"] for f in funds if f["group"] in gs}
         cons_out[sel], changes_out[sel] = {}, {}
         rank_hist, frames = {}, {}
         totals_out[sel] = {}
@@ -285,7 +293,17 @@ def build(network: bool = True) -> dict:
                 prices_needed.add(ticker_of.get(x[0], ""))
         _write(f"funds/{f['id']}.json", {"id": f["id"], "quarters": qs})
         last = m.iloc[-1]
-        fund_rows.append({**f, "latest": {"p": last["period"], "filed": last["filed"], "value": _r(last["value"], 0),
+        # blow-up watch: book collapse, stopped filing, options-dominated book
+        flags = []
+        prior = m["value"].iloc[-5:-1]
+        if len(prior) and prior.max() > 0 and last["value"] < 0.35 * prior.max():
+            flags.append(f"Book down {1 - last['value'] / prior.max():.0%} from its recent peak")
+        if last["period"] < periods[max(0, len(periods) - 3)]:
+            flags.append(f"No 13F since {quarter_label(last['period'])}")
+        if last["options_share"] >= 0.5:
+            flags.append(f"{last['options_share']:.0%} of the book in options")
+        top_now = [ticker_of.get(h[0]) or key_info.get(h[0], {}).get("n", h[0]).split(" ")[0] for h in (qs[-1]["h"] if qs else []) if h[5] != "EXIT"][:5]
+        fund_rows.append({**f, "flags": flags, "giant": f["cik"] in giant_ciks, "top": top_now, "latest": {"p": last["period"], "filed": last["filed"], "value": _r(last["value"], 0),
                                           "value_all": _r(last["value_all"], 0), "positions": int(last["positions"]),
                                           "top10": _r(last["top10"]), "eff_n": _r(last["eff_n"], 1),
                                           "turnover": _r(last["turnover"]), "options_share": _r(last["options_share"]),
@@ -330,8 +348,10 @@ def build(network: bool = True) -> dict:
                            _load_json(DATA / "sectors.json", {}), {f["cik"]: f["id"] for f in funds},
                            DATA / "prices_monthly.parquet", network)
         _write("scout.json", sc)
-        (DATA / "scout_picks.json").write_text(json.dumps([{"cik": x["cik"], "name": x["name"]} for x in sc["picks"]], indent=1),
-                                               encoding="utf-8")
+        picks = [{"cik": x["cik"], "name": x["name"], "group": "scout"} for x in sc["picks"]]
+        picks += [{"cik": x["cik"], "name": x["name"], "group": "concentrated"} for x in sc.get("giants", [])
+                  if not x["tracked"] and x["cik"] not in {p["cik"] for p in picks}]
+        (DATA / "scout_picks.json").write_text(json.dumps(picks, indent=1), encoding="utf-8")
     sec_out = {k: [key_info.get(k, {}).get("t", ""), key_info.get(k, {}).get("n", k), sectors.get(ticker_of.get(k, ""), "") or "",
                    key_info.get(k, {}).get("f", 0)] for k in used}
 
