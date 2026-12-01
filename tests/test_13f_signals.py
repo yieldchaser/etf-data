@@ -1,0 +1,92 @@
+"""13F signals and JSON build on a small synthetic universe."""
+import json
+
+import pandas as pd
+
+from thirteenf import build, signals
+
+Q = ["2026-03-31", "2026-06-30", "2026-09-30"]
+
+
+def _pos(cik, q, cusip, value, shares, call=0.0, put=0.0):
+    return {"cik": cik, "period": q, "filed": q[:4] + "-11-14", "cusip": cusip, "issuer": cusip, "title": "COM",
+            "long_value": value, "long_shares": shares, "call_value": call, "call_shares": 0.0,
+            "put_value": put, "put_shares": 0.0, "prn_value": 0.0}
+
+
+def _universe():
+    rows = []
+    # fund 1 (tech): holds AAA all along, opens BBB in Q2, adds BBB in Q3
+    rows += [_pos(1, Q[0], "AAA000001", 100, 10), _pos(1, Q[1], "AAA000001", 100, 10), _pos(1, Q[2], "AAA000001", 100, 10)]
+    rows += [_pos(1, Q[1], "BBB000001", 50, 5), _pos(1, Q[2], "BBB000001", 120, 12)]
+    # fund 2 (value): holds BBB; exits CCC in Q3; holds DDD calls
+    rows += [_pos(2, q, "BBB000001", 80, 8) for q in Q]
+    rows += [_pos(2, Q[0], "CCC000001", 60, 6), _pos(2, Q[1], "CCC000001", 60, 6)]
+    rows += [_pos(2, Q[2], "DDD000001", 0, 0, call=500)]
+    # fund 3 (tech): buys BBB in Q3
+    rows += [_pos(3, Q[0], "AAA000001", 10, 1), _pos(3, Q[1], "AAA000001", 10, 1), _pos(3, Q[2], "AAA000001", 10, 1),
+             _pos(3, Q[2], "BBB000001", 40, 4)]
+    return pd.DataFrame(rows)
+
+
+def test_consensus_counts_score_and_options():
+    pos = _universe()
+    from thirteenf.normalize import fund_books
+    books = fund_books(pos)
+    kp = signals.add_weights(signals.keyed_positions(pos, {}), books)
+    acts = signals.fund_actions(kp)
+    c = signals.consensus(kp, acts, {1, 2, 3}, Q[2]).set_index("key")
+    b = c.loc["BBB000001"]
+    assert (b.holders, b.new, b.added, b.held) == (3, 1, 1, 1)
+    assert c.loc["CCC000001", "exited"] == 1 and c.loc["CCC000001", "holders"] == 0
+    assert c.loc["DDD000001", "call_value"] == 500 and c.loc["DDD000001", "holders"] == 0   # options never count as holders
+    assert c["score"].idxmax() == "BBB000001"
+    assert 0 <= c["score"].min() and c["score"].max() <= 100
+    # weights use the long book only (fund 2's DDD calls do not dilute BBB)
+    w = kp[(kp["cik"] == 2) & (kp["period"] == Q[2]) & (kp["key"] == "BBB000001")]["weight"].iloc[0]
+    assert w == 1.0
+
+
+def test_fund_metrics_copyability_overlap_and_steady():
+    pos = _universe()
+    from thirteenf.normalize import fund_books
+    books = fund_books(pos)
+    kp = signals.add_weights(signals.keyed_positions(pos, {}), books)
+    acts = signals.fund_actions(kp)
+    m = signals.fund_metrics(kp, books, acts).set_index(["cik", "period"])
+    assert m.loc[(1, Q[2]), "positions"] == 2 and abs(m.loc[(1, Q[2]), "top10"] - 1.0) < 1e-9
+    assert m.loc[(2, Q[2]), "options_share"] > 0.8
+    assert signals.copyability(kp, acts, horizon=1)[1] == 1.0
+    ov = signals.overlap(kp, Q[2], [1, 3])
+    assert ov.loc[1, 1] == 1.0 and 0 < ov.loc[1, 3] < 1
+    rh = pd.DataFrame({"a": [9, 7, 5, 3, 1], "b": [1, 3, 5, 7, 9], "c": [5, 1, 9, 2, 8]}, index=list("pqrst")).T
+    rising, falling = signals.steady(rh, list("pqrst"))
+    assert rising == ["a"] and falling == ["b"]
+
+
+def test_build_writes_page_data(tmp_path, monkeypatch):
+    pos = _universe()
+    data, out = tmp_path / "data", tmp_path / "out"
+    data.mkdir()
+    pos.to_parquet(data / "positions.parquet")
+    from thirteenf.normalize import fund_books
+    fund_books(pos).to_parquet(data / "books.parquet")
+    (data / "resolution.json").write_text(json.dumps([
+        {"id": "coatue", "name": "Coatue", "group": "tech", "cik": 1, "status": "resolved"},
+        {"id": "berkshire", "name": "Berkshire", "group": "value", "cik": 2, "status": "pinned"},
+        {"id": "whale-rock", "name": "Whale Rock", "group": "tech", "cik": 3, "status": "resolved"}]))
+    (data / "cusip_map.json").write_text(json.dumps({"BBB000001": {"ticker": "BBB", "name": "BEE CORP", "type": "Common Stock"}}))
+    monkeypatch.setattr(build, "DATA", data)
+    monkeypatch.setattr(build, "OUT", out)
+    meta = build.build(network=False)
+    assert meta["periods"] == Q and meta["default"] == Q[2]
+    assert meta["filing"][Q[2]] == {"filed": 3, "expected": 3, "due": "2026-11-16"}
+    cons = json.loads((out / "consensus_all.json").read_text())
+    top = cons["rows"][Q[2]][0]
+    assert top[0] == "BBB000" and top[1] == 3                # common stock merged to its issuer key
+    funds = {f["id"]: f for f in json.loads((out / "funds.json").read_text())}
+    assert funds["coatue"]["latest"]["positions"] == 2
+    sec = json.loads((out / "securities.json").read_text())
+    assert sec["BBB000"][0] == "BBB"
+    fund = json.loads((out / "funds/berkshire.json").read_text())
+    assert any(h[5] == "EXIT" for h in fund["quarters"][-1]["h"])
