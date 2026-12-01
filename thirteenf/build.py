@@ -198,7 +198,10 @@ def build(network: bool = True) -> dict:
     # selections: all fundamental groups together, each group, and the systematic lens
     consensus_groups = [g for g, v in groups.items() if v.get("consensus")]
     systematic_groups = [g for g, v in groups.items() if v.get("systematic")]
-    selections = {"all": consensus_groups, **{g: [g] for g in consensus_groups}, "systematic": systematic_groups}
+    selections = {"all": consensus_groups, **{g: [g] for g in consensus_groups}}
+    if any(f["group"] == "scout" for f in funds):
+        selections["scout"] = ["scout"]
+    selections["systematic"] = systematic_groups
 
     prices_needed = set()
     cons_out, changes_out, ranks, heat_out, totals_out = {}, {}, {}, {}, {}
@@ -357,6 +360,16 @@ def build(network: bool = True) -> dict:
         _write(f"consensus_{sel}.json", {"rows": cons_out[sel], "changes": changes_out[sel], "steady": ranks[sel],
                                          "heat": heat_out[sel], "totals": totals_out[sel]})
     _write("overlap.json", overlap_out)
+    # filings feed: latest 13Fs of tracked funds and their 13D / 13G stakes
+    feed_13f = []
+    fpath = DATA / "filers.parquet"
+    if fpath.exists():
+        fl = pd.read_parquet(fpath, columns=["accession", "cik", "period", "filed", "form", "amend_type"])
+        fl = fl[fl["cik"].isin(cik_fund)].sort_values("filed", ascending=False).head(120)
+        feed_13f = [[cik_fund[int(r.cik)]["id"], r.period, r.filed, r.form, r.amend_type, r.accession] for r in fl.itertuples()]
+    stake_rows = sorted(_load_json(DATA / "stakes.json", {}).values(), key=lambda x: x.get("filed", ""), reverse=True)[:300]
+    _write("feed.json", {"filings": feed_13f, "stakes": stake_rows,
+                         "launches": _load_json(DATA / "formd.json", {}).get("rows", [])[:200]})
     _write("stocks.json", stocks)
     print(f"13F build: {len(fund_rows)} funds, {len(periods)} quarters, {len(used)} securities, "
           f"default {default_period}, {time.time() - t0:.0f}s")

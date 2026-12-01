@@ -22,6 +22,7 @@ groups:
   multistrat: {label: "Multi-strat pods",   consensus: false, systematic: true}
   quant:      {label: "Quant / Systematic", consensus: false, systematic: true}
   mm:         {label: "Market makers",      consensus: false, systematic: true}
+  scout:      {label: "Scout picks",        consensus: false, selection: true}   # data-picked by Fund Scout
 
 funds:
   # ── Tech / Growth specialists ──────────────────────────────────────────────

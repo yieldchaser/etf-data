@@ -90,6 +90,14 @@ def run(since: str, cache: Path, keep_zips: bool) -> dict:
 
     cfg = load_config()
     tracked, report = resolve(cfg, filers)
+    picks = OUT / "scout_picks.json"
+    if picks.exists():                                   # Fund Scout's picks are tracked like the core
+        known = {f["cik"] for f in tracked}
+        for p in json.loads(picks.read_text(encoding="utf-8")):
+            if p["cik"] not in known:
+                tracked.append({"id": f"scout-{p['cik']}", "name": p["name"], "group": "scout", "cik": p["cik"]})
+                report.append({"id": f"scout-{p['cik']}", "name": p["name"], "group": "scout", "cik": p["cik"],
+                               "status": "resolved", "sec_name": p["name"]})
     (OUT / "resolution.json").write_text(json.dumps(report, indent=1, default=str), encoding="utf-8")
     tracked_ciks = {f["cik"] for f in tracked}
     print(f"resolved {len(tracked)} of {len(cfg['funds'])} configured funds")
