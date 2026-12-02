@@ -182,6 +182,41 @@ jobs:
           send_email_alert("MACD alert scan FAILED - no alerts sent", text, html, os.environ.get("ALERT_EMAIL_RECIPIENT", ""))
           PY
 
+      # Daily ETF Fund Flows Sync is scheduled-only, and GitHub drops scheduled runs (all four of
+      # 2026-12-01's were skipped, so 11-30 flows that were published on 12-01 landed a day late).
+      # This chain runs every ~30 min on weekdays, so it doubles as the flows heartbeat: when the
+      # published flows are behind the last completed US session and no flows run has started in
+      # the past 3 hours, dispatch one. A no-op once the data is current.
+      - name: Catch up fund flows if stale (fallback for dropped cron runs)
+        if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.limit == '' || inputs.limit == '0') }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          stale=$(python3 - <<'PY'
+          import json
+          from datetime import datetime, timedelta
+          from zoneinfo import ZoneInfo
+          try:
+              latest = json.load(open("docs/data/flows/manifest.json")).get("latest_date") or ""
+          except Exception:
+              latest = ""
+          day = datetime.now(ZoneInfo("America/New_York")).date() - timedelta(days=1)
+          while day.weekday() >= 5:  # flows for session T publish on T+1: expect the last weekday before today
+              day -= timedelta(days=1)
+          print("yes" if latest < day.isoformat() else "no")
+          print(f"flows latest={latest or 'missing'} expected>={day}", file=__import__("sys").stderr)
+          PY
+          )
+          if [ "$stale" != "yes" ]; then echo "Fund flows are current."; exit 0; fi
+          last=$(gh api "repos/${{ github.repository }}/actions/workflows/daily_etf_flows.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at // ""')
+          if [ -n "$last" ] && [ $(( $(date -u +%s) - $(date -u -d "$last" +%s) )) -lt 10800 ]; then
+            echo "Fund flows are behind, but a sync started at $last; not dispatching again yet."
+            exit 0
+          fi
+          echo "Fund flows are behind; dispatching the sync."
+          gh workflow run daily_etf_flows.yml --ref main || true
+
       - name: Chain next scan (fallback for dropped cron runs)
         if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.limit == '' || inputs.limit == '0') }}
         env:

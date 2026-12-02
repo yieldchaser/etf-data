@@ -287,6 +287,112 @@ def canonicalise_currency(raw: str | None) -> tuple[str | None, float]:
     return code.upper(), 1.0
 
 
+def normalise_currency_code(raw: str | None) -> str | None:
+    """Tidy a yfinance currency string WITHOUT losing a minor-unit marker.
+
+    'ZAc' stays 'ZAc' (the write path still has to divide those prices by
+    100); everything else is upper-cased ('usd' → 'USD'). This is what the
+    currency cache stores, so the divisor survives until write time.
+    """
+    if not raw:
+        return None
+    code = str(raw).strip()
+    if not code:
+        return None
+    return code if code in SUBUNIT_QUOTE_DIVISOR else code.upper()
+
+
+# Venues whose Yahoo quotes are ALWAYS in the minor unit, whatever a cached
+# currency says. Older runs stored these as the major code ('ZAR'), so every
+# JSE/TASE file was written 100x too high. LSE ('.L') is excluded on purpose:
+# its lines are quoted in GBp, GBP, USD or EUR depending on the security.
+MINOR_UNIT_VENUES: dict[str, str] = {"JO": "ZAc", "TA": "ILA"}
+
+
+def quote_currency_for(symbol: str | None, currency: str | None) -> str | None:
+    """The currency the fetched price VALUES are in, for the detail writer.
+
+    A '.JO' symbol labelled 'ZAR' (or unlabelled) is really quoted in 'ZAc';
+    a '.TA' one in 'ILA'. A different, explicit code (e.g. a USD line) is
+    left alone.
+    """
+    if symbol and "." in symbol:
+        minor = MINOR_UNIT_VENUES.get(symbol.rsplit(".", 1)[1].upper())
+        if minor:
+            major = SUBUNIT_QUOTE_DIVISOR[minor][0]
+            if currency in (None, "", major, minor):
+                return minor
+    return currency
+
+
+# A day quoted in the wrong unit (rand inside a cents series, or the reverse)
+# shows up as a ~100x step that is undone a few days later. Real securities do
+# not rise 9,900% and then give it all back exactly, so a CLOSED run of such
+# steps is a data error; an open run at either end is left alone.
+UNIT_FLIP_TOLERANCE = 0.12
+
+
+def _unit_step(prev: float, cur: float) -> int:
+    if prev is None or cur is None or prev <= 0 or cur <= 0:
+        return 0
+    r = cur / prev
+    if abs(r / 100.0 - 1.0) <= UNIT_FLIP_TOLERANCE:
+        return 1
+    if abs(r * 100.0 - 1.0) <= UNIT_FLIP_TOLERANCE:
+        return -1
+    return 0
+
+
+def repair_unit_flips(prices: list[list] | None) -> list[list]:
+    """Rescale closed runs of ×100 / ÷100 unit flips back to the series' main unit.
+
+    The main unit is the most common level; only runs bounded on both sides
+    by that level are rescaled, so a genuine one-way collapse at the end of a
+    series is never "repaired" into a price that never existed.
+    """
+    if not prices or len(prices) < 3:
+        return list(prices or [])
+    levels = [0]
+    for i in range(1, len(prices)):
+        levels.append(levels[-1] + _unit_step(prices[i - 1][1], prices[i][1]))
+    if all(lv == 0 for lv in levels):
+        return list(prices)
+    counts: dict[int, int] = {}
+    for lv in levels:
+        counts[lv] = counts.get(lv, 0) + 1
+    base = max(counts, key=lambda lv: (counts[lv], lv == levels[-1]))
+    out = [list(p) for p in prices]
+    i, n = 0, len(levels)
+    while i < n:
+        if levels[i] == base:
+            i += 1
+            continue
+        j = i
+        while j < n and levels[j] != base:
+            j += 1
+        if i > 0 and j < n:  # closed run [i, j)
+            for k in range(i, j):
+                out[k][1] = round(out[k][1] / (100.0 ** (levels[k] - base)), 4)
+        i = j
+    return out
+
+
+def price_series_problems(prices: list[list] | None) -> list[str]:
+    """Data-quality flags for a stored [[date, close], ...] series.
+
+    'non_positive' — a close at or below zero (a broken dividend adjustment);
+    'unit_flip'    — an unrepaired ~100x step (a day quoted in the wrong unit).
+    Used to queue a ticker for an immediate refetch.
+    """
+    problems: list[str] = []
+    vals = [p[1] for p in (prices or []) if len(p) > 1 and p[1] is not None]
+    if any(v <= 0 for v in vals):
+        problems.append("non_positive")
+    if any(_unit_step(vals[i - 1], vals[i]) for i in range(1, len(vals))):
+        problems.append("unit_flip")
+    return problems
+
+
 def rescale_prices(
     prices: list[list] | None, divisor: float,
 ) -> list[list]:
@@ -593,13 +699,12 @@ def _load_currency_cache() -> dict[str, str]:
     if CURRENCY_CACHE_PATH.exists():
         try:
             raw = json.loads(CURRENCY_CACHE_PATH.read_text(encoding="utf-8"))
-            # Normalise legacy entries to major-unit ISO codes ('GBp' → 'GBP').
-            # The price rescale itself happens at detail-write time via
-            # canonicalise_currency, so a stale minor-unit cache entry can
-            # never re-poison written files — this just keeps the cache honest.
+            # Keep minor-unit codes as they are ('ZAc', 'GBp'): the writer
+            # needs them to divide the prices. Collapsing them to the major
+            # code here is what once left every JSE file 100x too high.
             out: dict[str, str] = {}
             for k, v in (raw or {}).items():
-                code, _div = canonicalise_currency(v)
+                code = normalise_currency_code(v)
                 if code:
                     out[k] = code
             return out
@@ -893,7 +998,7 @@ def _probe_yf_symbol(ticker: str, company: str, symbol_map: dict) -> str | None:
     return None
 
 
-def _download_with_retry(symbol: str, *, period: str, interval: str):
+def _download_with_retry(symbol: str, *, period: str, interval: str, auto_adjust: bool = True):
     """yf.download with bounded retry/backoff for transient failures (429
     rate limits, timeouts, connection blips). Raises the last exception when
     all attempts fail — per-ticker callers keep their own fault isolation."""
@@ -903,7 +1008,10 @@ def _download_with_retry(symbol: str, *, period: str, interval: str):
         try:
             return yf.download(
                 symbol, period=period, interval=interval,
-                auto_adjust=True,  # pinned: total-return close semantics must not drift with yfinance defaults
+                # pinned True by default: total-return close semantics must not
+                # drift with yfinance defaults. False only for the fallback in
+                # _fetch_price_one when the adjustment itself is broken.
+                auto_adjust=auto_adjust,
                 progress=False, threads=False,
             )
         except Exception as e:  # noqa: BLE001 — yfinance raises bare Exception varieties
@@ -917,33 +1025,46 @@ def _download_with_retry(symbol: str, *, period: str, interval: str):
     raise last_exc
 
 
+def _close_series_to_prices(df) -> list[list]:
+    """[[YYYY-MM-DD, close], ...] from a yf.download frame (deduped, finite only)."""
+    if df is None or df.empty:
+        return []
+    if isinstance(df.columns, pd.MultiIndex):
+        level0 = df.columns.get_level_values(0)
+        if "Close" in level0:
+            close = df["Close"]
+            if isinstance(close, pd.DataFrame):
+                close = close.iloc[:, 0]
+        else:
+            close = df.iloc[:, 0]
+    else:
+        close = df["Close"] if "Close" in df.columns else df.iloc[:, 0]
+    close = close.dropna()
+    # dict-keyed build dedupes repeated dates and drops non-finite values
+    # before they can reach the JSON payload.
+    by_date: dict[str, float] = {}
+    for dt, val in close.items():
+        fv = float(val)
+        if math.isnan(fv) or math.isinf(fv):
+            continue
+        by_date[pd.Timestamp(dt).strftime("%Y-%m-%d")] = fv
+    return [[d, round(v, 4)] for d, v in sorted(by_date.items())]
+
+
 def _fetch_price_one(symbol: str) -> list[list] | None:
     try:
-        df = _download_with_retry(symbol, period=PRICE_PERIOD, interval="1d")
-        if df is None or df.empty:
-            return None
-        if isinstance(df.columns, pd.MultiIndex):
-            level0 = df.columns.get_level_values(0)
-            if "Close" in level0:
-                close = df["Close"]
-                if isinstance(close, pd.DataFrame):
-                    close = close.iloc[:, 0]
-            else:
-                close = df.iloc[:, 0]
-        else:
-            close = df["Close"] if "Close" in df.columns else df.iloc[:, 0]
-        close = close.dropna()
-        if close.empty:
-            return None
-        # dict-keyed build dedupes repeated dates and drops non-finite values
-        # before they can reach the JSON payload.
-        by_date: dict[str, float] = {}
-        for dt, val in close.items():
-            fv = float(val)
-            if math.isnan(fv) or math.isinf(fv):
-                continue
-            by_date[pd.Timestamp(dt).strftime("%Y-%m-%d")] = fv
-        prices = [[d, round(v, 4)] for d, v in sorted(by_date.items())]
+        prices = _close_series_to_prices(
+            _download_with_retry(symbol, period=PRICE_PERIOD, interval="1d"))
+        if prices and "non_positive" in price_series_problems(prices):
+            # Yahoo's dividend adjustment can go below zero when a payout is
+            # recorded in the wrong currency or unit (seen on Thai, Philippine
+            # and Polish lines). A negative price is impossible, so use the
+            # unadjusted close instead: price-only, but real.
+            print(f"    {symbol}: adjusted close goes non-positive — using unadjusted close")
+            raw = _close_series_to_prices(_download_with_retry(
+                symbol, period=PRICE_PERIOD, interval="1d", auto_adjust=False))
+            prices = [p for p in raw if p[1] > 0]
+        prices = repair_unit_flips(prices)
         return prices if prices else None
     except Exception as e:
         print(f"    Price fetch error ({symbol}): {e}")
@@ -968,17 +1089,17 @@ def _clean_description(text: str | None) -> str:
 
 def _fetch_description_one(symbol: str, company: str = "", ticker: str = "") -> tuple[str | None, str | None]:
     """Fetch real description + trading currency from yfinance.
-    Returns (description, canonical_currency). NEVER fabricates descriptions.
+    Returns (description, quote_currency). NEVER fabricates descriptions.
 
-    Currency is returned in major-unit ISO form with the minor-unit divisor
-    resolved by canonicalise_currency — 'GBp' arrives as 'GBP' AND the caller
-    rescales that ticker's pence prices ÷100 at write time (_write_detail_file).
+    The currency keeps any minor-unit marker ('GBp', 'ZAc', 'ILA'): the
+    writer (_write_detail_file) converts it to the major code AND divides the
+    prices by the same factor, so the two can never disagree.
     """
     try:
         import yfinance as yf
         info = yf.Ticker(symbol).info or {}
         currency_raw = (info.get("currency") or info.get("financialCurrency") or "").strip() or None
-        currency, _price_divisor = canonicalise_currency(currency_raw)
+        currency = normalise_currency_code(currency_raw)
         yf_name = (info.get("longName") or info.get("shortName") or "").strip()
         desc = _clean_description(info.get("longBusinessSummary") or info.get("description") or "")
 
@@ -1273,6 +1394,10 @@ def build_details(
                         is_pending = existing.get("pending", False)
                         if prices and not is_pending:
                             last_dt = datetime.strptime(prices[-1][0], "%Y-%m-%d").date()
+                            if price_series_problems(prices):
+                                # Broken stored series (negative closes or a 100x
+                                # unit flip): refetch first, whatever its age.
+                                last_dt = datetime(1970, 1, 1).date()
                     except Exception:
                         pass
                 
@@ -1352,7 +1477,7 @@ def build_details(
 
         if prices:
             # Currency priority: yfinance info > exchange-suffix inference > "USD" (writer default)
-            currency = currency_cache.get(ticker) or infer_currency_from_symbol(symbol)
+            currency = quote_currency_for(symbol, currency_cache.get(ticker) or infer_currency_from_symbol(symbol))
             _write_detail_file(ticker, company, desc, prices, pending=False, currency=currency)
             resolved.add(ticker)
             pending_set.discard(ticker)
@@ -1389,7 +1514,7 @@ def build_details(
         desc = desc_cache.get(ticker) or None
         if prices:
             # Currency priority: yfinance info > exchange-suffix inference > "USD" (writer default)
-            currency = currency_cache.get(ticker) or infer_currency_from_symbol(symbol)
+            currency = quote_currency_for(symbol, currency_cache.get(ticker) or infer_currency_from_symbol(symbol))
             _write_detail_file(ticker, company, desc, prices, pending=False, currency=currency)
             print(f"    ✓ refreshed {len(prices)} price points")
             refresh_failures.pop(ticker, None)  # reset consecutive failure counter on success
