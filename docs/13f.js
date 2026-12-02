@@ -9,7 +9,10 @@
  */
 (function () {
   const D = 'data/13f/';
-  const getJSON = (u) => fetch(u, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : Promise.reject(r.status)));
+  // Data files are read-only. Freezing them keeps Alpine from wrapping every row of every file in a
+  // reactive proxy (a frozen object is left as is), which made table renders take seconds on laptops.
+  const getJSON = (u) => fetch(u, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then(d => (d && typeof d === 'object' ? Object.freeze(d) : d));
 
   function fmtMoney(v) {
     if (v == null || isNaN(v)) return '—';
@@ -33,6 +36,16 @@
     a.download = name; a.click();
   }
   const net = (x) => x[3] + x[4] - x[5] - x[6];
+  // Alpine getters are recomputed on every read, and tables read them once per cell. memo() keeps
+  // the last result while its inputs (compared by identity) are unchanged. Held outside Alpine state.
+  const _memo = new Map();
+  function memo(key, deps, fn) {
+    const hit = _memo.get(key);
+    if (hit && hit.deps.length === deps.length && hit.deps.every((d, i) => d === deps[i])) return hit.val;
+    const val = fn();
+    _memo.set(key, { deps, val });
+    return val;
+  }
 
   window.thirteenF = function () {
     return {
@@ -64,8 +77,7 @@
           if (qs.get('sel') && meta.selections[qs.get('sel')]) this.sel = qs.get('sel');
           if (this.tabs.some(t => t.id === qs.get('tab'))) this.tab = qs.get('tab');
           await this.loadSel(this.sel);
-          if (this.sel !== 'systematic') this.loadSel('systematic');
-          getJSON(D + 'stocks.json').then(s => { this.stocks = s; }).catch(() => {});
+          // the per-stock holder file (several MB) and the systematic group load when first needed
           getJSON(D + 'overlap.json').then(o => { this.overlap = o; }).catch(() => {});
           getJSON(D + 'factors.json').then(o => { this.factors = o; }).catch(() => {});
           getJSON(D + 'scout.json').then(o => { this.scout = o; }).catch(() => {});
@@ -73,13 +85,20 @@
           getJSON(D + 'options.json').then(o => { this.optionsData = o; }).catch(() => {});
           if (qs.get('fund')) this.openFund(qs.get('fund'));
           if (qs.get('stock')) this.openStock(qs.get('stock'));
+          // ?ticker=NVDA (links from the ETF conviction pages): resolve the ticker to its 13F key
+          if (qs.get('ticker')) {
+            const t = qs.get('ticker').toUpperCase();
+            const key = Object.keys(this.sec).find(k => (this.sec[k] || [])[0] === t && !this.isFundSec(k)) || Object.keys(this.sec).find(k => (this.sec[k] || [])[0] === t);
+            if (key) this.openStock(key);
+          }
+          if (this.tab === 'systematic') this.loadSel('systematic');
         } catch (e) {
           this.error = 'The 13F data has not been built yet.';
         }
         this.loading = false;
         this.$watch('sel', () => { this.expanded = null; this.syncUrl(); });
         this.$watch('period', () => { this.expanded = null; this.syncUrl(); });
-        this.$watch('tab', () => this.syncUrl());
+        this.$watch('tab', (t) => { this.syncUrl(); if (t === 'systematic') this.loadSel('systematic').catch(() => {}); });
       },
       async loadSel(s) { if (!this.cons[s]) { const d = await getJSON(D + `consensus_${s}.json`); this.cons = { ...this.cons, [s]: d }; } },
       // a group's file (several hundred KB) loads on first use; the current group stays on screen until it arrives
@@ -110,7 +129,18 @@
       nameOf(k) { return (this.sec[k] || [])[1] || k; },
       sectorOf(k) { return (this.sec[k] || [])[2] || ''; },
       isFundSec(k) { return !!(this.sec[k] || [])[3]; },
-      fundByCik(c) { return this.funds.find(f => f.cik === c); },
+      // [4] = the ticker has a page on the ETF conviction dashboard (older files without it: assume yes)
+      hasStockPage(k) { const s = this.sec[k] || []; return s.length < 5 ? true : !!s[4]; },
+      fundFinder: '',
+      pickFund() {
+        const q = this.fundFinder.trim().toLowerCase(); if (!q) return;
+        const f = this.funds.find(x => x.name.toLowerCase() === q) || this.funds.find(x => x.name.toLowerCase().includes(q) || (x.people || '').toLowerCase().includes(q));
+        if (f) { this.openFund(f.id); this.fundFinder = ''; }
+      },
+      get _fundIndex() {
+        return memo('fundIndex', [this.funds], () => ({ cik: new Map(this.funds.map(f => [f.cik, f])), id: new Map(this.funds.map(f => [f.id, f])) }));
+      },
+      fundByCik(c) { return this._fundIndex.cik.get(c); },
       fundName(c) { const f = this.fundByCik(c); return f ? f.name : `CIK ${c}`; },
       groupLabel(g) { return ((this.meta.groups || {})[g] || {}).label || g; },
       selLabel(s) { return s === 'all' ? 'All fundamental' : s === 'giants' ? 'Large concentrated' : this.groupLabel(s); },
@@ -169,7 +199,8 @@
       get giantList() { return this.funds.filter(f => f.giant).sort((a, b) => (b.latest.value || 0) - (a.latest.value || 0)); },
 
       // ── consensus table ──────────────────────────────────────────────────
-      get consRows() {
+      get consRows() { return memo('consRows', [this.rows, this.q, this.minHolders, this.sortKey, this.sortDir, this.prices, this.sec], () => this._consRows()); },
+      _consRows() {
         const q = this.q.trim().toUpperCase();
         let r = this.rows.filter(x => x[1] >= this.minHolders || (this.minHolders <= 1 && x[6] > 0));
         if (q) r = r.filter(x => this.tick(x[0]).toUpperCase().includes(q) || this.nameOf(x[0]).toUpperCase().includes(q));
@@ -203,9 +234,10 @@
       // ── heatmap ──────────────────────────────────────────────────────────
       get heat() { return this.data.heat || { periods: [], keys: [], holders: [], weight: [] }; },
       get heatMatrix() { return this.heatMetric === 'holders' ? this.heat.holders : this.heat.weight; },
-      get heatMax() { return Math.max(1e-9, ...this.heatMatrix.flat()); },
+      get heatMax() { const m = this.heatMatrix; return memo('heatMax', [m], () => Math.max(1e-9, ...m.flat())); },
       // row indices after search and sort (column j by value; -1 = consensus order)
-      get heatRows() {
+      get heatRows() { return memo('heatRows', [this.heat, this.heatQ, this.heatSort, this.heatSortDir, this.heatMetric, this.sec], () => this._heatRows()); },
+      _heatRows() {
         const q = this.heatQ.trim().toUpperCase(), m = this.heatMatrix;
         let idx = this.heat.keys.map((k, i) => i);
         if (q) idx = idx.filter(i => this.tick(this.heat.keys[i]).toUpperCase().includes(q) || this.nameOf(this.heat.keys[i]).toUpperCase().includes(q));
@@ -232,7 +264,8 @@
 
       // ── funds ────────────────────────────────────────────────────────────
       get fundGroups() { return ['all', ...Object.keys(this.meta.groups || {})]; },
-      get fundRows() {
+      get fundRows() { return memo('fundRows', [this.funds, this.fundQ, this.fundGroup, this.fundSort, this.fundSortDir], () => this._fundRows()); },
+      _fundRows() {
         const q = this.fundQ.trim().toUpperCase();
         let r = this.funds.filter(f => this.fundGroup === 'all' || f.group === this.fundGroup);
         if (q) r = r.filter(f => (f.name + ' ' + f.people + ' ' + f.sec_name).toUpperCase().includes(q));
@@ -315,7 +348,15 @@
       },
 
       // ── stock drawer ─────────────────────────────────────────────────────
-      openStock(k) { this.stock = k; this.syncUrl(); },
+      stocksLoading: false,
+      openStock(k) {
+        this.stock = k; this.syncUrl();
+        if (!this.stocksLoaded && !this.stocksLoading) {
+          this.stocksLoading = true;
+          getJSON(D + 'stocks.json').then(s => { this.stocks = s; this.stocksLoaded = true; }).catch(() => {}).finally(() => { this.stocksLoading = false; });
+        }
+      },
+      stocksLoaded: false,
       closeStock() { this.stock = null; this.syncUrl(); },
       get stockPeriods() { return Object.keys(this.stocks[this.stock] || {}).sort(); },
       get stockHolders() {
@@ -335,15 +376,35 @@
       // ── overlap ──────────────────────────────────────────────────────────
       get overlapPairs() {
         const o = this.overlap; if (!o) return [];
+        return memo('overlapPairs', [o], () => {
         const out = [];
         for (let i = 0; i < o.ids.length; i++) for (let j = i + 1; j < o.ids.length; j++) out.push({ a: o.ids[i], b: o.ids[j], v: o.m[i][j] });
         return out.sort((x, y) => y.v - x.v).slice(0, 24);
+        });
       },
       get overlapMatrix() {
         const o = this.overlap; if (!o) return { ids: [], m: [] };
-        const order = o.ids.map((id, i) => ({ id, i, f: this.funds.find(f => f.id === id) }))
+        return memo('overlapMatrix', [o, this.funds], () => {
+        const order = o.ids.map((id, i) => ({ id, i, f: this.fundById(id) }))
           .sort((a, b) => (a.f?.group || '').localeCompare(b.f?.group || '') || (b.f?.latest.value || 0) - (a.f?.latest.value || 0)).slice(0, 36);
         return { ids: order.map(x => x.id), m: order.map(a => order.map(b => o.m[a.i][b.i])) };
+        });
+      },
+      // the matrix body as one HTML string: ~1,300 cells with live bindings made this tab slow to open
+      get overlapBodyHtml() {
+        const om = this.overlapMatrix;
+        return memo('overlapBody', [om], () => {
+          const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+          return om.ids.map((id, i) => {
+            const name = esc(this.fundShort(id));
+            const cells = om.m[i].map((v, j) => {
+              if (i === j) return '<td class="c" style="background:#111;color:#333"></td>';
+              const tip = `${name} × ${esc(this.fundShort(om.ids[j]))}: ${(v * 100).toFixed(1)}%`;
+              return `<td class="c cursor-pointer" data-a="${esc(id)}" data-b="${esc(om.ids[j])}" title="${tip}" style="background: rgba(34,211,238,${(0.04 + v * 1.1).toFixed(3)}); color:${v > 0.4 ? '#fff' : 'var(--text-3)'}">${v >= 0.005 ? Math.round(v * 100) : '·'}</td>`;
+            }).join('');
+            return `<tr><td class="pl-3 text-[11px] text-zinc-300 cursor-pointer" data-a="${esc(id)}">${name}</td>${cells}</tr>`;
+          }).join('');
+        });
       },
       async openPair(a, b) {
         if (!a || !b || a === b) return;
@@ -359,7 +420,7 @@
         } catch (e) { this.pair = { a, b, rows: [], total: 0 }; }
       },
       closePair() { this.pair = null; },
-      fundShort(id) { const f = this.funds.find(x => x.id === id); return f ? f.name : id; },
+      fundShort(id) { const f = this._fundIndex.id.get(id); return f ? f.name : id; },
 
       // ── options ──────────────────────────────────────────────────────────
       get opt() { const o = this.optionsData; return o ? (o[this.sel] || o.all || null) : null; },
@@ -420,7 +481,8 @@
       sectorColor(i) { return ['#22d3ee', '#34d399', '#fbbf24', '#c084fc', '#60a5fa', '#fb7185', '#f472b6', '#a3e635', '#2dd4bf', '#f97316', '#94a3b8', '#e879f9'][i % 12]; },
 
       // ── fund scout ───────────────────────────────────────────────────────
-      get scoutRows() {
+      get scoutRows() { return memo('scoutRows', [this.scout, this.scoutFilter, this.scoutSort, this.scoutDir, this.scoutQ], () => this._scoutRows()); },
+      _scoutRows() {
         if (!this.scout) return [];
         let r = this.scout.rows;
         if (this.scoutFilter === 'steady') r = r.filter(x => x.steady);
@@ -455,7 +517,7 @@
       },
 
       // ── feed ─────────────────────────────────────────────────────────────
-      fundById(id) { return this.funds.find(f => f.id === id); },
+      fundById(id) { return this._fundIndex.id.get(id); },
       edgarLink(cik, acc) { return `https://www.sec.gov/Archives/edgar/data/${cik}/${String(acc).replace(/-/g, '')}/`; },
 
       // ── systematic ───────────────────────────────────────────────────────

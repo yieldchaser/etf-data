@@ -454,8 +454,9 @@ def build(network: bool = True) -> dict:
         picks += [{"cik": x["cik"], "name": x["name"], "group": "concentrated"} for x in sc.get("giants", [])
                   if not x["tracked"] and x["cik"] not in {p["cik"] for p in picks}]
         (DATA / "scout_picks.json").write_text(json.dumps(picks, indent=1), encoding="utf-8")
+    conviction = conviction_tickers()
     sec_out = {k: [key_info.get(k, {}).get("t", ""), key_info.get(k, {}).get("n", k), sectors.get(ticker_of.get(k, ""), "") or "",
-                   key_info.get(k, {}).get("f", 0)] for k in used}
+                   key_info.get(k, {}).get("f", 0), 1 if key_info.get(k, {}).get("t", "") in conviction else 0] for k in used}
 
     # per-stock holders across tracked funds (stock view), last 8 quarters
     stock_keys = set()
@@ -500,6 +501,13 @@ def build(network: bool = True) -> dict:
     print(f"13F build: {len(fund_rows)} funds, {len(periods)} quarters, {len(used)} securities, "
           f"default {default_period}, {time.time() - t0:.0f}s")
     return meta
+
+
+def conviction_tickers() -> set[str]:
+    """Tickers that have a page on the ETF conviction dashboard (stock.html reads data/history/<ticker>.json).
+    Used so the 13F page only links to stock pages that exist."""
+    hist = ROOT / "docs" / "data" / "history"
+    return {f.stem for f in hist.glob("*.json")} if hist.exists() else set()
 
 
 def cons_row(r) -> list:

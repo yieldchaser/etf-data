@@ -230,6 +230,13 @@
       </template>
     </section>
 
+    <!-- Cross-links: the same ticker elsewhere on the site -->
+    <div x-show="ticker" class="flex flex-wrap items-center gap-2 mb-3 text-[11px]" style="color: var(--text-3)">
+      <span class="label">Also see</span>
+      <a :href="`13f.html?ticker=${encodeURIComponent(ticker)}`" class="px-2 py-0.5 rounded border hover:text-cyan-300" style="border-color: var(--border-2); color: var(--text-2); text-decoration: none" title="Which tracked hedge funds and managers hold it (SEC Form 13F)">13F fund ownership →</a>
+      <a :href="`sim.html?p=${encodeURIComponent(ticker)}:100&b=SPY`" class="px-2 py-0.5 rounded border hover:text-cyan-300" style="border-color: var(--border-2); color: var(--text-2); text-decoration: none" title="Backtest it against SPY in the Portfolio Lab">Portfolio Lab →</a>
+    </div>
+
     <!-- STATUS & METADATA BANNER -->
     <div class="rounded-lg border mb-5 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
          style="background: var(--surface); border-color: var(--border)">
@@ -332,10 +339,12 @@
         <template x-if="metaAsOf || metaBuiltUtc">
           <div class="h-4 w-px bg-zinc-800 mx-1 hidden sm:block"></div>
         </template>
-        <span x-show="metaAsOf" class="font-mono text-[10px]" style="color: var(--text-3)"
-              x-text="`Holdings as-of ${metaAsOf}`"></span>
-        <span x-show="metaBuiltUtc" class="font-mono text-[10px]" style="color: var(--text-3)"
-              x-text="`Built ${fmtBuilt(metaBuiltUtc)}`"></span>
+        <span class="flex items-center gap-2 whitespace-nowrap">
+          <span x-show="metaAsOf" class="font-mono text-[10px]" style="color: var(--text-3)"
+                x-text="`Holdings ${metaAsOf}`"></span>
+          <span x-show="metaBuiltUtc" class="font-mono text-[10px]" style="color: var(--text-3)"
+                x-text="`Built ${fmtBuilt(metaBuiltUtc)}`"></span>
+        </span>
       </div>
     </div>
 
@@ -500,7 +509,7 @@
           </template>
         </div>
         <!-- Legend with per-ETF breakdown -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-1 mt-2 text-[10px]">
+        <div class="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-[10px]">
           <template x-for="c in scoreDecompRows" :key="c.etf">
             <div class="flex items-center gap-1.5 cursor-pointer hover:bg-white/5 px-1 rounded"
                  @click="window.location.href = `index.html#etf=${c.etf}`"
@@ -699,6 +708,31 @@
       </div>
     </div>
 
+    <!-- CURRENT HOLDINGS SUMMARY: one row per fund that holds it now -->
+    <div x-show="currentHoldings.length" class="rounded-lg border mb-5" style="background: var(--surface); border-color: var(--border)">
+      <div class="px-3 py-2 flex items-center justify-between" style="border-bottom: 1px solid var(--border)">
+        <div class="label-cyan label">Current holders · <span x-text="currentHoldings.length"></span> tracked ETFs</div>
+        <div class="text-xs" style="color: var(--text-3)" x-text="`latest snapshot ${latestHoldingsDate || '—'} · weight change vs ~7 days earlier`"></div>
+      </div>
+      <div class="overflow-x-auto scrollbar">
+        <table class="w-full text-xs">
+          <thead class="text-zinc-500 uppercase tracking-wider"><tr>
+            <th class="text-left px-4 py-2 text-[10px] font-semibold">ETF</th><th class="text-left px-4 py-2 text-[10px] font-semibold">Tier</th>
+            <th class="text-right px-4 py-2 text-[10px] font-semibold">Rank in fund</th><th class="text-right px-4 py-2 text-[10px] font-semibold">Weight</th>
+            <th class="text-right px-4 py-2 text-[10px] font-semibold">Weight Δ 7d</th><th class="text-right px-4 py-2 text-[10px] font-semibold">Held since</th></tr></thead>
+          <tbody><template x-for="h in currentHoldings" :key="h.etf">
+            <tr class="row-hover" style="border-top: 1px solid rgba(255,255,255,0.03)">
+              <td class="px-4 py-1.5"><a class="font-mono font-medium text-cyan-400 hover:underline" :href="`index.html#etf=${h.etf}`" x-text="h.etf"></a></td>
+              <td class="px-4 py-1.5"><span class="chip text-[10px]" :style="tierChipStyle(h.tier)" x-text="h.tier"></span></td>
+              <td class="px-4 py-1.5 text-right num font-mono" x-text="`#${h.r}`"></td>
+              <td class="px-4 py-1.5 text-right num font-mono text-zinc-300" x-text="fmtWeight(h.w)"></td>
+              <td class="px-4 py-1.5 text-right num font-mono" :style="`color: ${flowColor(h.dw)}`" x-text="fmtFlow(h.dw)"></td>
+              <td class="px-4 py-1.5 text-right num font-mono" style="color: var(--text-3)" x-text="h.since"></td>
+            </tr></template></tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- RANK HISTORY CHART (per-ETF rank lines - upgraded) -->
     <div class="rounded-lg border mb-5" style="background: var(--surface); border-color: var(--border)">
       <div class="px-3 py-2 flex items-center justify-between" style="border-bottom: 1px solid var(--border)">
@@ -758,8 +792,8 @@
           <div class="px-4 py-2.5 flex items-center gap-2 border-b" style="background: rgba(255,255,255,0.015); border-color: var(--border)">
             <a class="font-mono font-medium text-sm text-cyan-400 hover:underline" :href="`index.html#etf=${etf}`" title="Open this ETF on the dashboard" x-text="etf"></a>
             <span class="chip text-[10px]" :style="tierChipStyle(etfTier(etf))" x-text="etfTier(etf)"></span>
-            <span x-show="etfExited(rows)" class="chip text-[10px]" style="color: var(--down); border: 1px solid rgba(248,113,113,0.35); background: rgba(248,113,113,0.08)"
-                  :title="`No longer in this fund's holdings after ${etfLastDate(rows)}`" x-text="`EXITED · last ${etfLastDate(rows)}`"></span>
+            <span x-show="etfExited(rows, etf)" class="chip text-[10px]" style="color: var(--down); border: 1px solid rgba(248,113,113,0.35); background: rgba(248,113,113,0.08)"
+                  :title="`Not in this fund's current holdings; last seen ${etfLastDate(rows)}`" x-text="`EXITED · last ${etfLastDate(rows)}`"></span>
             <span class="text-xs num font-mono ml-auto text-zinc-500" x-text="`${rows.length} snapshots`"></span>
             <button type="button" x-show="showAll" @click="showAll = false" class="text-[10px] font-mono uppercase px-2 py-0.5 rounded border" style="color: var(--text-2); border-color: var(--border-2)">Collapse</button>
           </div>
@@ -786,9 +820,9 @@
                     <td class="px-4 py-2 text-right num font-mono text-zinc-300" x-text="fmtWeight(row.w)"></td>
                     <td class="px-4 py-2 text-right num font-mono" :style="`color: ${flowColor(i < rows.length - 1 && rows[rows.length - 2 - i]?.w ? (row.w - rows[rows.length - 2 - i].w) / rows[rows.length - 2 - i].w : null)}`" x-text="fmtFlow(i < rows.length - 1 && rows[rows.length - 2 - i]?.w ? (row.w - rows[rows.length - 2 - i].w) / rows[rows.length - 2 - i].w : null)"></td>
                     <td class="px-4 py-2 text-left">
-                      <span class="chip text-[10px]" :style="holdingStatus(rows, row, i).style" x-text="holdingStatus(rows, row, i).label"
-                            x-show="holdingStatus(rows, row, i).label"></span>
-                      <span x-show="!holdingStatus(rows, row, i).label" class="text-xs text-zinc-600" style="margin-left: 2px">—</span>
+                      <span class="chip text-[10px]" :style="holdingStatus(rows, row, i, etf).style" x-text="holdingStatus(rows, row, i, etf).label"
+                            x-show="holdingStatus(rows, row, i, etf).label"></span>
+                      <span x-show="!holdingStatus(rows, row, i, etf).label" class="text-xs text-zinc-600" style="margin-left: 2px">—</span>
                     </td>
                   </tr>
                 </template>
@@ -1223,26 +1257,50 @@ function stockApp() {
       for (const rows of Object.values(this.holdingsHistory || {})) for (const r of rows) if (r.d > m) m = r.d;
       return m;
     },
-    etfExited(rows) {
+    // Current holders come from the leaderboard's held_by list (authoritative). Funds publish holdings on
+    // different days, so comparing snapshot dates alone would mark a fund that is a day behind as exited;
+    // the date rule is only a fallback, with a week of tolerance.
+    get heldBySet() {
+      const hb = this.leaderboardRow?.held_by;
+      return hb ? new Set(String(hb).split(',').map(x => x.trim()).filter(Boolean)) : null;
+    },
+    etfExited(rows, etf) {
       if (!rows || !rows.length) return false;
+      if (etf && this.heldBySet) return !this.heldBySet.has(etf);
       const last = rows.reduce((a, r) => (r.d > a ? r.d : a), '');
-      return last < this.latestHoldingsDate;
+      const latest = this.latestHoldingsDate;
+      return !!latest && Date.parse(latest) - Date.parse(last) > 7 * 864e5;
     },
     etfLastDate(rows) { return (rows || []).reduce((a, r) => (r.d > a ? r.d : a), ''); },
     // rows are oldest-first; i is the index in the newest-first table
-    holdingStatus(rows, row, i) {
+    holdingStatus(rows, row, i, etf) {
       const prev = rows[rows.length - 2 - i];
       if (row.is_new) return { label: 'NEW', style: 'background: rgba(96,165,250,0.12); color: #60a5fa; border: 1px solid rgba(96,165,250,0.3)' };
-      if (i === 0 && this.etfExited(rows)) return { label: 'LAST HELD', style: 'color: var(--down); border: 1px solid rgba(248,113,113,0.35)' };
+      if (i === 0 && this.etfExited(rows, etf)) return { label: 'LAST HELD', style: 'color: var(--down); border: 1px solid rgba(248,113,113,0.35)' };
       if (i === rows.length - 1) return { label: 'FIRST SEEN', style: 'color: var(--text-2); border: 1px solid var(--border-2)' };
       if (prev && prev.r != null && row.r != null && Math.abs(prev.r - row.r) >= 20) return { label: 'BIG MOVE', style: 'color: var(--amber); border: 1px solid rgba(251,191,36,0.35)' };
       if (row.r != null && row.r <= 10) return { label: 'TOP 10', style: 'color: var(--cyan); border: 1px solid rgba(34,211,238,0.3)' };
       return { label: '', style: '' };
     },
+    get currentHoldings() {
+      const latest = this.latestHoldingsDate;
+      if (!latest) return [];
+      const cutoff = new Date(Date.parse(latest + 'T00:00:00Z') - 7 * 864e5).toISOString().slice(0, 10);
+      return Object.entries(this.holdingsHistory || {})
+        .filter(([etf, rows]) => rows && rows.length && !this.etfExited(rows, etf))
+        .map(([etf, rows]) => {
+          const sorted = [...rows].sort((a, b) => a.d.localeCompare(b.d));
+          const last = sorted[sorted.length - 1];
+          const prior = [...sorted].reverse().find(r => r.d <= cutoff);
+          return { etf, tier: this.etfTier(etf) || 'Core', r: last.r, w: last.w, since: sorted[0].d,
+                   dw: prior && prior.w ? (last.w - prior.w) / prior.w : null };
+        })
+        .sort((a, b) => (b.w || 0) - (a.w || 0));
+    },
     // current holders first, then funds that have exited
     get etfEntries() {
       return Object.entries(this.holdingsHistory)
-        .sort((a, b) => (this.etfExited(a[1]) - this.etfExited(b[1])) || a[0].localeCompare(b[0]));
+        .sort((a, b) => (this.etfExited(a[1], a[0]) - this.etfExited(b[1], b[0])) || a[0].localeCompare(b[0]));
     },
 
     etfTier(etf) { return this.tierMap[etf] || ''; },
