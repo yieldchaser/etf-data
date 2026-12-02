@@ -1,17 +1,7 @@
 [
  {
-  "cik": 40417,
-  "name": "General American Investors Co Inc",
-  "group": "scout"
- },
- {
-  "cik": 1472850,
-  "name": "Permian Investment Partners, LP",
-  "group": "scout"
- },
- {
-  "cik": 1878547,
-  "name": "Carmel Capital Management L.L.C.",
+  "cik": 1426859,
+  "name": "Ruffer LLP",
   "group": "scout"
  },
  {
@@ -20,13 +10,8 @@
   "group": "scout"
  },
  {
-  "cik": 1426859,
-  "name": "Ruffer LLP",
-  "group": "scout"
- },
- {
-  "cik": 1710207,
-  "name": "Lattice Capital Management, LLC",
+  "cik": 1963565,
+  "name": "Value Aligned Research Advisors, LLC",
   "group": "scout"
  },
  {
@@ -35,78 +20,18 @@
   "group": "scout"
  },
  {
-  "cik": 1697162,
-  "name": "Chescapmanager LLC",
+  "cik": 1878547,
+  "name": "Carmel Capital Management L.L.C.",
   "group": "scout"
  },
  {
-  "cik": 1550660,
-  "name": "Oaktop Capital Management II, L.P.",
+  "cik": 1472850,
+  "name": "Permian Investment Partners, LP",
   "group": "scout"
  },
  {
-  "cik": 1323414,
-  "name": "Pacific Heights Asset Management LLC",
-  "group": "scout"
- },
- {
-  "cik": 1660531,
-  "name": "Fenghe Fund Management Pte. Ltd.",
-  "group": "scout"
- },
- {
-  "cik": 1767686,
-  "name": "Yarbrough Capital, LLC",
-  "group": "scout"
- },
- {
-  "cik": 1803120,
-  "name": "Aryeh Capital Management Ltd.",
-  "group": "scout"
- },
- {
-  "cik": 1743937,
-  "name": "Toms Capital Investment Management LP",
-  "group": "scout"
- },
- {
-  "cik": 1145020,
-  "name": "Thornburg Investment Management Inc",
-  "group": "scout"
- },
- {
-  "cik": 1753384,
-  "name": "Analog Century Management LP",
-  "group": "scout"
- },
- {
-  "cik": 1794972,
-  "name": "Bantamac Capital, LLC",
-  "group": "scout"
- },
- {
-  "cik": 1963565,
-  "name": "Value Aligned Research Advisors, LLC",
-  "group": "scout"
- },
- {
-  "cik": 1910876,
-  "name": "KRS Capital Management, LLC",
-  "group": "scout"
- },
- {
-  "cik": 1893134,
-  "name": "Smith Group Asset Management, LLC",
-  "group": "scout"
- },
- {
-  "cik": 1491998,
-  "name": "Ninety One SA (pty) Ltd",
-  "group": "scout"
- },
- {
-  "cik": 1317253,
-  "name": "Minneapolis Portfolio Management Group, LLC",
+  "cik": 1710207,
+  "name": "Lattice Capital Management, LLC",
   "group": "scout"
  },
  {
@@ -115,13 +40,88 @@
   "group": "scout"
  },
  {
-  "cik": 2000493,
-  "name": "Werlinich Asset Management, LLC",
+  "cik": 1276470,
+  "name": "Corsair Capital Management, L.P.",
+  "group": "scout"
+ },
+ {
+  "cik": 1767686,
+  "name": "Yarbrough Capital, LLC",
+  "group": "scout"
+ },
+ {
+  "cik": 1794972,
+  "name": "Bantamac Capital, LLC",
+  "group": "scout"
+ },
+ {
+  "cik": 1893134,
+  "name": "Smith Group Asset Management, LLC",
+  "group": "scout"
+ },
+ {
+  "cik": 1787893,
+  "name": "Bwcp, LP",
+  "group": "scout"
+ },
+ {
+  "cik": 40417,
+  "name": "General American Investors Co Inc",
   "group": "scout"
  },
  {
   "cik": 1666664,
   "name": "RPG Investment Advisory, LLC",
+  "group": "scout"
+ },
+ {
+  "cik": 1145020,
+  "name": "Thornburg Investment Management Inc",
+  "group": "scout"
+ },
+ {
+  "cik": 1910876,
+  "name": "KRS Capital Management, LLC",
+  "group": "scout"
+ },
+ {
+  "cik": 1911448,
+  "name": "Kinetic Partners Management, LP",
+  "group": "scout"
+ },
+ {
+  "cik": 1965239,
+  "name": "STF Management LP",
+  "group": "scout"
+ },
+ {
+  "cik": 1697162,
+  "name": "Chescapmanager LLC",
+  "group": "scout"
+ },
+ {
+  "cik": 1807092,
+  "name": "Watchtower Advisors, LP",
+  "group": "scout"
+ },
+ {
+  "cik": 1753384,
+  "name": "Analog Century Management LP",
+  "group": "scout"
+ },
+ {
+  "cik": 727117,
+  "name": "Builder Investment Group Inc",
+  "group": "scout"
+ },
+ {
+  "cik": 2000493,
+  "name": "Werlinich Asset Management, LLC",
+  "group": "scout"
+ },
+ {
+  "cik": 1660531,
+  "name": "Fenghe Fund Management Pte. Ltd.",
   "group": "scout"
  }
 ]
