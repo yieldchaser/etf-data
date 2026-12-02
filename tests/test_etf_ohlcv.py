@@ -17,10 +17,10 @@ def test_etf_history_exists_and_matches_catalog_cardinality():
 
     assert history_data.get("schema_version") == 1
     assert "updated_utc" in history_data
-    assert history_data.get("instrument_count") == 161
+    assert history_data.get("instrument_count") == 160
 
     catalog_tickers = {item["ticker"] for item in catalog.get("instruments", [])}
-    assert len(catalog_tickers) == 161, "Catalog must have exactly 161 tickers"
+    assert len(catalog_tickers) == 160, "Catalog must have exactly 160 tickers"
 
     history_tickers = set(history_data.get("history", {}).keys())
     assert history_tickers == catalog_tickers, "etf_history.json tickers must exactly match catalog.json"
@@ -218,15 +218,15 @@ def test_bad_tick_sanitization_vs_real_split_and_crash_discrimination():
     ) is False
 
 
-def test_checked_in_etf_history_has_clean_dfen_and_nvds_series():
+def test_checked_in_etf_history_has_clean_dfen_and_gdxd_series():
     history = json.loads(HISTORY_PATH.read_text(encoding="utf-8")).get("history", {})
     dfen_map = {b["d"]: b for b in history["DFEN"]}
     assert dfen_map["2024-06-03"]["c"] > 25.0
     assert dfen_map["2024-06-03"]["l"] > 25.0
 
-    nvds_map = {b["d"]: b for b in history["NVDS"]}
-    ratio = nvds_map["2023-08-09"]["c"] / nvds_map["2023-08-08"]["c"]
-    assert 0.85 <= ratio <= 1.25, f"Unexpected NVDS 2023-08-09 ratio: {ratio}"
+    gdxd_map = {b["d"]: b for b in history["GDXD"]}
+    ratio = gdxd_map["2026-02-09"]["c"] / gdxd_map["2026-02-06"]["c"]
+    assert 0.70 <= ratio <= 1.25, f"Unexpected GDXD 2026-02-09 ratio: {ratio}"
 
 
 def test_three_to_two_forward_split_adjustment():

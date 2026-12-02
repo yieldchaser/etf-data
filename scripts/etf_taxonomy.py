@@ -1,6 +1,6 @@
 """Canonical ETF Instrument Taxonomy, Time-Versioned Leverage & Pair Classification.
 
-Single source of truth unifying all 161 catalog instruments across:
+Single source of truth unifying all 160 catalog instruments across:
 - Canonical underlying identifiers (`underlying_id`) & descriptive labels (`underlying_label`).
 - Time-versioned leverage tracking corporate transitions (e.g. UVXY, SVXY on 2018-02-28).
 - Signed Market Beta Polarity tracking economic market exposure direction.
@@ -98,7 +98,6 @@ TAXONOMY_MAP: dict[str, tuple[str, str]] = {
     "NOWL": ("NOW", "ServiceNow"),
     "NVD": ("NVDA", "NVIDIA"),
     "NVDL": ("NVDA", "NVIDIA"),
-    "NVDS": ("NVDA", "NVIDIA"),
     "NVDU": ("NVDA", "NVIDIA"),
     "NVDX": ("NVDA", "NVIDIA"),
     "NVTX": ("NVTS", "Navitas Semiconductor"),

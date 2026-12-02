@@ -1596,25 +1596,6 @@
     "pressure_latest": -21.2
   },
   {
-    "ticker": "NVDS",
-    "trackinsight_key": "NVDS",
-    "category": "9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only)",
-    "fund_name": "AXS 1.25X NVDA Bear Daily ETF",
-    "issuer": "AXS Investments",
-    "underlying": "NVIDIA",
-    "leverage": "-1.25x",
-    "aum_m": 11.8,
-    "ter": "1.15%",
-    "earliest_date": "2022-07-14",
-    "latest_date": "2026-10-07",
-    "rows_count": 1063,
-    "latest_nav": 16.689,
-    "total_cumulative_flow_m": -18.12,
-    "flow_zscore_latest": -0.33,
-    "regime_latest": "BALANCED",
-    "pressure_latest": -26.2
-  },
-  {
     "ticker": "NVDU",
     "trackinsight_key": "NVDU",
     "category": "4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",

@@ -80,13 +80,13 @@ def test_search_scopes_cover_all_primary_and_featured_rows_without_watch_tier():
     result = run_metrics(
         "(()=>{const catalog=require('./docs/data/flows/catalog.json');const app=m.flowResearchApp();app.flowCatalog=catalog;app._flowEntryMap=Object.fromEntries(app.flowAllEntries.map(item=>[item.ticker,item]));app.flowResolvedStates=Object.fromEntries(app.flowAllEntries.map(item=>[item.ticker,'pending']));app.flowManifest={schema_version:2,etfs:{}};const primary=app.flowSearchResults.map(result=>result.item);app.flowTierFilter='featured';const featured=app.flowSearchResults.map(result=>result.item);app.flowTierFilter='watch';const watch=app.flowSearchResults.map(result=>result.item);return {defaultCount:primary.length,defaultPrimary:primary.every(item=>item.tier==='primary'),featuredCount:featured.length,featuredPrimary:featured.every(item=>item.tier==='primary'&&item.featured),watchTiers:[...new Set(watch.map(item=>item.tier))],hasWatchTierKey:'watch_tier' in catalog,counts:catalog.counts};})()"
     )
-    assert result["defaultCount"] == 161
+    assert result["defaultCount"] == 160
     assert result["defaultPrimary"] is True
     assert result["featuredCount"] == 24
     assert result["featuredPrimary"] is True
     assert result["watchTiers"] == ["primary"]
     assert result["hasWatchTierKey"] is False
-    assert result["counts"] == {"featured": 24, "instruments": 161, "rows": build.EXPECTED_TOTAL_ROWS}
+    assert result["counts"] == {"featured": 24, "instruments": 160, "rows": build.EXPECTED_TOTAL_ROWS}
 
 
 def test_history_reconciliation_updates_flow_state_and_clears_missing_selection():
@@ -193,7 +193,7 @@ def test_category_heatmap_relative_scaling_and_universe_totals():
     )
     assert result["rowCount"] == 10
     assert result["hasStyles"] is True
-    assert result["totalsCount"] == 161
+    assert result["totalsCount"] == 160
     assert result["totalsAum"] is True
     assert result["totals1d"] is True
     assert result["totals20d"] is True
@@ -344,8 +344,8 @@ def test_dual_variance_scatter_and_continuous_behavior_scanner():
     assert result["volSvgHasFlowZAxis"] is True
     assert result["volSvgHasDataTicker"] is True
     assert result["volSvgHasHitTargets"] is True
-    assert result["nominalTotal"] == 161
-    assert result["volTotal"] == 161
+    assert result["nominalTotal"] == 160
+    assert result["volTotal"] == 160
     assert result["hasAnomaliesAll"] is True
     assert result["candHasRecord"] is True
     assert result["noFakeRates"] is True

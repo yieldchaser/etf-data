@@ -105,7 +105,6 @@
     NOWL: ['NOW', 'ServiceNow'],
     NVD: ['NVDA', 'NVIDIA'],
     NVDL: ['NVDA', 'NVIDIA'],
-    NVDS: ['NVDA', 'NVIDIA'],
     NVDU: ['NVDA', 'NVIDIA'],
     NVDX: ['NVDA', 'NVIDIA'],
     NVTX: ['NVTS', 'Navitas Semiconductor'],
@@ -206,7 +205,7 @@
   };
 
   const UNDERLYING_CANONICAL_MAP = [
-    { id: 'NVDA', tickerAliases: ['NVDL', 'NVDX', 'NVDU', 'NVDS', 'NVD', 'NVDA'], underlyingPatterns: [/nvidia/i, /\bnvda\b/i], label: 'NVIDIA' },
+    { id: 'NVDA', tickerAliases: ['NVDL', 'NVDX', 'NVDU', 'NVD', 'NVDA'], underlyingPatterns: [/nvidia/i, /\bnvda\b/i], label: 'NVIDIA' },
     { id: 'NVTS', tickerAliases: ['NVTX', 'NVTS'], underlyingPatterns: [/navitas/i, /\bnvts\b/i], label: 'Navitas Semiconductor' },
     { id: 'TSLA', tickerAliases: ['TSLL', 'TSLR', 'TSLT', 'TSLQ', 'TSLZ', 'TSLA'], underlyingPatterns: [/tesla/i, /\btsla\b/i], label: 'Tesla' },
     { id: 'NDX', tickerAliases: ['QQQ', 'QQQM', 'QLD', 'TQQQ', 'SQQQ', 'NDX'], underlyingPatterns: [/nasdaq[- ]*100/i, /\bndx\b/i], label: 'NASDAQ-100' },

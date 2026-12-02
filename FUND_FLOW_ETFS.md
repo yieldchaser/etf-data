@@ -1,12 +1,12 @@
 # Curated Leveraged & Tactical ETF Universe — Fund Flow Tracking
 
-**Total Instruments:** 161 Curated ETFs across 10 professional categories.
+**Total Instruments:** 160 Curated ETFs across 10 professional categories.
 
 > **Selection Thesis & Architecture:**
-> 1. **Aggressively Long-Biased (135 Bull vs 16 Tactical Short Anchors)**: Recognizes the multi-decade structural upward drift of US equity markets. Pruned out decaying low-conviction inverse ETFs while preserving high-conviction directional leaders.
+> 1. **Aggressively Long-Biased (135 Bull vs 15 Tactical Short Anchors)**: Recognizes the multi-decade structural upward drift of US equity markets. Pruned out decaying low-conviction inverse ETFs while preserving high-conviction directional leaders.
 > 2. **Comprehensive AI, Semiconductor & Tech Hardware Coverage**: Full coverage of the AI hardware supply chain from foundries, memory/storage, and capital equipment to optical networking and power semiconductors (**PLTU/PTIR** Palantir, **NVDL/NVDX/NVDU** NVIDIA, **MUU** Micron, **AVGX** Broadcom, **RKLX** Rocket Lab, **SOFX** SoFi, **APPX** AppLovin, **METU** Meta, **AMZU** Amazon, **MSFU** Microsoft, **GOOX** Google, **LITX** Lumentum, **COHX** Coherent, **TSLL** Tesla, **MSTU/MSTX** MicroStrategy, **CONL** Coinbase).
-> 3. **Selective Hedging Anchors Only (16 ETFs)**: Retained only the highest-liquidity benchmark shorts for tracking large-scale panic hedging and extreme market bottoms (SQQQ, SPXS, TZA, SOXS, SCO, TMV, YANG, NVD, TSLZ, MSTZ, PLTD, TSLQ, NVDS, CONI, SMST, GDXD).
-> 4. **Historical Local Source**: The 161 rows below are the authoritative local universe. Historical flow, NAV, and derived fields are Trackinsight-reported values already stored in the local dataset; this document does not assert a live fetch or current API status.
+> 3. **Selective Hedging Anchors Only (15 ETFs)**: Retained only the highest-liquidity benchmark shorts for tracking large-scale panic hedging and extreme market bottoms (SQQQ, SPXS, TZA, SOXS, SCO, TMV, YANG, NVD, TSLZ, MSTZ, PLTD, TSLQ, CONI, SMST, GDXD).
+> 4. **Historical Local Source**: The 160 rows below are the authoritative local universe. Historical flow, NAV, and derived fields are Trackinsight-reported values already stored in the local dataset; this document does not assert a live fetch or current API status.
 
 ---
 
@@ -22,14 +22,14 @@
 | 6 | 6. Commodities, Energy & Volatility (Bull) | 10 | Bull (+2x / +3x) | Crude Oil, Gold, Gold Miners, Silver... |
 | 7 | 7. Fixed Income, Currencies & Crypto (Bull) | 7 | Bull (+2x / +3x) | Bitcoin, Ether, 20+ Year Treasury, 7-10 Year Treasury... |
 | 8 | 8. International / Country (Bull) | 8 | Bull (+2x / +3x) | Brazil, China 50, India, South Korea, Emerging Markets... |
-| 9 | 9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only) | 16 | Tactical Short | NASDAQ-100, Russell 2000, Semiconductors, Gold Miners Bear, Palantir Bear, Tesla Bear, NVIDIA Bear, MicroStrategy Bear... |
+| 9 | 9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only) | 15 | Tactical Short | NASDAQ-100, Russell 2000, Semiconductors, Gold Miners Bear, Palantir Bear, Tesla Bear, NVIDIA Bear, MicroStrategy Bear... |
 | 10 | 10. Core Benchmarks, Factor Rotation & High-Beta Anchors | 10 | Core / Factor (1x) | QQQM, SPMO, COWZ, SPHQ, SMH, ARKK, XBI, IBIT, TLT, MAGS... |
 
 ---
 
 ## Featured 24
 
-The Fund Flows interface uses this explicit, deterministic 24-instrument subset drawn only from the 161 local rows above:
+The Fund Flows interface uses this explicit, deterministic 24-instrument subset drawn only from the 160 local rows above:
 
 `TQQQ`, `QLD`, `UPRO`, `SPXL`, `SOXL`, `TECL`, `USD`, `DFEN`, `FAS`, `ERX`, `CURE`, `NVDL`, `NVDX`, `MAGX`, `MAGS`, `PTIR`, `TSLL`, `MSTU`, `CONL`, `UGL`, `NUGT`, `TMF`, `YINN`, `SQQQ`
 
@@ -212,7 +212,7 @@ There is no long-only catalog, watch tier, or missing-underlying watchlist in th
 | **MEXX** | `MEXX` | +3x | Direxion Daily MSCI Mexico Bull 3X Shares | Direxion | Mexico | $32.0M | 0.95% |
 | **YINN** | `YINN` | +3x | Direxion Daily China Bull 3x Shares ETF - USD | Direxion | China 50 | $617.9M | 1.34% |
 
-## 9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only) (16)
+## 9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only) (15)
 
 | Ticker | Trackinsight Key | Leverage | Fund Name | Issuer | Underlying | AUM ($M) | TER |
 |---|---|---|---|---|---|---|---|
@@ -220,7 +220,6 @@ There is no long-only catalog, watch tier, or missing-underlying watchlist in th
 | **GDXD** | `ARCX:GDXD` | -3x | MicroSectors Gold Miners -3X Inverse Leveraged ETN - USD | BMO | Gold Miners | $218.3M | 0.95% |
 | **MSTZ** | `BATS:MSTZ` | -2x | T-Rex 2X Inverse MSTR Daily Target ETF | Tuttle Capital Management | MicroStrategy (Bitcoin Pullback Hedge) | $77.4M | 1.05% |
 | **NVD** | `NVD` | -2x | GraniteShares 2x Short NVDA Daily ETF | GraniteShares | NVIDIA (Single-Stock Tactical Short) | $54.9M | 1.35% |
-| **NVDS** | `NVDS` | -1.25x | AXS 1.25X NVDA Bear Daily ETF | AXS Investments | NVIDIA | $64.2M | 1.15% |
 | **PLTD** | `PLTD` | -1x | Direxion Daily PLTR Bear 1X Shares | Direxion | Palantir Technologies | $85.0M | 0.95% |
 | **SCO** | `ARCX:SCO` | -2x | ProShares UltraShort Bloomberg Crude Oil ETF | ProShares | Crude Oil (Bearish Commodity) | $1,075.8M | 1.10% |
 | **SMST** | `SMST` | -2x | Defiance Daily Target 2X Short MSTR ETF | Defiance ETFs | MicroStrategy (MSTR) | $210.0M | 1.05% |
