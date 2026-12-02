@@ -52,9 +52,13 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
     }
+      .back-top { position: fixed; right: 16px; bottom: 16px; z-index: 40; font-size: 11px; padding: 6px 10px; border-radius: 6px;
+                border: 1px solid var(--border-2, rgba(255,255,255,0.1)); background: #111; color: var(--text-2, #a1a1aa); text-decoration: none; }
+    .back-top:hover { color: #22d3ee; }
+    nav.top a { white-space: nowrap; }
   </style>
 </head>
-<body>
+<body id="top">
 <noscript><div style="background:#fbbf24;color:#000;padding:8px 14px;font-size:12px;font-family:system-ui">JavaScript is disabled — layout is degraded (Tailwind CDN), but all methodology content remains readable.</div></noscript>
 <div class="max-w-[920px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
@@ -81,6 +85,7 @@
     </nav>
   </header>
 
+  <a href="#top" class="back-top" aria-label="Back to top">↑ Top</a>
   <!-- Mini TOC -->
   <div class="panel toc" style="margin-bottom: 1.5rem;">
     <div class="label mb-2">Contents</div>
@@ -131,7 +136,7 @@
   <h3>3.1 — Per-holding conviction</h3>
   <p>Each holding's conviction C<sub>i</sub> is the product of two factors:</p>
   <ul class="list-disc pl-5 space-y-1">
-    <li><strong>Overweight (W<sub>ovr</sub>)</strong> — how much more weight this ETF assigns the name vs equal-weight. <code>OW = weight × n_holdings</code>; OW = 1 means equal-weight, OW = 5 means 5× equal-weight. We compress with <code>ln(1 + OW) / ln(1 + OW★)</code> so that OW★ = 4 anchors W<sub>ovr</sub> ≈ 1.0, then clamp to [0, 1.5].</li>
+    <li><strong>Overweight (W<sub>ovr</sub>)</strong> — how much more weight this ETF assigns the name vs equal-weight. <code>OW = weight × n_holdings</code>, with <code>weight</code> as a decimal share of the fund (0.02 = 2%); OW = 1 means equal-weight, OW = 5 means 5× equal-weight. We compress with <code>ln(1 + OW) / ln(1 + OW★)</code> so that OW★ = 4 anchors W<sub>ovr</sub> ≈ 1.0, then clamp to [0, 1.5].</li>
     <li><strong>Rank percentile (G<sub>rank</sub>)</strong> — where the ticker ranks within the ETF. Top of book = 1.0, bottom = 0.0. A 0.35 floor keeps a position from fully zeroing out: <code>G<sub>rank</sub> = 0.35 + 0.65 × RP</code>.</li>
   </ul>
   <pre>C<sub>i</sub>          = W<sub>ovr</sub>(OW<sub>i</sub>) × G<sub>rank</sub>(RP<sub>i</sub>)
@@ -149,7 +154,7 @@ Score         = B × M<sub>conc</sub> × M<sub>breadth</sub> × M<sub>universe</
     <li><strong>M<sub>breadth</sub> (1.00–1.35) — strategy dispersal.</strong> Shannon entropy of the score across the 5 tiers — a name confirmed by Quality AND Scout simultaneously outranks the same mass coming from one style. This is the <em>only</em> breadth reward in the score.</li>
     <li><strong>M<sub>universe</sub> (0.80–1.25) — opportunity normalization.</strong> Score per unit of demonstrated opportunity (Σ points of every ETF that has ever held the name, plus shrinkage), clipped so it can level the field for international names without fabricating signal. This is the <em>only</em> regional levelling in the score.</li>
   </ul>
-  <p>Scores are reported to one decimal (they were truncated to integers before v4; under κ = 2 a held filler is worth fractions of a point, and truncation collapsed almost half the board to 0). Legacy and conviction modes remain available via config for backward comparison; κ applies in apex mode only.</p>
+  <p>Scores are reported to one decimal (they were truncated to integers before v4; under κ = 2 a held filler is worth fractions of a point, and truncation collapsed almost half the board to 0). Legacy and conviction modes remain available via config for backward comparison; κ applies in apex mode only. (<em>apex</em> is the config name of the v4 scoring mode, which is the default.)</p>
 
   <h3>3.4 — ETF overlap discount</h3>
   <p>When several ETFs belong to the same strategy cluster (e.g. <code>JHEM</code>, <code>MFEM</code> and <code>EEMO</code>, sharing up to 35% of holdings), additive scoring can double-count duplicate allocator conviction. The engine computes pairwise Jaccard similarity of fund holdings; for a ticker held by several funds, each subsequent (lower-scoring) fund's contribution is scaled by <code>max(0.20, 1.0 − 1.5 × max_similarity)</code> against the funds already counted.</p>
@@ -182,7 +187,7 @@ Score         = B × M<sub>conc</sub> × M<sub>breadth</sub> × M<sub>universe</
   <p>Score levels measure where conviction <em>is</em>. Motion signals measure where conviction <em>is going</em>. The hand-tuned velocity composite was retired in the 2026-08 signal study (see <a href="#retired-signals">§5.1 Retired signals</a>); what ships today is the raw rank-trajectory layer plus the empirically evaluated flags below.</p>
 
   <h3>4.1 — Rank trajectory metrics</h3>
-  <p>Per ticker, computed over trailing windows and consumed directly by the UI and by the Pre-HC / Stealth-Buy filters:</p>
+  <p>Per ticker, computed over trailing windows and consumed directly by the UI and by the Pre-HC and Stealth chips (§4.5):</p>
   <ul class="list-disc pl-5 space-y-1">
     <li><strong><code>global_rank_delta_30d</code> / <code>global_rank_peak_30d</code></strong> — net and best rank improvement across the 30-day window (positive = improved), with a ≥ 80%-of-window coverage check so one-day blips don't count.</li>
     <li><strong><code>avg_rank_delta_7d</code> / <code>avg_rank_delta_30d</code></strong> — mean per-ETF rank change across the funds currently holding the name.</li>
@@ -207,9 +212,9 @@ Score         = B × M<sub>conc</sub> × M<sub>breadth</sub> × M<sub>universe</
 
   <h3>4.3b — Price-driven grade of BURST / CRATER (SURGE / SLIDE in the data, 2026-10)</h3>
   <p>The site shows BURST and CRATER in two grades. <strong>Fund-backed</strong> (solid badge, ✓ in the column) is the rule above. <strong>Price-driven</strong> (dashed badge, dim number) is a smoothed-rank move of at least <strong>×1.4</strong> over ~2 weeks inside the top 300, up or down, <strong>with no fund joining or leaving</strong> (<code>momentum_min_log_rank_move</code> = 0.336; stored as <code>surge_10d</code> / <code>slide_10d</code>). A fund's weight in a name drifts with its price, so this is the price move showing through the funds' books. It is the confirming, in-sync-with-the-chart feel of the old BURST / CRATER, restricted to the top 300 and smoothed so a one-day scrape glitch can't trigger it. ×1.4 was chosen so that on a typical day of the 30-fund history ~25 names are bursting and ~40 cratering (at ×1.65 it was ~11 / ~27, which read as "broken").</p>
-  <p>It confirms a move; it does not predict one. Like every rule built from price, rank or fund re-weighting alone (20 were tested), its next-20-day result flipped sign between regimes: at ×1.65, SURGE names beat peers by +2.9% in Feb–May and lagged by −2.6% in Jun–Oct; SLIDE was −1.7% in Jun–Oct and +0.9% in Feb–May. Timing the regime from the rules' own recent record failed. A price-driven Crater turns fund-backed if a fund exits; that is the step that matters. A name that is fund-backed is not also shown as price-driven.</p>
+  <p>It confirms a move; it does not predict one. Like every rule built from price, rank or fund re-weighting alone (20 were tested), its next-20-day result flipped sign between regimes: at ×1.65, SURGE names beat peers by +2.9% in Feb–May and lagged by −2.6% in May–Oct; SLIDE was −1.7% in May–Oct and +0.9% in Feb–May. Timing the regime from the rules' own recent record failed. A price-driven Crater turns fund-backed if a fund exits; that is the step that matters. A name that is fund-backed is not also shown as price-driven.</p>
   <div class="callout callout-cyan">
-    <strong>Why the old flags felt right and weren't:</strong> the old BURST / CRATER flagged ~580 names a day, 88–93% of them below #300. Flagged names had moved +4.0% / −3.5% vs peers over the <em>previous</em> 10 days and +0.6% / +0.1% over the <em>next</em> 20. They described moves rather than anticipating them. Full tables: <code>docs/SIGNALS_STUDY.md</code> §3, follow-up 2.
+    <strong>Why the old flags felt right and weren't:</strong> the old BURST / CRATER flagged ~580 names a day, 88–93% of them below #300. Flagged names had moved +4.0% / −3.5% vs peers over the <em>previous</em> 10 days and +0.6% / +0.1% over the <em>next</em> 20. They described moves rather than anticipating them. Full tables: <a href="https://github.com/yieldchaser/etf-data/blob/main/docs/SIGNALS_STUDY.md" target="_blank" rel="noopener">SIGNALS_STUDY.md</a> §3, follow-up 2.
   </div>
 
   <h3>4.4 — NEW</h3>
@@ -259,8 +264,8 @@ Score         = B × M<sub>conc</sub> × M<sub>breadth</sub> × M<sub>universe</
   <h3 id="retired-signals">5.1 — Retired signals (transparency)</h3>
   <p>Removed from the engine, payloads, and UI in <strong>2026-08</strong>, after a 156-snapshot walk-forward study on the real store. We retire signals that don't earn their column:</p>
   <ul class="list-disc pl-5 space-y-1">
-    <li><strong>velocity_score</strong> — its components cancelled each other: top-quintile forward lift ≤ 1.0 at the 7/14/30-day horizons. The underlying motion columns stay (§4.1); Pre-HC / Stealth-Buy use them directly.</li>
-    <li><strong>stealth_accumulation</strong> — only 126 events in 6 months; too rare to act on. Succeeded by the Stealth-Buy chip (§4.6).</li>
+    <li><strong>velocity_score</strong> — its components cancelled each other: top-quintile forward lift ≤ 1.0 at the 7/14/30-day horizons. The underlying motion columns stay (§4.1); the Pre-HC and Stealth chips (§4.5) use them directly.</li>
+    <li><strong>stealth_accumulation</strong> — only 126 events in 6 months; too rare to act on. Succeeded by the Stealth chip (§4.5).</li>
     <li><strong>conviction_divergence</strong> — exit-lift pointed the <em>wrong</em> direction (0.56×).</li>
     <li><strong>quality_defected_30d</strong> — lift flipped sign between evaluation grids; unstable. Quality+ adoption remains.</li>
   </ul>
@@ -278,7 +283,7 @@ Score         = B × M<sub>conc</sub> × M<sub>breadth</sub> × M<sub>universe</
   </ul>
   <p>Retired in <strong>2026-10</strong> (v4 scoring study, §3.5), alongside proposals that were tested and rejected:</p>
   <ul class="list-disc pl-5 space-y-1">
-    <li><strong>APEX momentum kicker</strong> (<code>× (1 + 0.25·tanh(v_z/2) + 0.10·tanh(i_z/2))</code>) — changed forward-return IC by &lt; 0.001 at every horizon, i.e. noise. The velocity diagnostics stay.</li>
+    <li><strong>APEX momentum kicker</strong> (<code>× (1 + 0.25·tanh(v_z/2) + 0.10·tanh(i_z/2))</code>) — changed forward-return IC by &lt; 0.001 at every horizon, i.e. noise. The velocity diagnostics it fed (<code>velocity_z</code> / <code>ignition_z</code>) were removed with it (§4.8).</li>
     <li><strong>m_conv and the conviction gate</strong> — two separate <code>clip(avg_conviction, …)</code> factors applied on top of each other (≈ conviction² for fillers), on an unweighted mean in which a 2-point Core fund counted as much as a 40-point Scout fund, and non-monotone in breadth. Replaced by the per-holding convexity κ.</li>
     <li><strong>Tested, not adopted — 30-day drawdown dampener</strong> (strip M<sub>breadth</sub> when a name falls &gt; 20% in 21 trading days). No measurable change in forward-return IC; top-100 names that had fallen &gt; 20% lost a holder <em>less</em> often than other top-100 names (5.9% vs 19.5%), so the "falling knife" premise didn't hold.</li>
     <li><strong>Tested, not adopted — multi-fund outflow decay.</strong> Once a holding's weight change is netted against its own price drift (passive drift isn't selling), the trigger almost never fires; zero measurable effect.</li>
@@ -345,8 +350,8 @@ Score         = B × M<sub>conc</sub> × M<sub>breadth</sub> × M<sub>universe</
       <tr><td>Feb – mid-May 2026</td><td class="font-mono">16 (stable)</td></tr>
       <tr><td>2026-05-18</td><td class="font-mono">21</td></tr>
       <tr><td>2026-05-21</td><td class="font-mono">23</td></tr>
-      <tr><td>2026-05-22</td><td class="font-mono">29</td></tr>
-      <tr><td>Late May 2026</td><td class="font-mono">30</td></tr>
+      <tr><td>2026-05-22</td><td class="font-mono">29 (history window starts)</td></tr>
+      <tr><td>Late May 2026</td><td class="font-mono">30 (the 30th fund's holdings arrived)</td></tr>
     </tbody>
   </table>
   <ul class="list-disc pl-5 space-y-1 mt-3">
@@ -354,7 +359,7 @@ Score         = B × M<sub>conc</sub> × M<sub>breadth</sub> × M<sub>universe</
     <li><strong>Scores are less affected.</strong> They're additive per holding, so they survive universe growth better — but breadth-dependent terms (tier breadth, HC count, entropy multipliers) still shift at each boundary.</li>
     <li><strong>The maturity gate (§7) suppresses NEW-flag floods</strong> from freshly added ETFs — onboarding a fund doesn't flag every position it holds as NEW.</li>
     <li><strong>Charts annotate the break.</strong> Every build emits <code>metadata.universe_expansion</code> (the largest single jump plus per-date fund counts), which the dashboards use to mark the boundary.</li>
-    <li><strong>The history window starts at the 30-fund universe (2026-05-22).</strong> Every per-stock history the site shows — rank and score charts, the signal timeline, percentile of own history, HC streak, best rank — and every lookback in the Changes tab begins on or after <code>history.universe_start</code>, so nothing compares a 16-fund board with a 30-fund one. The window then grows with each build up to <code>leaderboard_lookback_days</code> (400) and rolls from there. Signals need far less history (BURST 10 snapshots, CRATER 20), so they are unaffected. The 16-fund era stays in the archive and in the research studies, which analyse it as its own regime.</li>
+    <li><strong>The history window starts on 2026-05-22, when the universe reached its current form</strong> (29 funds that day, 30 once the last fund's holdings arrived a few days later). Every per-stock history the site shows — rank and score charts, the signal timeline, percentile of own history, HC streak, best rank — and every lookback in the Changes tab begins on or after <code>history.universe_start</code>, so nothing compares a 16-fund board with a 30-fund one. The window then grows with each build up to <code>leaderboard_lookback_days</code> (400) and rolls from there. Signals need far less history (BURST 10 snapshots, CRATER 20), so they are unaffected. The 16-fund era stays in the archive and in the research studies, which analyse it as its own regime.</li>
     <li><strong>YTD in 2026 means "since 2026-05-22".</strong> The archive starts on 2026-02-12, so a 1 January baseline never existed, and the YTD score change was blank all year. It is now measured from the universe start, and becomes true year-to-date from January 2027. The YTD buttons show the baseline date on hover.</li>
   </ul>
 
@@ -383,7 +388,7 @@ Score         = B × M<sub>conc</sub> × M<sub>breadth</sub> × M<sub>universe</
       </ul>
     </li>
   </ul>
-  <p>Full study: <code>scripts/flow_study.py</code> and <code>docs/SIGNALS_STUDY.md</code> §5. Flows are context for choosing among dips, not a standalone trade signal.</p>
+  <p>Full study: <a href="https://github.com/yieldchaser/etf-data/blob/main/scripts/flow_study.py" target="_blank" rel="noopener">scripts/flow_study.py</a> and <a href="https://github.com/yieldchaser/etf-data/blob/main/docs/SIGNALS_STUDY.md" target="_blank" rel="noopener">SIGNALS_STUDY.md</a> §5. Flows are context for choosing among dips, not a standalone trade signal.</p>
 
   <!-- §11 Limitations -->
   <h2 id="limits">11 · Honest limitations</h2>
