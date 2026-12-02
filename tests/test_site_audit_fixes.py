@@ -37,3 +37,27 @@ def test_tiny_dollar_flows_do_not_read_as_two_sigma_shocks():
     # a real $5M creation still stands out
     z_big = _node(f"m.priorOnlyZScore({json.dumps(prior + [{'flow': 5000000}])}, {len(prior)}, 30)")
     assert z_big > 10
+
+
+def test_overlapping_cohorts_never_beat_full_investment():
+    """Weekly cohorts held 30 days overlap; with 5 sleeves the NAV can at most match a fully
+    invested book (the old backtest compounded overlapping trades into +1,239% in five weeks)."""
+    from datetime import date, timedelta
+    from conviction import cohort_backtest as cb
+    days = [date(2026, 1, 5) + timedelta(days=i) for i in range(120)]
+    days = [d for d in days if d.weekday() < 5]
+    px = {t: [(d.isoformat(), 100 * 1.01 ** i) for i, d in enumerate(days)] for t in ("AAA", "BBB")}
+    flags = {t: [{"d": d.isoformat(), "rank": 1 if t == "AAA" else 2, "flag": ""} for d in days] for t in ("AAA", "BBB")}
+    book = cb.PriceBook(px)
+    res = cb.run(flags, book, [(d.isoformat(), 100.0) for d in days], holds=(30,))
+    nav = res["holds"]["30"]["strategies"]["top10"]["nav"]
+    full = 1.01 ** (len(days) - 1)
+    assert nav[-1][1] <= full * 1.0001
+    assert nav[-1][1] > 1.5          # but it does invest: most of the period is fully deployed
+
+
+def test_unit_errors_do_not_move_the_backtest():
+    from conviction.cohort_backtest import clean_returns
+    ds = ["2025-09-25", "2025-09-26", "2025-09-29", "2025-09-30"]
+    r = clean_returns(ds, [55.4, 55.4, 0.554, 0.56])          # x100 unit change that sticks
+    assert r["2025-09-29"] == 0.0 and abs(r["2025-09-30"] - (0.56 / 0.554 - 1)) < 1e-12

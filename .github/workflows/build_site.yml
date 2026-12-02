@@ -202,6 +202,11 @@ jobs:
         run: python -m conviction.fetch_stock_details --batch-size 250
         continue-on-error: true
 
+      # ── Signal backtest (overlapping weekly cohorts, daily NAV) on the current v4 history ──
+      - name: Backtest the conviction signals
+        run: python -m conviction.cohort_backtest --flags docs/data/flag_history.json --details docs/data/details --output docs/data/backtest.json
+        continue-on-error: true
+
       # ── Persist self-healing stock-detail coverage back to main ──────────
       # fetch_stock_details resolves ~150 new tickers per run and writes them
       # to docs/data/details/ plus data/coverage_state.json and the description
