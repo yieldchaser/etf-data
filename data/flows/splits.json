@@ -1875,5 +1875,28 @@
       "numerator": 2.0,
       "denominator": 1.0
     }
+  ],
+  "GDXD": [
+    {
+      "split_date": "2024-04-29",
+      "split_ratio": "1:10",
+      "factor": 0.1,
+      "numerator": 1.0,
+      "denominator": 10.0
+    },
+    {
+      "split_date": "2025-10-22",
+      "split_ratio": "1:20",
+      "factor": 0.05,
+      "numerator": 1.0,
+      "denominator": 20.0
+    },
+    {
+      "split_date": "2026-02-09",
+      "split_ratio": "1:10",
+      "factor": 0.1,
+      "numerator": 1.0,
+      "denominator": 10.0
+    }
   ]
 }

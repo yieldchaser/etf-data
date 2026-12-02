@@ -4500,8 +4500,8 @@
               const primary = Array.isArray(payload?.instruments) ? payload.instruments : [];
               const featured = primary.filter(item => item?.featured).length;
               const tickers = new Set(primary.map(item => String(item?.ticker || '').toUpperCase()));
-              if (primary.length !== 160 || featured !== 24 || tickers.size !== 160) {
-                throw new Error('Local catalog export failed its 160-instrument, 24-featured integrity checks.');
+              if (primary.length !== 161 || featured !== 24 || tickers.size !== 161) {
+                throw new Error('Local catalog export failed its 161-instrument, 24-featured integrity checks.');
               }
               return payload;
             });
@@ -4510,8 +4510,8 @@
               if (!response.ok) throw new Error(`Local coverage manifest request returned ${response.status}.`);
               const payload = await response.json();
               const entries = payload?.etfs && typeof payload.etfs === 'object' ? payload.etfs : {};
-              if (payload?.complete !== true || payload?.status !== 'complete' || payload?.counts?.instruments !== 160 || Object.keys(entries).length !== 160 || payload?.source?.network_fetch !== false) {
-                throw new Error('Local coverage manifest failed its 160-instrument completeness checks.');
+              if (payload?.complete !== true || payload?.status !== 'complete' || payload?.counts?.instruments !== 161 || Object.keys(entries).length !== 161 || payload?.source?.network_fetch !== false) {
+                throw new Error('Local coverage manifest failed its 161-instrument completeness checks.');
               }
               return payload;
             });

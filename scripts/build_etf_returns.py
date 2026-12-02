@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build docs/data/etf_returns.json: month-end NAV series for the 160 Fund Flows ETFs.
+"""Build docs/data/etf_returns.json: month-end NAV series for the 161 Fund Flows ETFs.
 
 The file uses the same asset schema as docs/data/market_returns.json
 (``{"assets": {key: {"meta": {...}, "monthly": [[YYYY-MM, value], ...]}}}``) so the

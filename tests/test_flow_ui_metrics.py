@@ -80,13 +80,13 @@ def test_search_scopes_cover_all_primary_and_featured_rows_without_watch_tier():
     result = run_metrics(
         "(()=>{const catalog=require('./docs/data/flows/catalog.json');const app=m.flowResearchApp();app.flowCatalog=catalog;app._flowEntryMap=Object.fromEntries(app.flowAllEntries.map(item=>[item.ticker,item]));app.flowResolvedStates=Object.fromEntries(app.flowAllEntries.map(item=>[item.ticker,'pending']));app.flowManifest={schema_version:2,etfs:{}};const primary=app.flowSearchResults.map(result=>result.item);app.flowTierFilter='featured';const featured=app.flowSearchResults.map(result=>result.item);app.flowTierFilter='watch';const watch=app.flowSearchResults.map(result=>result.item);return {defaultCount:primary.length,defaultPrimary:primary.every(item=>item.tier==='primary'),featuredCount:featured.length,featuredPrimary:featured.every(item=>item.tier==='primary'&&item.featured),watchTiers:[...new Set(watch.map(item=>item.tier))],hasWatchTierKey:'watch_tier' in catalog,counts:catalog.counts};})()"
     )
-    assert result["defaultCount"] == 160
+    assert result["defaultCount"] == 161
     assert result["defaultPrimary"] is True
     assert result["featuredCount"] == 24
     assert result["featuredPrimary"] is True
     assert result["watchTiers"] == ["primary"]
     assert result["hasWatchTierKey"] is False
-    assert result["counts"] == {"featured": 24, "instruments": 160, "rows": build.EXPECTED_TOTAL_ROWS}
+    assert result["counts"] == {"featured": 24, "instruments": 161, "rows": build.EXPECTED_TOTAL_ROWS}
 
 
 def test_history_reconciliation_updates_flow_state_and_clears_missing_selection():
@@ -193,7 +193,7 @@ def test_category_heatmap_relative_scaling_and_universe_totals():
     )
     assert result["rowCount"] == 10
     assert result["hasStyles"] is True
-    assert result["totalsCount"] == 160
+    assert result["totalsCount"] == 161
     assert result["totalsAum"] is True
     assert result["totals1d"] is True
     assert result["totals20d"] is True
@@ -203,7 +203,7 @@ def test_underlying_battle_rows_normalization_and_paired_filter():
     result = run_metrics(
         "(()=>{const app=m.flowResearchApp();const cat=require('./docs/data/flows/catalog.json');app.flowCatalog=cat;app.flowBattleMode='paired';const paired=app.flowUnderlyingBattleRows;const nvda=paired.find(r=>r.underlying==='NVIDIA');const mstr=paired.find(r=>r.underlying==='MicroStrategy');const tsla=paired.find(r=>r.underlying==='Tesla');return {pairedCount:paired.length,nvdaBull:nvda?.bullTickers,nvdaBear:nvda?.bearTickers,mstrBull:mstr?.bullTickers,mstrBear:mstr?.bearTickers,tslaBull:tsla?.bullTickers,tslaBear:tsla?.bearTickers,nvdaBullShare:nvda?.bullSharePct};})()"
     )
-    assert result["pairedCount"] == 13
+    assert result["pairedCount"] == 14
     assert "NVDL" in result["nvdaBull"] and "NVD" in result["nvdaBear"]
     assert "MSTU" in result["mstrBull"] and "MSTZ" in result["mstrBear"]
     assert "TSLL" in result["tslaBull"] and ("TSLQ" in result["tslaBear"] or "TSLZ" in result["tslaBear"])
@@ -235,8 +235,8 @@ def test_flow_ui_edge_cases_and_chart_synchronization():
     result = run_metrics(
         "(()=>{const app=m.flowResearchApp();const cat=require('./docs/data/flows/catalog.json');app.flowCatalog=cat;app._flowEntryMap=Object.fromEntries(cat.instruments.map(i=>[i.ticker,i]));const counts=app.flowBattleCounts;const scatterSvg=app.flowScatterSvg;const tqqqItem=cat.instruments.find(i=>i.ticker==='TQQQ');app.flowTicker='TQQQ';const raw=require('./docs/data/flows/TQQQ.json');app.flowData=m.normalizeFlowPayload(raw,tqqqItem);app.flowStartIndex=0;app.flowEndIndex=app.flowMaxRecordIndex;const impulseSvg=app.flowMultiHorizonImpulseChartSvg;const intensitySvg=app.flowIntensityChartSvg;const summary=app.flowWorkbenchSummary;app.flowMeasureActive=true;app.flowMeasureStartIdx=5;app.flowMeasureCurrentIdx=15;app._flowComputeMeasurement();const measure=app.flowMeasureResult;return {counts,hasScatterHitGroup:scatterSvg.includes('<g data-ticker=')&&scatterSvg.includes('r=\"12\" fill=\"transparent\"'),hasImpulseSvg:impulseSvg.includes('<svg')&&impulseSvg.includes('data-chart-width'),hasZoneBg:intensitySvg.includes('rgba(34,211,238,0.06)'),hasSummaryNav:summary.navRetPct!==null,measureBars:measure.sessions,measureHasNav:measure.priceReturnPct!==null};})()"
     )
-    assert result["counts"]["paired"] == 13
-    assert result["counts"]["major"] >= 13
+    assert result["counts"]["paired"] == 14
+    assert result["counts"]["major"] >= 14
     assert result["hasScatterHitGroup"] is True
     assert result["hasImpulseSvg"] is True
     assert result["hasZoneBg"] is True
@@ -344,8 +344,8 @@ def test_dual_variance_scatter_and_continuous_behavior_scanner():
     assert result["volSvgHasFlowZAxis"] is True
     assert result["volSvgHasDataTicker"] is True
     assert result["volSvgHasHitTargets"] is True
-    assert result["nominalTotal"] == 160
-    assert result["volTotal"] == 160
+    assert result["nominalTotal"] == 161
+    assert result["volTotal"] == 161
     assert result["hasAnomaliesAll"] is True
     assert result["candHasRecord"] is True
     assert result["noFakeRates"] is True

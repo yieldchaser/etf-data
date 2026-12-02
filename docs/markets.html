@@ -313,7 +313,7 @@
         Fund Flows
       </button>
     </div>
-    <!-- Asset universe: 35 long-horizon markets, the 160 leveraged ETFs from Fund Flows, or both -->
+    <!-- Asset universe: 35 long-horizon markets, the 161 leveraged ETFs from Fund Flows, or both -->
     <div x-show="['matrix','periodic','drawdown','holdingperiod','seasonality'].includes(activeTab) && etfUniverseCount"
          class="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider shrink-0" role="group" aria-label="Asset universe">
       <span style="color: var(--text-3)">Universe</span>
@@ -4496,7 +4496,7 @@ function marketsApp() {
             const r = await fetch(`data/market_returns.json?v=${bust}`);
             if (!r.ok) { this.returnsData = null; break; }
             const base = await r.json();
-            // Merge the 160 Fund Flows ETFs (month-end NAV, same schema) so every tab can use them.
+            // Merge the 161 Fund Flows ETFs (month-end NAV, same schema) so every tab can use them.
             try {
               const er = await fetch(`data/etf_returns.json?v=${bust}`);
               if (er.ok) {
