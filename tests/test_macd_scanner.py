@@ -1600,3 +1600,81 @@ def test_email_guard_spacing_cap_and_same_day_memory():
     assert "daily cap" in email_guard(capped, False, now, True)[1]     # cap holds even for shocks
 
     assert email_guard(capped, True, now, False) == ({}, "", 0, None)  # new day resets everything
+
+
+@patch("yfinance.Ticker")
+@patch("scripts.build_macd_scanner.calculate_macd")
+def test_premarket_reverse_split_quarantines_breakout_alert(mock_calc, mock_ticker):
+    """Verify unrecorded pre-market reverse splits (+1000% quote jump vs pre-split bars) never fire breakouts."""
+    import pandas as pd
+
+    df_1h, df_1d = _make_mock_data(n_1h=140, n_1d=70, is_green=True)
+    for col in ("Open", "High", "Low", "Close"):
+        df_1h[col] = 1.35
+    df_1d["Open"] = 1.32
+    df_1d["High"] = 1.42
+    df_1d["Low"] = 1.28
+    df_1d["Close"] = 1.35
+    df_1m = pd.DataFrame(
+        {"Open": [15.0], "High": [15.2], "Low": [14.9], "Close": [15.11], "Volume": [10000]},
+        index=pd.date_range("2026-12-02 08:00:00", periods=1, freq="min"),
+    )
+
+    inst = MagicMock()
+    inst.history.side_effect = lambda period, interval, prepost=False: (
+        df_1m if interval == "1m" else (df_1h if interval == "1h" else df_1d)
+    )
+    inst.fast_info = MagicMock()
+    inst.fast_info.last_price = 1.35
+    mock_ticker.return_value = inst
+    mock_calc.side_effect = lambda closes, fast=12, slow=26, signal_period=9: {
+        "macd": [0.1] * len(closes),
+        "signal": [0.07] * len(closes),
+        "hist": [0.03] * len(closes),
+        "hist_delta": [0.01] * len(closes),
+    }
+
+    res = analyze_ticker("IREX", {"fund_name": "Tradr 2X Long IREN Daily ETF", "leverage": "+2x"}, is_premarket=True)
+    assert res is not None
+    assert res["live_premarket_price"] is None
+    assert res["live_premarket_chg_pct"] is None
+    assert res["is_breakout"] is False
+    assert res["breakout_type"] == ""
+
+
+@patch("yfinance.Ticker")
+@patch("scripts.build_macd_scanner.calculate_macd")
+def test_rth_unadjusted_split_jump_quarantines_false_signals(mock_calc, mock_ticker):
+    """Verify RTH quote jumps or mixed pre/post-split intraday bars quarantine all directional triggers."""
+    df_1h, df_1d = _make_mock_data(n_1h=140, n_1d=70, is_green=True)
+    for col in ("Open", "High", "Low", "Close"):
+        df_1h[col] = 1.35
+    df_1d["Open"] = 1.32
+    df_1d["High"] = 1.42
+    df_1d["Low"] = 1.28
+    df_1d["Close"] = 1.35
+    df_1h.iloc[-1, df_1h.columns.get_loc("Close")] = 15.11
+    df_1h.iloc[-1, df_1h.columns.get_loc("High")] = 15.20
+
+    inst = MagicMock()
+    inst.history.side_effect = lambda period, interval, prepost=False: df_1h if interval == "1h" else df_1d
+    inst.fast_info = MagicMock()
+    inst.fast_info.last_price = 15.11
+    mock_ticker.return_value = inst
+    mock_calc.side_effect = lambda closes, fast=12, slow=26, signal_period=9: {
+        "macd": [0.1] * (len(closes) - 1) + [2.5],
+        "signal": [0.07] * (len(closes) - 1) + [0.6],
+        "hist": [0.03] * (len(closes) - 1) + [1.9],
+        "hist_delta": [0.01] * (len(closes) - 1) + [1.8],
+    }
+
+    res = analyze_ticker("IREX", {"fund_name": "Tradr 2X Long IREN Daily ETF", "leverage": "+2x"}, is_premarket=False)
+    assert res is not None
+    assert res["is_breakout"] is False
+    assert res["is_breakdown"] is False
+    assert res["bull_cross_fresh"] is False
+    assert res["bear_cross_fresh"] is False
+    assert res["chg_1h_pct"] == 0.0
+    assert res["chg_1d_pct"] == 0.0
+    assert res["signal_state"] == "WATCH"
+

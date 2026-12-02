@@ -313,6 +313,115 @@ def calculate_yang_zhang_volatility(
     return math.sqrt(var_yz)
 
 
+def _is_unadjusted_split_jump(
+    ticker: str,
+    old_price: float,
+    new_price: float,
+    yf_ticker: Any = None,
+    now_date: dt.date | None = None,
+) -> bool:
+    """Detect whether an overnight/intraday jump reflects an unadjusted stock split.
+
+    During pre-market on a reverse/forward split effective date, live 1m extended quotes
+    reflect post-split prices while 1d/1h history and fast_info remain in pre-split units
+    until Yahoo posts the corporate action and rescales historical bars.
+    """
+    if (
+        old_price <= 0
+        or new_price <= 0
+        or not math.isfinite(old_price)
+        or not math.isfinite(new_price)
+    ):
+        return False
+    ratio = new_price / old_price
+    if 0.55 < ratio < 1.80:
+        return False
+
+    # 1. Check Yahoo split calendar when available (real Series, never mock artifacts)
+    if yf_ticker is not None and now_date is not None:
+        try:
+            splits_obj = getattr(yf_ticker, "splits", None)
+            if splits_obj is not None and type(splits_obj).__name__ == "Series" and len(splits_obj) > 0:
+                for idx_dt, val in splits_obj.items():
+                    try:
+                        s_date = idx_dt.date() if hasattr(idx_dt, "date") else dt.date.fromisoformat(str(idx_dt)[:10])
+                        factor = float(val)
+                        if abs((now_date - s_date).days) <= 3 and factor > 0 and factor != 1.0:
+                            if (factor < 1.0 and ratio > 1.5) or (factor > 1.0 and ratio < 0.7):
+                                return True
+                    except Exception:
+                        continue
+        except Exception:
+            pass
+
+    if 0.35 < ratio < 2.95:
+        return False
+
+    # 2. Extreme ratio (>= 2.8x / +180%+ reverse or <= 0.36x / -64%- forward):
+    # cross-check single-stock underlying when available so real M&A buyouts or
+    # huge underlying crashes still trigger, while ETF-only splits are quarantined.
+    try:
+        from scripts.etf_taxonomy import TAXONOMY_MAP
+    except ImportError:
+        try:
+            from etf_taxonomy import TAXONOMY_MAP
+        except ImportError:
+            TAXONOMY_MAP = {}
+
+    und_entry = TAXONOMY_MAP.get(ticker)
+    und_symbol = und_entry[0] if isinstance(und_entry, (tuple, list)) and und_entry else None
+    if (
+        und_symbol
+        and isinstance(und_symbol, str)
+        and und_symbol.isalpha()
+        and 1 <= len(und_symbol) <= 5
+        and und_symbol not in {"NDX", "SPX", "RUT", "DJIA", "SEMIS", "BTC", "ETH", "GOLD"}
+    ):
+        try:
+            import yfinance as yf
+
+            und_t = yf.Ticker(und_symbol)
+            if und_t is yf_ticker:
+                return True
+            und_df = und_t.history(period="5d", interval="1m", prepost=True)
+            if und_df is not None and not getattr(und_df, "empty", True):
+                und_curr = float(und_df["Close"].iloc[-1])
+                und_prev = getattr(getattr(und_t, "fast_info", None), "regular_market_previous_close", None)
+                if not und_prev:
+                    und_prev = getattr(getattr(und_t, "fast_info", None), "last_price", None)
+                if und_prev and float(und_prev) > 0 and und_curr > 0:
+                    und_ratio = und_curr / float(und_prev)
+                    if und_ratio >= 1.45 or und_ratio <= 0.55:
+                        return False
+                    return True
+        except Exception:
+            pass
+
+    return True
+
+
+def _has_series_split_discontinuity(
+    closes: list[float],
+    lookback: int,
+    ticker: str,
+    yf_ticker: Any = None,
+    now_date: dt.date | None = None,
+) -> bool:
+    """Detect an unadjusted step jump in recent historical bars that has not snapped back."""
+    n = len(closes)
+    if n < 2:
+        return False
+    start = max(1, n - lookback)
+    end_px = float(closes[-1])
+    for i in range(start, n):
+        prev_px = float(closes[i - 1])
+        curr_px = float(closes[i])
+        if _is_unadjusted_split_jump(ticker, prev_px, curr_px, yf_ticker=yf_ticker, now_date=now_date):
+            if prev_px > 0 and (end_px / prev_px >= 2.2 or end_px / prev_px <= 0.45):
+                return True
+    return False
+
+
 def calculate_v_macd(
     highs: list[float],
     lows: list[float],
@@ -464,6 +573,12 @@ def analyze_ticker(
             for ts in df_1d_settled.index
         ]
 
+        # Detect unadjusted split discontinuities in trailing 1H / 1D bars before signals run
+        has_series_split = (
+            _has_series_split_discontinuity(closes_1h, 30, ticker, yf_ticker=t, now_date=today_date)
+            or _has_series_split_discontinuity(closes_1d, 5, ticker, yf_ticker=t, now_date=today_date)
+        )
+
         # Compute 1H MACD
         m_1h = calculate_macd(closes_1h, fast=12, slow=26, signal_period=9)
         macd_1h = m_1h["macd"]
@@ -485,23 +600,43 @@ def analyze_ticker(
         sigma_yz = calculate_yang_zhang_volatility(opens_1d, highs_1d, lows_1d, closes_1d, period=21)
 
         # Reconcile latest price against official exchange last_price if available
+        rth_split_mismatch = False
+        pm_split_mismatch = False
+        prior_session_days = df_1d[df_1d.index.map(lambda x: _to_ny_date(x) < today_date)]
+        if not prior_session_days.empty:
+            prior_day_bar = prior_session_days.iloc[-1]
+            prior_day_close = float(prior_day_bar["Close"])
+        else:
+            prior_day_bar = df_1d.iloc[-1]
+            prior_day_close = float(prior_day_bar["Close"])
+
         official_last = getattr(t.fast_info, "last_price", None)
         if official_last and float(official_last) > 0 and not math.isnan(float(official_last)):
-            latest_price = round(float(official_last), 2)
+            off_f = float(official_last)
+            is_1h_jump = _is_unadjusted_split_jump(ticker, float(closes_1h[-1]), off_f, yf_ticker=t, now_date=today_date)
+            is_1d_jump = _is_unadjusted_split_jump(ticker, prior_day_close, off_f, yf_ticker=t, now_date=today_date) if prior_day_close > 0 else True
+            if is_1h_jump and is_1d_jump:
+                rth_split_mismatch = True
+                latest_price = round(float(closes_1h[-1]), 2)
+            else:
+                latest_price = round(off_f, 2)
         else:
             latest_price = round(float(closes_1h[-1]), 2)
 
         # Check for Live Pre-Market Tick (1m resolution for real-time accuracy)
         live_premarket_price: float | None = None
         live_premarket_chg_pct: float | None = None
-        if is_premarket:
+        if is_premarket and not has_series_split and not rth_split_mismatch:
             try:
                 df_ext = t.history(period="1d", interval="1m", prepost=True)
                 if not df_ext.empty:
                     last_ext_px = float(df_ext["Close"].iloc[-1])
                     if last_ext_px > 0 and latest_price > 0 and not math.isnan(last_ext_px):
-                        live_premarket_price = round(last_ext_px, 2)
-                        live_premarket_chg_pct = round(((last_ext_px - latest_price) / latest_price) * 100.0, 2)
+                        if _is_unadjusted_split_jump(ticker, latest_price, last_ext_px, yf_ticker=t, now_date=today_date):
+                            pm_split_mismatch = True
+                        else:
+                            live_premarket_price = round(last_ext_px, 2)
+                            live_premarket_chg_pct = round(((last_ext_px - latest_price) / latest_price) * 100.0, 2)
             except Exception:
                 pass
         # Compute 1H candle metrics strictly from canonical settled 1H bar closes
@@ -510,11 +645,15 @@ def analyze_ticker(
         latest_high_1h = float(highs_1h[-1])
         latest_low_1h = float(lows_1h[-1])
         prev_close_1h = float(closes_1h[-2]) if len(closes_1h) >= 2 else latest_close_1h
-        chg_1h_pct = (
-            round(((latest_close_1h - prev_close_1h) / prev_close_1h) * 100.0, 2)
-            if prev_close_1h > 0
-            else 0.0
-        )
+        if _is_unadjusted_split_jump(ticker, prev_close_1h, latest_close_1h, yf_ticker=t, now_date=today_date):
+            has_series_split = True
+            chg_1h_pct = 0.0
+        else:
+            chg_1h_pct = (
+                round(((latest_close_1h - prev_close_1h) / prev_close_1h) * 100.0, 2)
+                if prev_close_1h > 0
+                else 0.0
+            )
 
         # 1H Candle Confirmation (TradingView Rule)
         if latest_close_1h > latest_open_1h:
@@ -539,19 +678,15 @@ def analyze_ticker(
         candle_color_1h = "GREEN" if is_green_candle_1h else "RED"
 
         # 24H Price change vs prior completed day close (strictly session before today)
-        prior_session_days = df_1d[df_1d.index.map(lambda x: _to_ny_date(x) < today_date)]
-        if not prior_session_days.empty:
-            prior_day_bar = prior_session_days.iloc[-1]
-            prior_day_close = float(prior_day_bar["Close"])
+        if _is_unadjusted_split_jump(ticker, prior_day_close, latest_price, yf_ticker=t, now_date=today_date):
+            rth_split_mismatch = True
+            chg_1d_pct = 0.0
         else:
-            prior_day_bar = df_1d.iloc[-1]
-            prior_day_close = float(prior_day_bar["Close"])
-
-        chg_1d_pct = (
-            round(((latest_price - prior_day_close) / prior_day_close) * 100.0, 2)
-            if prior_day_close > 0
-            else 0.0
-        )
+            chg_1d_pct = (
+                round(((latest_price - prior_day_close) / prior_day_close) * 100.0, 2)
+                if prior_day_close > 0
+                else 0.0
+            )
 
         # Floor Pivots
         pivot_reference_days = (
@@ -780,6 +915,19 @@ def analyze_ticker(
                     if has_pm_plunge
                     else f"Velocity Plunge ({chg_1d_pct:+.1f}% vs -{tau_surge:.1f}% YZ)"
                 )
+
+        # Quarantine trigger evaluation whenever historical bars or quotes span an unadjusted split
+        if has_series_split or rth_split_mismatch or pm_split_mismatch:
+            bull_cross_fresh = False
+            bear_cross_fresh = False
+            is_imminent = False
+            is_breakout = False
+            breakout_type = ""
+            is_breakdown = False
+            breakdown_type = ""
+            signal_state = "WATCH"
+            signal_label = "Corporate Action / Split Pending"
+            signal_direction = "WATCH"
 
         # Continuous Confluence Score (-100 to +100) via tanh(w^T z)
         z1 = 1.0 if (curr_m > curr_s and hist_1h[-1] > 0) else -1.0
