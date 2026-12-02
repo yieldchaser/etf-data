@@ -1059,7 +1059,36 @@ def sanitize_monthly_series(monthly: list[list[Any]], key: str = "") -> list[lis
         sanitized.append([ym, p])
     if repairs:
         print(f"  UNIT SANITIZER: {key} — {repairs} point(s) rescaled")
+    if key in _equity_keys():
+        sanitized = repair_index_splices(sanitized, key)
     return sanitized
+
+
+def _equity_keys() -> set[str]:
+    return {a["key"] for a in ASSET_REGISTRY if a.get("category") == "equity"}
+
+
+def repair_index_splices(monthly: list[list[Any]], key: str = "") -> list[list[Any]]:
+    """Two sources joined on different index bases (e.g. DAX: a deep-history series near 30,000 in
+    Nov 1987, then Yahoo's ^GDAXI at 1,005 from Dec 1987). No equity index moves 5x in a month, so a
+    one-month ratio above 5 or below 0.2 that the next month confirms is a change of base: every
+    earlier point is rescaled onto the newer base and that month's return is taken as zero."""
+    out = [list(x) for x in monthly]
+    for i in range(1, len(out)):
+        prev_p, p = out[i - 1][1], out[i][1]
+        if not prev_p or not p or prev_p <= 0 or p <= 0:
+            continue
+        ratio = p / prev_p
+        if 0.2 <= ratio <= 5.0:
+            continue
+        nxt = out[i + 1][1] if i + 1 < len(out) else None
+        if nxt is not None and nxt > 0 and not (0.5 <= nxt / p <= 2.0):
+            continue                       # a one-point glitch, not a change of base
+        for j in range(i):
+            if out[j][1] is not None:
+                out[j][1] = round(out[j][1] * ratio, 4)
+        print(f"  SPLICE REPAIR: {key} {out[i][0]} base change x{ratio:.5f}; earlier history rescaled")
+    return out
 
 
 def build_output(

@@ -284,6 +284,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  min-width: 0;
+  overflow: hidden;            /* sparklines and long figures stay inside the card */
   gap: 0.35rem;
   padding: 0.65rem 0.75rem;
   border: 1px solid var(--flow-line);
@@ -331,7 +333,19 @@
   white-space: nowrap;
 }
 
+.flow-research .flow-outlier-card > div > span:last-child svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.flow-research .flow-outlier-card > div > span:last-child {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+}
+.flow-research .flow-outlier-meta > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .flow-research .flow-outlier-meta {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -604,12 +618,20 @@
   font-variant-numeric: tabular-nums;
 }
 
-.flow-research .flow-chip:hover,
-.flow-research .flow-button:hover {
-  color: var(--flow-text);
-  border-color: rgba(34, 211, 238, 0.35);
+/* hover only on devices that hover: on touch screens a sticky :hover made the last-tapped chip
+   look selected next to the real one */
+@media (hover: hover) {
+  .flow-research .flow-chip:hover,
+  .flow-research .flow-button:hover {
+    color: var(--flow-text);
+    border-color: rgba(34, 211, 238, 0.35);
+  }
 }
+.flow-research .flow-chip:focus:not(:focus-visible),
+.flow-research .flow-button:focus:not(:focus-visible) { outline: none; }
 
+/* one active look for every chip group: aria-pressed (Alpine) or .flow-chip-active (canvas modules) */
+.flow-research .flow-chip.flow-chip-active,
 .flow-research .flow-chip[aria-pressed="true"],
 .flow-research .flow-button[aria-pressed="true"] {
   color: var(--flow-cyan);

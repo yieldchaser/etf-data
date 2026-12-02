@@ -78,14 +78,14 @@
 </noscript>
 <div id="tt"></div>
 
-<!-- Datalist for ticker suggestions -->
-<datalist id="available-tickers">
-  <template x-for="t in Object.keys(pricesData?.tickers || {})" :key="t">
-    <option :value="t" x-text="pricesData?.tickers?.[t]?.name || t"></option>
-  </template>
-</datalist>
 
 <div x-data="labApp()" x-init="init()" x-cloak class="max-w-[1400px] mx-auto px-3 sm:px-5 py-4 sm:py-6">
+<!-- Ticker suggestions (inside the Alpine scope so the list actually fills) -->
+<datalist id="available-tickers">
+  <template x-for="t in tickerSuggestions" :key="t[0]">
+    <option :value="t[0]" x-text="t[1]"></option>
+  </template>
+</datalist>
 
   <!-- HEADER -->
   <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-5 pb-4 border-b" style="border-color: var(--border)">
@@ -328,6 +328,13 @@
           <div x-show="Math.abs(netExposure - 100) > 1" class="text-[10px]" style="color: var(--amber)">
             Weights don't sum to 100%
           </div>
+          <div x-show="netExposure > 101" class="w-full text-[10px] flex items-center gap-2 flex-wrap" style="color: var(--text-2)">
+            <span x-text="`Borrowing ${(netExposure - 100).toFixed(0)}% of capital at the 3M T-bill rate +`"></span>
+            <input type="number" x-model.number="borrowSpread" @change="runBacktest()" step="0.25" min="0" max="10" class="text-right text-xs font-mono" style="width:56px">
+            <span>%/yr margin spread (charged each month)</span>
+          </div>
+          <div x-show="netExposure < 99 && netExposure > 0" class="w-full text-[10px]" style="color: var(--text-3)"
+               x-text="`Uninvested ${(100 - netExposure).toFixed(0)}% earns the 3M T-bill rate`"></div>
         </div>
 
         <!-- Warning Banner for Invalid Tickers -->
@@ -348,6 +355,10 @@
           Build a portfolio and click Run to see stats.
         </div>
         <div x-show="backtestResult" class="space-y-2">
+          <div class="flex items-center justify-between px-3 text-[9px] label">
+            <span>Metric</span>
+            <div class="flex gap-3"><span style="color: var(--cyan)">Portfolio</span><span x-text="benchmark || 'Benchmark'"></span></div>
+          </div>
           <template x-for="kpi in quickKpis" :key="kpi.label">
             <div class="metric-card flex items-center justify-between">
               <span class="label" style="font-size:9px" x-text="kpi.label"
@@ -442,8 +453,11 @@
 
       <!-- VAMI Chart -->
       <div class="rounded-lg border overflow-hidden mb-5" style="background: var(--surface); border-color: var(--border)">
-        <div class="px-3 py-2 label" style="border-bottom: 1px solid var(--border); color: var(--cyan)">
-          VAMI - VAMI₀ = 1000 · VAMIₜ = VAMIₜ₋₁ × (1 + rₜ)
+        <div class="px-3 py-2 label flex items-center justify-between gap-2" style="border-bottom: 1px solid var(--border); color: var(--cyan)">
+          <span>VAMI - VAMI₀ = 1000 · VAMIₜ = VAMIₜ₋₁ × (1 + rₜ) · <span x-text="vamiLogScale ? 'log scale' : 'linear scale'"></span></span>
+          <button @click="vamiLogScale = !vamiLogScale; _buildVamiChart()" :class="vamiLogScale ? 'tab-active' : ''"
+                  class="px-2.5 py-0.5 rounded border text-[10px] transition"
+                  :style="vamiLogScale ? '' : 'color: var(--text-2); border-color: var(--border)'">LOG</button>
         </div>
         <div x-html="vamiChartSvg"
              @mousemove="vamiHover($event)"
@@ -579,6 +593,41 @@
             <span style="color: var(--text-3)">Hover over the chart to see historical growth levels</span>
           </template>
         </div>
+      </div>
+
+      <!-- Calendar-year and monthly returns -->
+      <div x-show="calendarRows.length" class="rounded-lg border overflow-hidden mb-5" style="background: var(--surface); border-color: var(--border)">
+        <div class="px-3 py-2 label flex items-center justify-between" style="border-bottom: 1px solid var(--border); color: var(--cyan)">
+          <span>Monthly and calendar-year returns · portfolio</span>
+          <span style="color: var(--text-3)" x-text="`year vs ${benchmark}`"></span>
+        </div>
+        <div class="overflow-x-auto" style="max-height: 420px; overflow-y: auto">
+          <table class="w-full text-[11px] num font-mono">
+            <thead style="position: sticky; top: 0; background: var(--surface-2); z-index: 1">
+              <tr>
+                <th class="px-2 py-1.5 text-left label" style="position: sticky; left: 0; background: var(--surface-2)">Year</th>
+                <template x-for="mn in ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']" :key="mn"><th class="px-2 py-1.5 text-right label" x-text="mn"></th></template>
+                <th class="px-2 py-1.5 text-right label" style="color: var(--cyan)">Year</th>
+                <th class="px-2 py-1.5 text-right label" x-text="benchmark"></th>
+                <th class="px-2 py-1.5 text-right label">Diff</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="row in calendarRows" :key="row.year">
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.03)">
+                  <td class="px-2 py-1 text-left" style="position: sticky; left: 0; background: var(--surface); color: var(--text-2)" x-text="row.year + (row.partial ? '*' : '')"></td>
+                  <template x-for="(v, j) in row.months" :key="j">
+                    <td class="px-2 py-1 text-right" :style="v == null ? 'color: var(--text-3)' : `color: ${v >= 0 ? 'var(--up)' : 'var(--down)'}; background: rgba(${v >= 0 ? '52,211,153' : '251,113,133'}, ${Math.min(0.35, Math.abs(v) * 2.5).toFixed(3)})`" x-text="v == null ? '' : _fmtPct1(v)"></td>
+                  </template>
+                  <td class="px-2 py-1 text-right font-medium" :style="`color: ${row.port >= 0 ? 'var(--up)' : 'var(--down)'}`" x-text="_fmtPct1(row.port)"></td>
+                  <td class="px-2 py-1 text-right" style="color: var(--text-2)" x-text="row.bench == null ? '—' : _fmtPct1(row.bench)"></td>
+                  <td class="px-2 py-1 text-right" :style="row.bench == null ? 'color: var(--text-3)' : `color: ${row.port - row.bench >= 0 ? 'var(--up)' : 'var(--down)'}`" x-text="row.bench == null ? '—' : _fmtPct1(row.port - row.bench)"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+        <div class="px-3 py-1.5 text-[10px]" style="border-top: 1px solid var(--border); color: var(--text-3)">* partial year (the backtest starts or ends inside it). Year = compounded monthly returns.</div>
       </div>
 
       <!-- Rolling metrics -->
@@ -839,17 +888,17 @@
         <!-- Inputs -->
         <div class="grid grid-cols-2 gap-3 mb-4">
           <div class="metric-card">
-            <div class="label mb-1">Annual Return μ</div>
+            <div class="label mb-1">Annual Return <span style="text-transform:none">μ</span> (arithmetic)</div>
             <div class="flex items-center gap-2">
               <input type="number" x-model.number="kellyMu" @input="computeKelly()"
                      class="w-20 text-xs" step="0.01" placeholder="0.10">
               <span class="text-xs" style="color: var(--text-3)">
-                (from backtest: <span x-text="backtestResult ? (backtestResult.portfolio.cagr*100).toFixed(1)+'%' : '—'"></span>)
+                (backtest: CAGR <span x-text="backtestResult ? (backtestResult.portfolio.cagr*100).toFixed(1)+'%' : '—'"></span> + ½σ² = <span x-text="backtestResult ? ((backtestResult.portfolio.cagr + 0.5*backtestResult.portfolio.vol**2)*100).toFixed(1)+'%' : '—'"></span>)
               </span>
             </div>
           </div>
           <div class="metric-card">
-            <div class="label mb-1">Annual Vol σ</div>
+            <div class="label mb-1">Annual Vol <span style="text-transform:none">σ</span></div>
             <div class="flex items-center gap-2">
               <input type="number" x-model.number="kellySigma" @input="computeKelly()"
                      class="w-20 text-xs" step="0.01" placeholder="0.15">
@@ -859,7 +908,7 @@
             </div>
           </div>
           <div class="metric-card">
-            <div class="label mb-1">Risk-Free Rate rf</div>
+            <div class="label mb-1">Risk-Free Rate <span style="text-transform:none">rf</span> <span style="text-transform:none" x-show="tbill">(latest 3M T-bill)</span></div>
             <input type="number" x-model.number="kellyRf" @input="computeKelly()"
                    class="w-20 text-xs" step="0.001" placeholder="0.045">
           </div>
@@ -985,6 +1034,7 @@
               <th class="text-center px-4 py-2 label">Portfolio Return</th>
               <th class="text-center px-4 py-2 label">Benchmark Return</th>
               <th class="text-center px-4 py-2 label">Recovery (mo)</th>
+              <th class="text-left px-4 py-2 label">Note</th>
             </tr>
           </thead>
           <tbody>
@@ -1005,6 +1055,7 @@
                     x-text="row.benchRet != null ? ((row.benchRet>=0?'+':'')+(row.benchRet*100).toFixed(1)+'%') : '—'"></td>
                 <td class="px-4 py-2 text-center num font-mono" style="color: var(--text-2)"
                     x-text="row.recovery != null ? row.recovery+'m' : '—'"></td>
+                <td class="px-4 py-2 text-left text-[10px]" style="color: var(--text-3)" x-text="row.note || ''"></td>
               </tr>
             </template>
           </tbody>
@@ -1031,9 +1082,9 @@
           <div class="label mb-1">Underlying</div>
           <select x-model="etn.underlying" @change="runEtn()" class="w-full text-xs">
             <template x-for="sym in etnSymbols" :key="sym">
-              <option :value="sym" x-text="sym"></option>
+              <option :value="sym" :selected="sym === etn.underlying" x-text="sym"></option>
             </template>
-            <option value="__manual__">Manual (vol slider)</option>
+            <option value="__manual__" :selected="etn.underlying === '__manual__'">Manual (vol slider)</option>
           </select>
         </div>
 
@@ -1070,33 +1121,6 @@
                  class="w-full text-xs" step="0.01" min="0" max="5">
         </div>
 
-        <!-- Decay stats -->
-        <div x-show="etnResult" class="space-y-2">
-          <div class="metric-card">
-            <div class="label mb-1">Vol Drag (theory)</div>
-            <div class="num font-mono text-sm font-medium" style="color: var(--down)"
-                 x-text="etnResult ? '−' + (etnResult.volDragTheory*100).toFixed(2) + '%/yr' : '—'"
-                 @mouseenter="showTt($event, 'Volatility drag = ½(L²−L)σ² annualised\nThis is the cost of daily compounding at leverage L')"
-                 @mouseleave="hideTt()"></div>
-          </div>
-          <div class="metric-card">
-            <div class="label mb-1">Simulated Drag</div>
-            <div class="num font-mono text-sm font-medium" style="color: var(--down)"
-                 x-text="etnResult ? '−' + (etnResult.volDragSimulated*100).toFixed(2) + '%/yr' : '—'"
-                 @mouseenter="showTt($event, 'Actual drag from simulation vs naive leverage\nShould tie out to theory within rounding')"
-                 @mouseleave="hideTt()"></div>
-          </div>
-          <div class="metric-card">
-            <div class="label mb-1">ETN Final NAV</div>
-            <div class="num font-mono text-sm font-medium" style="color: var(--cyan)"
-                 x-text="etnResult ? '$' + etnResult.etnFinal.toFixed(2) : '—'"></div>
-          </div>
-          <div class="metric-card">
-            <div class="label mb-1">Naive Leverage Final</div>
-            <div class="num font-mono text-sm font-medium" style="color: var(--text-2)"
-                 x-text="etnResult ? '$' + etnResult.naiveFinal.toFixed(2) : '—'"></div>
-          </div>
-        </div>
       </div>
 
       <!-- Chart -->
@@ -1129,6 +1153,33 @@
             <template x-if="!etnHoverInfo && etnResult">
               <span style="color: var(--text-3)">Hover over the chart to see daily simulation values</span>
             </template>
+          </div>
+        </div>
+        <!-- Decay stats -->
+        <div x-show="etnResult" class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
+          <div class="metric-card">
+            <div class="label mb-1">Vol Drag (theory)</div>
+            <div class="num font-mono text-sm font-medium" style="color: var(--down)"
+                 x-text="etnResult ? '−' + (etnResult.volDragTheory*100).toFixed(2) + '%/yr' : '—'"
+                 @mouseenter="showTt($event, 'Volatility drag = ½(L²−L)σ² annualised\nThis is the cost of daily compounding at leverage L')"
+                 @mouseleave="hideTt()"></div>
+          </div>
+          <div class="metric-card">
+            <div class="label mb-1">Simulated Drag</div>
+            <div class="num font-mono text-sm font-medium" style="color: var(--down)"
+                 x-text="etnResult ? '−' + (etnResult.volDragSimulated*100).toFixed(2) + '%/yr' : '—'"
+                 @mouseenter="showTt($event, 'Actual drag from simulation vs naive leverage\nShould tie out to theory within rounding')"
+                 @mouseleave="hideTt()"></div>
+          </div>
+          <div class="metric-card">
+            <div class="label mb-1">ETN Final NAV</div>
+            <div class="num font-mono text-sm font-medium" style="color: var(--cyan)"
+                 x-text="etnResult ? '$' + etnResult.etnFinal.toFixed(2) : '—'"></div>
+          </div>
+          <div class="metric-card">
+            <div class="label mb-1">Naive Leverage Final</div>
+            <div class="num font-mono text-sm font-medium" style="color: var(--text-2)"
+                 x-text="etnResult ? '$' + etnResult.naiveFinal.toFixed(2) : '—'"></div>
           </div>
         </div>
       </div>
@@ -1195,15 +1246,17 @@ function _ulcer(equity) {
   }
   return Math.sqrt(sumSq / equity.length) * 100;
 }
+// rf_monthly: one monthly rate, or an array aligned with rets (historical T-bill rates)
+const _rfAt = (rf, i) => (Array.isArray(rf) ? (rf[i] ?? rf[rf.length - 1] ?? 0) : rf);
 function _sharpe(rets, rf_monthly) {
   if (rets.length < 2) return null;
-  const excess = rets.map(r => r - rf_monthly);
+  const excess = rets.map((r, i) => r - _rfAt(rf_monthly, i));
   const m = _mean(excess), s = _std(excess);
   return s > 0 ? (m / s) * _sqrt12 : null;
 }
 function _sortino(rets, rf_monthly, mar = 0) {
   if (rets.length < 2) return null;
-  const excess = rets.map(r => r - rf_monthly);
+  const excess = rets.map((r, i) => r - _rfAt(rf_monthly, i));
   const m = _mean(excess);
   const downside = Math.sqrt(_mean(excess.map(r => Math.min(r - mar, 0) ** 2)));
   return downside > 0 ? (m / downside) * _sqrt12 : null;
@@ -1275,12 +1328,15 @@ function _upDownCapture(portRets, benchRets) {
 }
 
 // ─── Format helpers ───────────────────────────────────────────────────────────
+// values that round to zero print as 0 (never "-0.0%")
+const _cleanZero = (v, dp) => (Math.abs(v) < 0.5 * Math.pow(10, -dp) ? 0 : v);
 const _fp = (v, dp = 1, sign = true) => {
   if (v == null || !isFinite(v)) return '—';
-  const s = sign && v >= 0 ? '+' : '';
-  return s + (v * 100).toFixed(dp) + '%';
+  const x = _cleanZero(v * 100, dp);
+  const s = sign && x > 0 ? '+' : '';
+  return s + x.toFixed(dp) + '%';
 };
-const _fn = (v, dp = 2) => v == null || !isFinite(v) ? '—' : v.toFixed(dp);
+const _fn = (v, dp = 2) => v == null || !isFinite(v) ? '—' : _cleanZero(v, dp).toFixed(dp);
 const _fc = (v) => v == null || !isFinite(v) ? '—' : '$' + v.toLocaleString('en-US', {maximumFractionDigits: 0});
 const _retColor = (v) => v == null ? 'var(--text)' : v >= 0 ? 'var(--up)' : 'var(--down)';
 
@@ -1314,10 +1370,13 @@ function buildMonthlyReturns(monthly) {
  * @param {string} rebalance - 'none'|'monthly'|'quarterly'|'annual'
  * @returns {Object} - {months, equity, returns, ...}
  */
-function runBacktestEngine(holdings, tickerReturns, startYm, endYm, rebalance = 'annual', rfMonthly = 0.004) {
+// rfMonthly: a monthly rate or a function(ym) -> monthly rate. Cash earns it; when weights add to more
+// than 100% the shortfall is borrowed at that rate plus borrowSpreadMonthly (margin cost).
+function runBacktestEngine(holdings, tickerReturns, startYm, endYm, rebalance = 'annual', rfMonthly = 0.004, borrowSpreadMonthly = 0) {
   // Add synthetic cash asset if weights do not sum to 100% (allows leverage/shorting)
   const adjustedHoldings = [...holdings];
   const totalW = holdings.reduce((s, h) => s + h.weight, 0);
+  const cashRate = (ym) => (typeof rfMonthly === 'function' ? rfMonthly(ym) : rfMonthly) + (totalW > 1 + 1e-6 ? borrowSpreadMonthly : 0);
   if (Math.abs(totalW - 1.0) > 1e-6) {
     adjustedHoldings.push({
       ticker: '__CASH__',
@@ -1364,7 +1423,7 @@ function runBacktestEngine(holdings, tickerReturns, startYm, endYm, rebalance = 
     // Compute portfolio return
     let portRet = 0;
     for (const { ticker } of adjustedHoldings) {
-      const r = (ticker === '__CASH__') ? rfMonthly : (tickerReturns[ticker]?.[ym] ?? 0);
+      const r = (ticker === '__CASH__') ? cashRate(ym) : (tickerReturns[ticker]?.[ym] ?? 0);
       portRet += (currentWeights[ticker] || 0) * r;
     }
     portRets.push(portRet);
@@ -1385,7 +1444,7 @@ function runBacktestEngine(holdings, tickerReturns, startYm, endYm, rebalance = 
       const newW = {};
       let total = 0;
       for (const { ticker } of adjustedHoldings) {
-        const r = (ticker === '__CASH__') ? rfMonthly : (tickerReturns[ticker]?.[ym] ?? 0);
+        const r = (ticker === '__CASH__') ? cashRate(ym) : (tickerReturns[ticker]?.[ym] ?? 0);
         newW[ticker] = (currentWeights[ticker] || 0) * (1 + r);
         total += newW[ticker];
       }
@@ -1414,12 +1473,15 @@ function computeMetrics(equity, returns, benchEquity, benchReturns, rfMonthly = 
   const calmar = _calmar(cagr, maxDd);
   const beta = benchReturns ? _beta(returns, benchReturns) : null;
   const corr = benchReturns ? _corr(returns, benchReturns) : null;
+  // annual risk-free rate over the backtest window (average of the monthly T-bill rates)
+  const rfAnn = (Array.isArray(rfMonthly) ? _mean(rfMonthly) : rfMonthly) * 12;
   const alpha = (beta != null && cagr != null && benchReturns)
-    ? (cagr - rfMonthly * 12) - beta * (_cagr(benchEquity[0], benchEquity[benchEquity.length - 1], benchReturns.length) - rfMonthly * 12)
+    ? (cagr - rfAnn) - beta * (_cagr(benchEquity[0], benchEquity[benchEquity.length - 1], benchReturns.length) - rfAnn)
     : null;
   const r2 = corr != null ? corr ** 2 : null;
   const treynor = (beta && beta !== 0 && cagr != null)
-    ? (cagr - rfMonthly * 12) / beta : null;
+    ? (cagr - rfAnn) / beta : null;
+  const meanAnn = _mean(returns) * 12;      // arithmetic mean return, annualised
   const activeRet = benchReturns ? (_mean(returns) - _mean(benchReturns)) * 12 : null;
   const te = benchReturns ? _std(returns.map((r, i) => r - (benchReturns[i] ?? 0))) * _sqrt12 : null;
   const ir = (activeRet != null && te && te > 0) ? activeRet / te : null;
@@ -1437,7 +1499,7 @@ function computeMetrics(equity, returns, benchEquity, benchReturns, rfMonthly = 
   let bestYear = null, worstYear = null;
 
   return {
-    startVal, endVal, cagr, vol, maxDd, sharpe, sortino, calmar,
+    startVal, endVal, cagr, meanAnn, rfAnn, vol, maxDd, sharpe, sortino, calmar,
     beta, corr, alpha, r2, treynor, activeRet, te, ir,
     skew, kurt, omega, ulcer, martin, pctPos, upCapture, dnCapture,
     n, bestYear, worstYear,
@@ -1641,17 +1703,19 @@ function computeKellyEngine(mu, sigma, rf) {
   const gStar = g(fStar);
   const g2Star = g(2 * fStar);
 
-  // Build curve data: f from 0 to 2.5
+  // Curve from 0 to a range that always shows f* (at least 2.5x)
+  const maxF = Math.max(2.5, Math.ceil(Math.max(0, fStar) * 1.25 * 2) / 2);
+  const step = maxF / 100;
   const curveData = [];
-  for (let f = 0; f <= 2.5; f += 0.05) {
+  for (let f = 0; f <= maxF + 1e-9; f += step) {
     curveData.push({
-      f: parseFloat(f.toFixed(2)),
+      f: parseFloat(f.toFixed(3)),
       growth: g(f),
       vol: f * sigma,
     });
   }
 
-  return { fStar, gStar, g2Star, curveData, mu, sigma, rf };
+  return { fStar, gStar, g2Star, curveData, mu, sigma, rf, maxF };
 }
 
 // ─── ETN decay engine ─────────────────────────────────────────────────────────
@@ -1770,6 +1834,7 @@ function labApp() {
     growthChartSvg: '',
     growthHoverInfo: null,
     growthLogScale: true,
+    vamiLogScale: true,
     rollingChartSvg: '',
     rollingMetric: 'Return',  // §9 'Return' = plain trailing-window % change (NOT annualised);
                               //     'Sharpe' | 'Vol' | 'Beta' remain rolling-window stats.
@@ -1789,6 +1854,8 @@ function labApp() {
     mcHoverInfo: null,
 
     // Kelly
+    tbill: null,
+    borrowSpread: 1.5,      // %/yr over the T-bill rate on borrowed money (weights above 100%)
     kellyMu: 0.10,
     kellySigma: 0.15,
     kellyRf: 0.045,
@@ -1810,6 +1877,7 @@ function labApp() {
       { event: 'Black Monday 1987', start: '1987-08', end: '1987-12' },
     ],
     stressResults: [],
+    _stressBase: null,
 
     // ETN
     etn: { underlying: 'NVDA', leverage: 2, manualVol: 30, borrowCost: 1.5, ter: 0.95 },
@@ -1824,6 +1892,7 @@ function labApp() {
         this._loadMarketData(),
         this._loadSimData(),
         this._loadEtfData(),
+        this._loadTbill(),
       ]);
       if (!this.pricesData) {
         this.pricesData = this._buildFallbackPricesData();
@@ -1907,6 +1976,11 @@ function labApp() {
         await Promise.all(fetchPromises);
       }
 
+      // Kelly risk-free rate: the latest 3-month T-bill rate when available
+      if (this.tbill) {
+        const k = Object.keys(this.tbill).sort();
+        this.kellyRf = parseFloat(this.tbill[k[k.length - 1]].toFixed(4));
+      }
       // Compute Kelly from defaults
       this.computeKelly();
       this.runBacktest();
@@ -1934,6 +2008,32 @@ function labApp() {
         const r = await fetch(`data/etf_returns.json?v=${Date.now()}`);
         if (r.ok) this.etfData = await r.json();
       } catch (e) { /* optional */ }
+    },
+
+    async _loadTbill() {
+      try {
+        const r = await fetch(`data/tbill_monthly.json?v=${Date.now()}`);
+        if (r.ok) this.tbill = (await r.json()).rates || null;
+      } catch (e) { /* optional: falls back to a flat rate */ }
+    },
+    _rfAtMonth(ym) {
+      if (!this.tbill) return 0.004;
+      const v = this.tbill[String(ym).slice(0, 7)];
+      if (v != null) return v / 12;
+      const keys = Object.keys(this.tbill).sort();
+      const k = String(ym) < keys[0] ? keys[0] : keys[keys.length - 1];
+      return this.tbill[k] / 12;
+    },
+    // monthly risk-free returns aligned with `months` (YYYY-MM); carries the last known rate forward
+    _rfSeries(months) {
+      if (!this.tbill || !months || !months.length) return 0.004;
+      const keys = Object.keys(this.tbill).sort();
+      let last = this.tbill[keys[keys.length - 1]];
+      return months.map(m => {
+        const v = this.tbill[String(m).slice(0, 7)];
+        if (v != null) last = v;
+        return (v != null ? v : last) / 12;
+      });
     },
 
     async _loadSimData() {
@@ -2014,6 +2114,27 @@ function labApp() {
     hideTt() { _hideTt(); },
 
     // ── Portfolio helpers ──────────────────────────────────────────────────
+    _fmtPct1(v) { return _fp(v, 1); },
+    get calendarRows() {
+      const r = this.backtestResult;
+      if (!r || !r.months || !r.portfolio) return [];
+      const byYear = {};
+      r.months.forEach((m, i) => {
+        const y = String(m).slice(0, 4), mo = parseInt(String(m).slice(5, 7), 10) - 1;
+        const row = byYear[y] || (byYear[y] = { year: y, months: Array(12).fill(null), port: 1, bench: r.benchmark ? 1 : null, n: 0 });
+        const pr = r.portfolio.returns[i];
+        row.months[mo] = pr; row.port *= 1 + pr; row.n += 1;
+        if (row.bench != null) row.bench *= 1 + (r.benchmark.returns[i] ?? 0);
+      });
+      return Object.values(byYear).map(x => ({ ...x, port: x.port - 1, bench: x.bench == null ? null : x.bench - 1, partial: x.n < 12 }))
+        .sort((a, b) => b.year.localeCompare(a.year));
+    },
+    get tickerSuggestions() {
+      const out = new Map();
+      Object.entries(this.pricesData?.tickers || {}).forEach(([t, v]) => out.set(t, v?.name || t));
+      Object.values(this.etfData?.assets || {}).forEach(a => { const m = a.meta || {}; if (m.ticker && !out.has(m.ticker)) out.set(m.ticker, m.fund_name || m.ticker); });
+      return [...out.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    },
     get netExposure() {
       return this.portfolio.reduce((s, r) => s + (r.weight || 0), 0);
     },
@@ -2383,15 +2504,24 @@ function labApp() {
         ticker: r.ticker,
         weight: r.weight / 100,
       }));
-      const portResult = runBacktestEngine(holdings, tickerReturns, actualStart, end, this.rebalanceFreq);
+      const cashRf = (ym) => this._rfAtMonth(ym);
+      const spreadM = (Number(this.borrowSpread) || 0) / 100 / 12;
+      const portResult = runBacktestEngine(holdings, tickerReturns, actualStart, end, this.rebalanceFreq, cashRf, spreadM);
       if (!portResult) return;
 
       // Run benchmark backtest
       const benchHoldings = [{ ticker: this.benchmark, weight: 1 }];
       const benchResult = runBacktestEngine(benchHoldings, tickerReturns, actualStart, end, 'none');
+      // Stress tests look at historical crises, so they use the portfolio's whole common history,
+      // not just the FROM–TO window chosen for the backtest.
+      const fullStart = latestCommonStart || actualStart;
+      const fullPort = fullStart < actualStart ? runBacktestEngine(holdings, tickerReturns, fullStart, end, this.rebalanceFreq, cashRf, spreadM) : portResult;
+      const fullBench = fullStart < actualStart ? runBacktestEngine(benchHoldings, tickerReturns, fullStart, end, 'none') : benchResult;
+      this._stressBase = fullPort ? { months: fullPort.months, port: fullPort.returns, bench: fullBench ? fullBench.returns : null,
+                                      benchMonths: fullBench ? fullBench.months : [], first: fullPort.months[0], from: actualStart, to: end } : null;
 
-      // Risk-free rate (approximate from market_returns.json rates if available)
-      const rfMonthly = 0.004; // ~4.8% annual default
+      // Risk-free rate: historical 3-month T-bill per month (FRED TB3MS), 4.8%/yr if unavailable
+      const rfMonthly = this._rfSeries(portResult.months);
 
       // Compute metrics
       const portMetrics = computeMetrics(
@@ -2422,7 +2552,8 @@ function labApp() {
 
       // Update Kelly from backtest
       if (portMetrics?.cagr != null && portMetrics?.vol != null) {
-        this.kellyMu = parseFloat((portMetrics.cagr).toFixed(4));
+        // continuous Kelly needs the arithmetic drift μ, not the geometric CAGR g: μ ≈ g + ½σ²
+        this.kellyMu = parseFloat((portMetrics.cagr + 0.5 * portMetrics.vol ** 2).toFixed(4));
         this.kellySigma = parseFloat((portMetrics.vol).toFixed(4));
         this.computeKelly();
       }
@@ -2445,7 +2576,7 @@ function labApp() {
         series.push({ data: months.map((m, i) => [m, benchVami[i + 1]]), color: '#a1a1aa', label: this.benchmark, dash: '4,3' });
       }
       this.vamiChartSvg = _lineChart(series, {
-        logScale: true,
+        logScale: this.vamiLogScale,
         title: 'VAMI (base 1000)',
         yFmt: v => v >= 1000 ? (v/1000).toFixed(1)+'K' : v.toFixed(0),
         crosshairId: 'vami-crosshair',
@@ -2500,7 +2631,7 @@ function labApp() {
       const months = r.months;
       const W = this.rollingWindow;
       const metric = this.rollingMetric;
-      const rfMonthly = 0.004;
+      const rfAll = this._rfSeries(months);
 
       const data = [];
       const bData = [];
@@ -2518,8 +2649,9 @@ function labApp() {
             bVal = bWindow.reduce((p, r) => p * (1 + r), 1) - 1;
           }
         } else if (metric === 'Sharpe') {
-          val = _sharpe(window, rfMonthly);
-          if (bWindow) bVal = _sharpe(bWindow, rfMonthly);
+          const rfW = Array.isArray(rfAll) ? rfAll.slice(i - W, i) : rfAll;
+          val = _sharpe(window, rfW);
+          if (bWindow) bVal = _sharpe(bWindow, rfW);
         } else if (metric === 'Vol') {
           val = _std(window) * _sqrt12;
           if (bWindow) bVal = _std(bWindow) * _sqrt12;
@@ -2585,14 +2717,19 @@ function labApp() {
     _buildStressTests() {
       const r = this.backtestResult;
       if (!r) return;
+      const base = this._stressBase || { months: r.months, port: r.portfolio.returns, bench: r.benchmark ? r.benchmark.returns : null,
+                                         benchMonths: r.months, first: r.months[0], from: r.start, to: r.end };
       const portRets = {};
-      r.months.forEach((m, i) => portRets[m] = r.portfolio.returns[i]);
+      base.months.forEach((m, i) => portRets[m] = base.port[i]);
       const benchRets = {};
-      if (r.benchmark) r.months.forEach((m, i) => benchRets[m] = r.benchmark.returns[i]);
+      if (base.bench) base.benchMonths.forEach((m, i) => benchRets[m] = base.bench[i]);
+      const allMonths = base.months;
 
       this.stressResults = this.stressEvents.map(ev => {
-        const months = r.months.filter(m => m >= ev.start && m <= ev.end);
-        if (!months.length) return { event: ev.event, period: `${ev.start}–${ev.end}`, portDd: null, benchDd: null, portRet: null, benchRet: null, recovery: null };
+        const months = allMonths.filter(m => m >= ev.start && m <= ev.end);
+        const outside = ev.end < base.from || ev.start > base.to;
+        if (!months.length) return { event: ev.event, period: `${ev.start}–${ev.end}`, portDd: null, benchDd: null, portRet: null, benchRet: null, recovery: null,
+                                     note: ev.end < base.first ? `Before this portfolio's data starts (${base.first})` : 'No data in this window' };
 
         // Compound return over event window
         const portRet = months.reduce((p, m) => p * (1 + (portRets[m] ?? 0)), 1) - 1;
@@ -2614,7 +2751,7 @@ function labApp() {
         }
 
         // Recovery: months after event end until portfolio recovers
-        const postMonths = r.months.filter(m => m > ev.end);
+        const postMonths = allMonths.filter(m => m > ev.end);
         let recovery = null;
         let eq = 1 + portRet;
         for (let i = 0; i < postMonths.length; i++) {
@@ -2630,6 +2767,8 @@ function labApp() {
           portRet,
           benchRet,
           recovery,
+          note: (outside ? 'Outside the selected FROM–TO range; full history used' : '')
+                + (ev.start < base.first ? `${outside ? '; ' : ''}partial: data starts ${base.first}` : ''),
         };
       });
     },
@@ -2665,12 +2804,12 @@ function labApp() {
         { label: 'Sharpe',           portfolio: _fn(p.sharpe),         benchmark: b ? _fn(b.sharpe) : '—',         portfolioColor: p.sharpe > 1 ? 'var(--up)' : 'var(--text)', formula: 'mean(r−rf)/stdev(r−rf) × √12', formulaShort: 'μ_ex/σ_ex×√12' },
         { label: 'Sortino',          portfolio: _fn(p.sortino),        benchmark: b ? _fn(b.sortino) : '—',        portfolioColor: p.sortino > 1 ? 'var(--up)' : 'var(--text)', formula: 'mean(r−rf)/downsideDev × √12', formulaShort: 'μ_ex/σ_dn×√12' },
         { label: 'Calmar',           portfolio: _fn(p.calmar),         benchmark: b ? _fn(b.calmar) : '—',         portfolioColor: 'var(--text)', formula: 'CAGR / |MaxDD|', formulaShort: 'CAGR/|DD|' },
-        { label: 'Treynor',          portfolio: _fn(p.treynor),        benchmark: '—',                             portfolioColor: 'var(--text)', formula: '[mean(r−rf)×12] / Beta', formulaShort: 'μ_ex×12/β' },
+        { label: 'Treynor',          portfolio: _fn(p.treynor),        benchmark: '—',                             portfolioColor: 'var(--text)', formula: '(CAGR − rf) / Beta, rf = avg 3M T-bill', formulaShort: '(g−rf)/β' },
         { label: 'Active Return',    portfolio: _fp(p.activeRet),      benchmark: '—',                             portfolioColor: _retColor(p.activeRet), formula: 'mean(rₚ−rᵦ) × 12', formulaShort: 'μ(p−b)×12' },
         { label: 'Tracking Error',   portfolio: _fp(p.te, 1, false),   benchmark: '—',                             portfolioColor: 'var(--amber)', formula: 'stdev(rₚ−rᵦ) × √12', formulaShort: 'σ(p−b)×√12' },
         { label: 'Info Ratio',       portfolio: _fn(p.ir),             benchmark: '—',                             portfolioColor: p.ir > 0.5 ? 'var(--up)' : 'var(--text)', formula: 'Active Return / Tracking Error', formulaShort: 'AR/TE' },
         { label: 'Beta',             portfolio: _fn(p.beta),           benchmark: '1.00',                          portfolioColor: 'var(--text)', formula: 'cov(p−rf, b−rf) / var(b−rf)', formulaShort: 'cov/var' },
-        { label: 'Alpha (ann.)',     portfolio: _fp(p.alpha),          benchmark: '—',                             portfolioColor: _retColor(p.alpha), formula: '[mean(rₚ−rf) − β×mean(rᵦ−rf)] × 12', formulaShort: 'μ_ex−β×μ_b_ex' },
+        { label: 'Alpha (ann.)',     portfolio: _fp(p.alpha),          benchmark: '—',                             portfolioColor: _retColor(p.alpha), formula: '(CAGRₚ − rf) − β × (CAGRᵦ − rf), rf = avg 3M T-bill', formulaShort: '(gₚ−rf)−β(gᵦ−rf)' },
         { label: 'R²',               portfolio: _fn(p.r2),             benchmark: '—',                             portfolioColor: 'var(--text)', formula: 'corr(rₚ, rᵦ)²', formulaShort: 'ρ²' },
         { label: 'Correlation',      portfolio: _fn(p.corr),           benchmark: '—',                             portfolioColor: 'var(--text)', formula: 'corr(rₚ, rᵦ)', formulaShort: 'ρ(p,b)' },
         { label: 'Skewness',         portfolio: _fn(p.skew),           benchmark: b ? _fn(b.skew) : '—',           portfolioColor: 'var(--text)', formula: 'E[(r−μ)³]/σ³', formulaShort: 'E[(r−μ)³]/σ³' },
@@ -2694,8 +2833,10 @@ function labApp() {
         { label: 'Sharpe',         portfolio: _fn(p.sharpe),          benchmark: b ? _fn(b.sharpe) : '—',         portfolioColor: p.sharpe > 1 ? 'var(--up)' : 'var(--text)', formula: 'mean(r−rf)/σ × √12' },
         { label: 'Sortino',        portfolio: _fn(p.sortino),         benchmark: b ? _fn(b.sortino) : '—',        portfolioColor: p.sortino > 1 ? 'var(--up)' : 'var(--text)', formula: 'mean(r−rf)/σ_dn × √12' },
         { label: 'Std Dev',        portfolio: _fp(p.vol, 1, false),   benchmark: b ? _fp(b.vol, 1, false) : '—',  portfolioColor: 'var(--amber)', formula: 'stdev(rₜ) × √12' },
-        { label: 'Mean Return',    portfolio: _fp(p.cagr, 1),         benchmark: b ? _fp(b.cagr, 1) : '—',        portfolioColor: _retColor(p.cagr), formula: 'CAGR' },
+        { label: 'Mean Return',    portfolio: _fp(p.meanAnn, 1),      benchmark: b ? _fp(b.meanAnn, 1) : '—',     portfolioColor: _retColor(p.meanAnn), formula: 'mean(r) × 12 (arithmetic)' },
+        { label: 'CAGR',           portfolio: _fp(p.cagr, 1),         benchmark: b ? _fp(b.cagr, 1) : '—',        portfolioColor: _retColor(p.cagr), formula: '(end/start)^(12/n) − 1' },
         { label: '% Positive',     portfolio: _fp(p.pctPos, 0, false), benchmark: b ? _fp(b.pctPos, 0, false) : '—', portfolioColor: 'var(--text)', formula: 'count(r>0)/N' },
+        { label: 'Risk-free (avg)', portfolio: _fp(p.rfAnn, 2, false), benchmark: b ? _fp(b.rfAnn, 2, false) : '—', portfolioColor: 'var(--text-2)', formula: this.tbill ? 'mean of monthly 3M T-bill rates (FRED TB3MS) over the window' : 'flat 4.8%/yr (T-bill data unavailable)' },
       ];
     },
 
@@ -2705,7 +2846,7 @@ function labApp() {
       const p = r.portfolio;
       return [
         { label: 'Beta',           value: _fn(p.beta),       color: 'var(--text)',  formula: 'cov(p−rf, b−rf)/var(b−rf)', formulaShort: 'cov/var' },
-        { label: 'Alpha (ann.)',   value: _fp(p.alpha),      color: _retColor(p.alpha), formula: '[μ_p−rf − β(μ_b−rf)] × 12', formulaShort: 'μ_ex−β×μ_b_ex' },
+        { label: 'Alpha (ann.)',   value: _fp(p.alpha),      color: _retColor(p.alpha), formula: '(CAGRₚ − rf) − β × (CAGRᵦ − rf)', formulaShort: '(gₚ−rf)−β(gᵦ−rf)' },
         { label: 'Correlation',    value: _fn(p.corr),       color: 'var(--text)',  formula: 'corr(rₚ, rᵦ)', formulaShort: 'ρ(p,b)' },
         { label: 'R²',             value: _fn(p.r2),         color: 'var(--text)',  formula: 'corr(rₚ, rᵦ)²', formulaShort: 'ρ²' },
         { label: 'Active Return',  value: _fp(p.activeRet),  color: _retColor(p.activeRet), formula: 'mean(rₚ−rᵦ) × 12', formulaShort: 'μ(p−b)×12' },
@@ -2723,20 +2864,27 @@ function labApp() {
       const addRow = (label, equity, color) => {
         const dd = _maxDd(equity);
         const ulcer = _ulcer(equity);
-        let peak = equity[0], peakDate = null, troughDate = null, recoveryDate = null;
-        let worstDd = 0, troughIdx = 0;
+        // equity[i] is the value after months[i - 1]; equity[0] is the starting value
         const months = r.months;
+        const dateAt = (i) => (i > 0 ? months[i - 1] : months[0]);
+        let runPeak = equity[0], runPeakIdx = 0;
+        let worstDd = 0, troughIdx = 0, peakIdx = 0;
         for (let i = 1; i < equity.length; i++) {
-          if (equity[i] > peak) { peak = equity[i]; peakDate = months[i - 1]; }
-          const d = equity[i] / peak - 1;
-          if (d < worstDd) { worstDd = d; troughDate = months[i - 1]; troughIdx = i; }
+          if (equity[i] > runPeak) { runPeak = equity[i]; runPeakIdx = i; }
+          const d = equity[i] / runPeak - 1;
+          // the worst drawdown is measured from the running peak that came before it
+          if (d < worstDd) { worstDd = d; troughIdx = i; peakIdx = runPeakIdx; }
         }
-        // Recovery
+        const peakVal = equity[peakIdx];
+        let recoveryIdx = null;
         for (let i = troughIdx + 1; i < equity.length; i++) {
-          if (equity[i] >= peak) { recoveryDate = months[i - 1]; break; }
+          if (equity[i] >= peakVal) { recoveryIdx = i; break; }
         }
-        const months2recover = (peakDate && troughDate && recoveryDate)
-          ? r.months.indexOf(recoveryDate) - r.months.indexOf(peakDate) : null;
+        const peakDate = worstDd < 0 ? dateAt(peakIdx) : null;
+        const troughDate = worstDd < 0 ? dateAt(troughIdx) : null;
+        const recoveryDate = recoveryIdx != null ? dateAt(recoveryIdx) : null;
+        // peak to recovery, or peak to trough while still under water
+        const months2recover = worstDd < 0 ? (recoveryIdx != null ? recoveryIdx - peakIdx : troughIdx - peakIdx) : null;
         const currentDd = equity.length > 1 ? equity[equity.length - 1] / Math.max(...equity) - 1 : null;
         rows.push({ label, color, maxDd: worstDd, peakDate, troughDate, recoveryDate, months: months2recover, ulcer, currentDd });
       };
@@ -2803,7 +2951,6 @@ function labApp() {
         const benchRets = r.benchmark?.returns;
         const window = rets.slice(monthIdx - W, monthIdx);
         const bWindow = benchRets?.slice(monthIdx - W, monthIdx);
-        const rfMonthly = 0.004;
         const metric = this.rollingMetric;
         let val, bVal;
         if (metric === 'Return') {
@@ -2813,8 +2960,10 @@ function labApp() {
             bVal = bWindow.reduce((p, r) => p * (1 + r), 1) - 1;
           }
         } else if (metric === 'Sharpe') {
-          val = _sharpe(window, rfMonthly);
-          if (bWindow) bVal = _sharpe(bWindow, rfMonthly);
+          const rfAllH = this._rfSeries(r.months);
+          const rfW = Array.isArray(rfAllH) ? rfAllH.slice(monthIdx - W, monthIdx) : rfAllH;
+          val = _sharpe(window, rfW);
+          if (bWindow) bVal = _sharpe(bWindow, rfW);
         } else if (metric === 'Vol') {
           val = _std(window) * _sqrt12;
           if (bWindow) bVal = _std(bWindow) * _sqrt12;
@@ -2970,11 +3119,18 @@ function labApp() {
       // Histogram of terminal wealth
       const terminal = mc.terminal;
       const min = terminal[0], max = terminal[terminal.length - 1];
+      const money = (v) => v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? '$' + (v / 1e3).toFixed(0) + 'K' : '$' + v.toFixed(0);
+      if (!(max > min)) {
+        // every path ends at the same value (for example all depleted to $0): one bar, one label
+        this.mcHistSvg = _barChart([{ label: `${money(min)} · all ${terminal.length} paths`, count: terminal.length }], { W: 800, H: 140 });
+        return;
+      }
       const nBins = 30;
-      const step = (max - min) / nBins || 1;
+      const step = (max - min) / nBins;
       const bins = Array.from({ length: nBins }, (_, i) => ({
-        label: '$' + ((min + i * step) / 1000).toFixed(0) + 'K',
-        count: terminal.filter(v => v >= min + i * step && v < min + (i + 1) * step).length,
+        label: money(min + i * step),
+        // the last bin is closed so the maximum path is counted
+        count: terminal.filter(v => v >= min + i * step && (i === nBins - 1 ? v <= max : v < min + (i + 1) * step)).length,
       }));
       this.mcHistSvg = _barChart(bins, { W: 800, H: 140 });
     },
@@ -3049,7 +3205,7 @@ function labApp() {
       const chartW = W - PL - PR, chartH = H - PT - PB;
 
       const data = k.curveData;
-      const maxF = 2.5;
+      const maxF = k.maxF || 2.5;
       const allG = data.map(d => d.growth);
       const allV = data.map(d => d.vol);
       const minG = Math.min(...allG), maxG = Math.max(...allG);
@@ -3063,15 +3219,20 @@ function labApp() {
 
       // Grid
       let grid = '';
-      for (let v = -0.10; v <= 0.20; v += 0.05) {
+      const yTop = yMin + yRange + Math.abs(yMin);
+      const rawStep = (yTop - yMin) / 6;
+      const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+      const yStep = [1, 2, 2.5, 5, 10].map(m => m * mag).find(m => m >= rawStep) || rawStep;
+      for (let v = Math.ceil(yMin / yStep) * yStep; v <= yTop + 1e-9; v += yStep) {
         const y = yS(v);
         const isZero = Math.abs(v) < 1e-9; // float-accumulated loop never hits exactly 0
         grid += `<line x1="${PL}" y1="${y.toFixed(1)}" x2="${W-PR}" y2="${y.toFixed(1)}" stroke="${isZero ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.04)'}" stroke-width="${isZero ? 1.5 : 1}"/>`;
-        grid += `<text x="${PL-4}" y="${(y+3.5).toFixed(1)}" text-anchor="end" style="font-size:9px;fill:#52525b;font-family:ui-monospace,Menlo,Consolas,monospace">${(v*100).toFixed(0)}%</text>`;
+        grid += `<text x="${PL-4}" y="${(y+3.5).toFixed(1)}" text-anchor="end" style="font-size:9px;fill:#52525b;font-family:ui-monospace,Menlo,Consolas,monospace">${(isZero ? 0 : v*100).toFixed(yStep < 0.01 ? 1 : 0)}%</text>`;
       }
       // X labels
       let xLabels = '';
-      for (let f = 0; f <= 2.5; f += 0.5) {
+      const xStep = maxF <= 3 ? 0.5 : maxF <= 6 ? 1 : 2;
+      for (let f = 0; f <= maxF + 1e-9; f += xStep) {
         const x = xS(f);
         xLabels += `<text x="${x.toFixed(1)}" y="${H-8}" text-anchor="middle" style="font-size:9px;fill:#52525b;font-family:ui-monospace,Menlo,Consolas,monospace">${f.toFixed(1)}x</text>`;
       }
@@ -3082,16 +3243,16 @@ function labApp() {
       const vPath = data.map((d, i) => `${i === 0 ? 'M' : 'L'}${xS(d.f).toFixed(1)},${yS(d.vol).toFixed(1)}`).join(' ');
 
       // Markers
-      const fStar = Math.min(k.fStar, maxF);
-      const halfF = fStar / 2;
-      const xFull = xS(fStar), xHalf = xS(halfF);
-      const yFull = yS(k.gStar), yHalf = yS(k.curveData.find(d => Math.abs(d.f - halfF) < 0.03)?.growth ?? k.gStar * 0.9);
+      // ½f* is half of the true f*, not half of an axis cap
+      const fStar = Math.max(0, Math.min(k.fStar, maxF));
+      const halfF = Math.max(0, k.fStar / 2);
+      const xFull = xS(fStar), xHalf = xS(Math.min(halfF, maxF));
 
       const markers = `
         <line x1="${xFull.toFixed(1)}" y1="${PT}" x2="${xFull.toFixed(1)}" y2="${H-PB}" stroke="#22d3ee" stroke-width="1" stroke-dasharray="4,3" opacity="0.6"/>
-        <text x="${(xFull+3).toFixed(1)}" y="${(PT+12).toFixed(1)}" style="font-size:8px;fill:#22d3ee;font-family:ui-monospace,Menlo,Consolas,monospace">f*=${fStar.toFixed(2)}x</text>
+        <text x="${(xFull+3).toFixed(1)}" y="${(PT+12).toFixed(1)}" style="font-size:8px;fill:#22d3ee;font-family:ui-monospace,Menlo,Consolas,monospace">f*=${k.fStar.toFixed(2)}x</text>
         <line x1="${xHalf.toFixed(1)}" y1="${PT}" x2="${xHalf.toFixed(1)}" y2="${H-PB}" stroke="#34d399" stroke-width="1" stroke-dasharray="4,3" opacity="0.6"/>
-        <text x="${(xHalf+3).toFixed(1)}" y="${(PT+24).toFixed(1)}" style="font-size:8px;fill:#34d399;font-family:ui-monospace,Menlo,Consolas,monospace">½f*</text>
+        <text x="${(xHalf+3).toFixed(1)}" y="${(PT+24).toFixed(1)}" style="font-size:8px;fill:#34d399;font-family:ui-monospace,Menlo,Consolas,monospace">½f*=${halfF.toFixed(2)}x</text>
       `;
 
       const legend = `
@@ -3112,7 +3273,7 @@ function labApp() {
       const clampedX = Math.max(55, Math.min(700 - 20, mouseX));
       const pct = (clampedX - 55) / (700 - 55 - 20);
       
-      const maxF = 2.5;
+      const maxF = k.maxF || 2.5;
       const fVal = pct * maxF;
       if (fVal >= 0 && fVal <= maxF) {
         const curve = k.curveData;

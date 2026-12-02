@@ -256,6 +256,10 @@ jobs:
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
 
+      - name: Fetch 3-month T-bill rates (Portfolio Lab risk-free rate)
+        run: python scripts/fetch_tbill.py --out docs/data/tbill_monthly.json
+        continue-on-error: true
+
       - name: Build markets.json + sim_underlyings.json
         if: steps.scope.outputs.full_build == 'true' || steps.cache_conviction.outputs.cache-hit != 'true'
         run: python -m markets.build --source data/markets --output docs/data

@@ -213,9 +213,9 @@
               :class="activeTab === 'pricelog' ? 'tab-active' : ''"
               class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase text-xs transition shrink-0"
               :style="activeTab === 'pricelog' ? '' : 'color: var(--text-2); border-color: var(--border)'"
-              @mouseenter="showTt($event, 'Price Log - daily OHLC history for every tracked ticker')"
+              @mouseenter="showTt($event, 'Price Log - daily closing history for every tracked ticker')"
               @mouseleave="hideTt()"
-              @focus="showTt($event, 'Price Log - daily OHLC history for every tracked ticker')"
+              @focus="showTt($event, 'Price Log - daily closing history for every tracked ticker')"
               @blur="hideTt()">
         Price Log
       </button>
@@ -248,6 +248,16 @@
               @focus="showTt($event, 'Drawdown Studio - underwater curves and recovery stats')"
               @blur="hideTt()">
         Drawdowns
+      </button>
+      <button data-markets-tab="events" @click="setMarketsTab('events')"
+              :class="activeTab === 'events' ? 'tab-active' : ''"
+              class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase text-xs transition shrink-0"
+              :style="activeTab === 'events' ? '' : 'color: var(--text-2); border-color: var(--border)'"
+              @mouseenter="showTt($event, 'Event Study - each asset through a named crisis: drawdown, recovery and forward returns')"
+              @mouseleave="hideTt()"
+              @focus="showTt($event, 'Event Study - each asset through a named crisis: drawdown, recovery and forward returns')"
+              @blur="hideTt()">
+        Event Study
       </button>
       <button data-markets-tab="holdingperiod" @click="setMarketsTab('holdingperiod')"
               :class="activeTab === 'holdingperiod' ? 'tab-active' : ''"
@@ -435,19 +445,20 @@
       <!-- Matrix header note -->
       <div class="flex items-center justify-between mb-2">
         <div class="text-xs" style="color: var(--text-3)">
-          Annual price returns. Click any cell for monthly breakdown.
+          Annual price returns. Click any cell for its monthly breakdown.
+          <span x-show="activeCcy !== 'Local'"> · ~ = converted from the local currency at monthly FX rates (approximate); blank where no FX history exists yet.</span>
           <span x-show="colorMode === 'zscore'" style="color: var(--amber)"> · Z-score mode: color = how unusual vs own history</span>
         </div>
         <!-- Color legend - changes by mode -->
         <div class="flex items-center gap-1 text-[10px] font-mono" style="color: var(--text-3)">
           <template x-if="colorMode === 'return'">
             <div class="flex items-center gap-1">
-              <span :style="`background:${cellColor(-0.40)};width:12px;height:12px;display:inline-block;border-radius:2px;`"></span><span>&lt;−30%</span>
-              <span :style="`background:${cellColor(-0.20)};width:12px;height:12px;display:inline-block;border-radius:2px;margin-left:3px;`"></span><span>−10%</span>
-              <span :style="`background:${cellColor(-0.05)};width:12px;height:12px;display:inline-block;border-radius:2px;margin-left:3px;`"></span><span>0%</span>
-              <span :style="`background:${cellColor(0.05)};width:12px;height:12px;display:inline-block;border-radius:2px;margin-left:3px;`"></span><span>+10%</span>
-              <span :style="`background:${cellColor(0.20)};width:12px;height:12px;display:inline-block;border-radius:2px;margin-left:3px;`"></span><span>+30%</span>
-              <span :style="`background:${cellColor(0.40)};width:12px;height:12px;display:inline-block;border-radius:2px;margin-left:3px;`"></span><span>&gt;+30%</span>
+              <span :style="`background:${cellColor(-0.40)};width:12px;height:12px;display:inline-block;border-radius:2px;`"></span><span>≤−30%</span>
+              <span :style="`background:${cellColor(-0.20)};width:12px;height:12px;display:inline-block;border-radius:2px;margin-left:3px;`"></span><span>−30 to −10</span>
+              <span :style="`background:${cellColor(-0.05)};width:12px;height:12px;display:inline-block;border-radius:2px;margin-left:3px;`"></span><span>−10 to 0</span>
+              <span :style="`background:${cellColor(0.05)};width:12px;height:12px;display:inline-block;border-radius:2px;margin-left:3px;`"></span><span>0 to +10</span>
+              <span :style="`background:${cellColor(0.20)};width:12px;height:12px;display:inline-block;border-radius:2px;margin-left:3px;`"></span><span>+10 to +30</span>
+              <span :style="`background:${cellColor(0.40)};width:12px;height:12px;display:inline-block;border-radius:2px;margin-left:3px;`"></span><span>≥+30%</span>
             </div>
           </template>
           <template x-if="colorMode === 'zscore'">
@@ -509,7 +520,7 @@
                   <!-- Sticky name cell -->
                   <td class="matrix-sticky-col matrix-name-cell" style="border-bottom: 1px solid rgba(255,255,255,0.03);">
                     <div class="flex items-center gap-1.5">
-                      <span class="text-xs font-medium truncate cursor-pointer hover:text-cyan-300 transition"
+                      <span class="text-xs font-medium truncate whitespace-nowrap cursor-pointer hover:text-cyan-300 transition" :title="asset.meta.name"
                             :style="selectedAsset === asset.key ? 'color: var(--cyan)' : 'color: var(--text)'"
                             @click.stop="selectedAsset = selectedAsset === asset.key ? null : asset.key; if (selectedAsset) { $nextTick(() => _trcInit(selectedAsset)); }"
                             x-text="asset.meta.name"></span>
@@ -532,37 +543,36 @@
                     </td>
                   </template>
                 </tr>
-                <!-- Monthly drilldown row - spans full width -->
-                <tr x-show="expandedCell && expandedCell.assetKey === asset.key" x-transition.opacity>
-                  <td class="matrix-sticky-col" style="padding: 4px 8px; background: rgba(34,211,238,0.04); border-right: 1px solid var(--border-2); border-bottom: 1px solid rgba(34,211,238,0.15); vertical-align: middle;">
-                    <div class="label" style="font-size:9px; color: var(--cyan)" x-text="expandedCell ? expandedCell.year + ' monthly' : ''"></div>
-                    <button @click="expandedCell = null" class="label hover:text-zinc-300 transition" style="font-size:9px; margin-top:2px;">✕</button>
-                  </td>
-                  <td :colspan="matrixYears.length" style="background: rgba(34,211,238,0.04); border-bottom: 1px solid rgba(34,211,238,0.15); padding: 4px 8px;">
-                    <div class="flex gap-1 flex-wrap">
-                      <template x-for="(mr, mi) in (expandedCell && expandedCell.assetKey === asset.key ? getMonthlyReturns(asset.key, expandedCell.year) : [])" :key="mi">
-                        <div class="flex flex-col items-center gap-0.5">
-                          <div class="text-[8px] font-mono" style="color: var(--text-3)" x-text="mr.month"></div>
-                          <div class="text-[9px] font-mono text-center"
-                               :class="mr.partial ? 'matrix-cell-partial' : ''"
-                               :title="mr.partial ? 'Partial month — data ends mid-month' : ''"
-                               style="width: 38px; padding: 2px 0; border-radius: 3px;"
-                               :style="`background: ${cellColor(mr.ret)}; color: ${cellTextColor(mr.ret)};`"
-                               @mouseenter="showMonthTt($event, asset, expandedCell.year, mr, mi)"
-                               @mouseleave="hideTt()"
-                               x-text="mr.ret !== null ? (mr.ret >= 0 ? '+' : '') + (mr.ret * 100).toFixed(1) + '%' : '—'">
-                          </div>
-                        </div>
-                      </template>
-                    </div>
-                  </td>
-                </tr>
               </template>
             </tbody>
           </template>
         </table>
       </div>
 
+
+      <!-- Monthly breakdown for a clicked matrix cell (modal: a loop of table rows can only render one row per asset) -->
+      <template x-if="expandedCell">
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.65)" @click.self="expandedCell = null" @keydown.escape.window="expandedCell = null">
+          <div class="rounded-lg border w-full max-w-3xl" style="background: var(--surface); border-color: var(--border-2)">
+            <div class="flex items-center justify-between px-4 py-3" style="border-bottom: 1px solid var(--border)">
+              <div>
+                <span class="text-sm font-medium" style="color: var(--cyan)" x-text="(returnsData?.assets?.[expandedCell.assetKey]?.meta?.name || expandedCell.assetKey) + ' · ' + expandedCell.year"></span>
+                <span class="text-[11px] ml-2" style="color: var(--text-3)" x-text="'Monthly price returns' + (activeCcy !== 'Local' ? ' in ' + activeCcy : ' (local currency)') + ' · year ' + cellText(getCellData(expandedCell.assetKey, expandedCell.year), expandedCell.assetKey, expandedCell.year)"></span>
+              </div>
+              <button @click="expandedCell = null" class="text-xs px-2.5 py-1 rounded border" style="border-color: var(--border-2); color: var(--text-2)">Close ✕</button>
+            </div>
+            <div class="p-4 grid grid-cols-4 sm:grid-cols-6 gap-2">
+              <template x-for="(mr, mi) in getMonthlyReturns(expandedCell.assetKey, expandedCell.year)" :key="mi">
+                <div class="rounded p-2 text-center" :style="`background: ${mr.ret != null ? cellColor(mr.ret) : 'var(--surface-2)'}; color: ${mr.ret != null ? cellTextColor(mr.ret) : 'var(--text-3)'}`"
+                     :title="mr.partial ? 'Partial month - data ends mid-month' : ''">
+                  <div class="text-[10px] font-mono opacity-80" x-text="mr.month + (mr.partial ? '*' : '')"></div>
+                  <div class="text-sm font-mono font-medium" x-text="mr.ret !== null ? fmtSignedPctClean(mr.ret, 1) : '—'"></div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </template>
 
       <!-- ─── ASSET DETAIL PANEL ─────────────────────────────────────── -->
       <div x-show="selectedAsset" x-transition.opacity class="mt-6 rounded-lg border overflow-hidden" style="background: var(--surface); border-color: var(--border)">
@@ -866,12 +876,16 @@
 
     </div><!-- /matrix content -->
 
+  </div><!-- /matrix tab -->
+
+  <!-- ═══ EVENT STUDY (own tab) ═══ -->
+  <div x-show="activeTab === 'events'">
     <!-- §6 Event Study - pick an event → table of each asset's drawdown, recovery, 1Y-forward return -->
-    <div class="mt-8">
+    <div>
       <div class="flex flex-wrap items-center gap-3 mb-4">
         <h2 class="text-sm font-medium" style="color: var(--cyan)">EVENT STUDY</h2>
         <span class="label">Pick a crisis event → see each asset's drawdown, recovery time, and 1Y-forward return</span>
-        <select x-model="eventStudyEvent"
+        <select x-model.number="eventStudyEvent"
                 class="ml-auto bg-transparent border rounded px-2 py-1 text-xs max-w-full"
                 style="border-color: var(--border-2); color: var(--text)">
           <template x-for="ev in eventStudyEvents" :key="ev.year">
@@ -885,10 +899,10 @@
             <tr style="border-bottom: 1px solid var(--border)">
               <th class="text-left px-3 py-2 label sticky left-0" style="background:#050505;min-width:160px">Asset</th>
               <th class="text-right px-3 py-2 label"
-                  @mouseenter="showTt($event, 'Max drawdown from Jan of the event year to 12 months later')"
+                  @mouseenter="showTt($event, 'Deepest peak-to-trough fall between Jan of the event year and 12 months later')"
                   @mouseleave="hideTt()">Event DD</th>
               <th class="text-right px-3 py-2 label"
-                  @mouseenter="showTt($event, 'Months from peak to recovery after the event')"
+                  @mouseenter="showTt($event, 'Months from that pre-fall peak until the price is back at the peak')"
                   @mouseleave="hideTt()">Recovery</th>
               <th class="text-right px-3 py-2 label"
                   @mouseenter="showTt($event, '1-year forward return starting from Jan of the event year')"
@@ -910,7 +924,8 @@
                 <td class="px-3 py-2 text-right num font-mono font-medium" style="color: var(--down)"
                     x-text="row.eventDd !== null ? (row.eventDd * 100).toFixed(1) + '%' : '—'"></td>
                 <td class="px-3 py-2 text-right num font-mono" style="color: var(--amber)"
-                    x-text="row.recoveryMonths !== null ? row.recoveryMonths + 'm' : '—'"></td>
+                    :title="row.peakYm ? `peak ${row.peakYm} → trough ${row.troughYm}` : ''"
+                    x-text="row.eventDd === 0 ? 'no fall' : row.recoveryMonths !== null ? row.recoveryMonths + 'm' : 'not yet'"></td>
                 <td class="px-3 py-2 text-right num font-mono font-medium"
                     :style="`color: ${(row.fwd1y || 0) >= 0 ? 'var(--up)' : 'var(--down)'}`"
                     x-text="row.fwd1y !== null ? ((row.fwd1y >= 0 ? '+' : '') + (row.fwd1y * 100).toFixed(1) + '%') : '—'"></td>
@@ -924,7 +939,7 @@
       </div>
     </div>
 
-  </div><!-- /matrix tab -->
+  </div><!-- /events tab -->
 
 
   <!-- ═══════════════════════════════════════════════════════════════════ -->
@@ -974,20 +989,20 @@
       <!-- Heatmap-style cards grid -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 mb-6">
         <template x-for="s in filteredSeries" :key="s.symbol">
-          <div @click="selected = selected?.symbol === s.symbol ? null : s"
+          <div @click="selected = selected?.symbol === s.symbol ? null : s; if (selected) $nextTick(() => $refs.priceLogPanel && $refs.priceLogPanel.scrollIntoView({ behavior: 'smooth', block: 'start' }))"
                class="rounded-lg border cursor-pointer transition-all hover:border-zinc-600"
                :class="selected?.symbol === s.symbol ? 'border-cyan-500/30' : ''"
                style="background: var(--surface); border-color: var(--border)">
             <div class="px-3 py-2.5">
               <div class="flex items-center justify-between mb-0.5">
-                <div class="font-mono font-medium text-xs" x-text="s.symbol"></div>
-                <div class="label text-[9px]" x-text="s.kind"></div>
+                <div class="font-mono font-medium text-xs" x-text="displaySymbol(s)"></div>
+                <div class="label text-[9px]" x-text="seriesKind(s)"></div>
               </div>
               <div class="label mb-2" x-text="s.label" style="font-size: 9px; text-transform: none; color: var(--text-3)"></div>
               <!-- §5.2 De-noised card: price + day% + thin neutral 30-day line (no micro-bars) -->
               <div class="flex items-baseline gap-2 mb-2">
                 <div class="text-lg font-medium num font-mono" x-text="fmtClose(s.stats?.close_today)"></div>
-                <div class="text-xs num font-mono font-medium" :style="`color: ${pctColor(s.stats?.day_pct)}`" x-text="fmtPct(s.stats?.day_pct)"></div>
+                <div class="text-xs num font-mono font-medium" :style="`color: ${pctColor(s.stats?.day_pct)}`" x-text="fmtChg(s, s.stats?.day_pct)"></div>
               </div>
               <!-- Thin neutral 30-day sparkline (no color, just shape) -->
               <div style="height: 20px; position: relative; overflow: hidden;">
@@ -1006,9 +1021,9 @@
                 </svg>
               </div>
               <div class="flex gap-4 mt-1 text-[10px] num font-mono" style="color: var(--text-3)">
-                <span>7d: <span :style="`color: ${pctColor(s.stats?.week_pct)}`" x-text="fmtPct(s.stats?.week_pct)"></span></span>
-                <span>1m: <span :style="`color: ${pctColor(s.stats?.month_pct)}`" x-text="fmtPct(s.stats?.month_pct)"></span></span>
-                <span>YTD: <span :style="`color: ${pctColor(s.stats?.ytd_pct)}`" x-text="fmtPct(s.stats?.ytd_pct)"></span></span>
+                <span>7d: <span :style="`color: ${pctColor(s.stats?.week_pct)}`" x-text="fmtChg(s, s.stats?.week_pct)"></span></span>
+                <span>1m: <span :style="`color: ${pctColor(s.stats?.month_pct)}`" x-text="fmtChg(s, s.stats?.month_pct)"></span></span>
+                <span>YTD: <span :style="`color: ${pctColor(s.stats?.ytd_pct)}`" x-text="fmtChg(s, s.stats?.ytd_pct)"></span></span>
               </div>
             </div>
           </div>
@@ -1016,15 +1031,15 @@
       </section>
 
       <!-- PRICE LOG detail panel -->
-      <div x-show="selected" x-transition class="rounded-lg border mb-6" style="background: var(--surface); border-color: var(--border)">
+      <div x-show="selected" x-ref="priceLogPanel" x-transition class="rounded-lg border mb-6" style="background: var(--surface); border-color: var(--border); scroll-margin-top: 12px">
         <div class="px-3 py-2 flex items-center justify-between" style="border-bottom: 1px solid var(--border)">
-          <div class="label-cyan label" x-text="`PRICE LOG · ${selected?.symbol} · ${selected?.label}`"></div>
+          <div class="label-cyan label" x-text="`PRICE LOG · ${selected ? displaySymbol(selected) : ''} · ${selected?.label} · daily closes`"></div>
           <button @click="selected = null" class="label hover:text-zinc-300 transition text-[10px]">✕ close</button>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-px" style="border-bottom: 1px solid var(--border); background: var(--border)">
           <template x-for="k in selectedKpis" :key="k.label">
             <div class="px-3 py-2 text-center" style="background: var(--surface)">
-              <div class="label" x-text="k.label"></div>
+              <div class="label" x-text="k.label" :title="k.tip || ''"></div>
               <div class="text-sm num font-mono" :style="`color: ${k.color}`" x-text="k.value"></div>
             </div>
           </template>
@@ -1035,9 +1050,9 @@
               <tr style="border-bottom: 1px solid var(--border)">
                 <th class="text-center px-3 py-1.5">Date</th>
                 <th class="text-center px-3 py-1.5">Close</th>
-                <th class="text-center px-3 py-1.5">Day %</th>
+                <th class="text-center px-3 py-1.5" x-text="isRateSeries(selected) ? 'Day (bps)' : 'Day %'"></th>
                 <th class="text-center px-3 py-1.5">Streak</th>
-                <th class="text-center px-3 py-1.5">Percentile</th>
+                <th class="text-center px-3 py-1.5" title="Share of all observed daily closes below this close">All-time %-ile</th>
               </tr>
             </thead>
             <tbody>
@@ -1045,7 +1060,7 @@
                 <tr class="row-hover" style="border-bottom: 1px solid rgba(255,255,255,0.02)">
                   <td class="px-3 py-1 text-center font-mono" style="color: var(--text-2)" x-text="row.d"></td>
                   <td class="px-3 py-1 text-center num font-mono" x-text="fmtClose(row.close)"></td>
-                  <td class="px-3 py-1 text-center num font-mono" :style="`color: ${pctColor(row.pct)}`" x-text="fmtPct(row.pct)"></td>
+                  <td class="px-3 py-1 text-center num font-mono" :style="`color: ${pctColor(row.pct)}`" x-text="isRateSeries(selected) ? (row.pct == null ? '—' : ((v) => (v > 0 ? '+' : '') + v.toFixed(0) + ' bps')(Math.abs(row.close * row.pct / (1 + row.pct) * 100) < 0.5 ? 0 : row.close * row.pct / (1 + row.pct) * 100)) : fmtPct(row.pct)"></td>
                   <td class="px-3 py-1 text-center num font-mono text-[10px]" :style="`color: ${streakColor(row.streak)}`" x-text="fmtStreak(row.streak)"></td>
                   <td class="px-3 py-1 text-center">
                     <div class="flex items-center justify-center gap-1.5">
@@ -1170,7 +1185,7 @@
                   <template x-for="yr in yieldYears" :key="yr">
                     <td class="text-center">
                       <div class="matrix-cell"
-                           :style="`background: ${yieldCellColor(getYieldValue(s.key, yr))}; color: ${yieldCellTextColor(getYieldValue(s.key, yr))};`"
+                           :style="`background: ${yieldCellColor(getYieldValue(s.key, yr), s.key)}; color: ${yieldCellTextColor(getYieldValue(s.key, yr), s.key)};`"
                            @mouseenter="showTt($event, `${s.name}\n${yr}: ${getYieldValue(s.key, yr) !== null ? getYieldValue(s.key, yr).toFixed(2) + '%' : 'no data'}`)"
                            @mouseleave="hideTt()"
                            x-text="getYieldValue(s.key, yr) !== null ? getYieldValue(s.key, yr).toFixed(1) : ''">
@@ -1207,7 +1222,15 @@
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 class="text-sm font-medium" style="color: var(--cyan)">PERIODIC TABLE OF RETURNS</h2>
-          <div class="text-xs mt-0.5" style="color: var(--text-3)">Each column = a year. Assets stacked best → worst. Color = asset identity.</div>
+          <div class="text-xs mt-0.5" style="color: var(--text-3)">Each column = a year. Assets stacked best → worst. Color = asset identity. Hover a tile for the full name.
+            <span x-text="activeCcy === 'Local' ? 'Price returns in each asset\'s local currency.' : `Price returns in ${activeCcy} (converted at monthly FX; approximate).`"></span></div>
+          <div class="flex gap-1 mt-1.5">
+            <template x-for="c in ['Local','USD']" :key="c">
+              <button @click="activeCcy = c" :class="activeCcy === c ? 'tab-active' : ''"
+                      class="px-2 py-0.5 rounded border text-[10px] transition"
+                      :style="activeCcy === c ? '' : 'color: var(--text-3); border-color: var(--border)'" x-text="c"></button>
+            </template>
+          </div>
         </div>
         <!-- Category filter -->
         <div class="flex flex-wrap gap-1 min-w-0 max-w-full">
@@ -1275,7 +1298,20 @@
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 class="text-sm font-medium" style="color: var(--cyan)">DRAWDOWN STUDIO</h2>
-          <div class="text-xs mt-0.5" style="color: var(--text-3)">% below prior all-time high. Select any assets. Hover chart for exact values.</div>
+          <div class="text-xs mt-0.5" style="color: var(--text-3)">% below prior all-time high. Select any assets. Hover chart for exact values.
+            <span x-text="(activeCcy === 'Local' ? 'Local currency' : activeCcy + ' (converted)') + (activeReal ? ', inflation-adjusted' : ', nominal') + '.'"></span></div>
+          <div class="flex flex-wrap gap-1 mt-1.5">
+            <template x-for="c in ['Local','USD']" :key="c">
+              <button @click="activeCcy = c" :class="activeCcy === c ? 'tab-active' : ''" class="px-2 py-0.5 rounded border text-[10px] transition"
+                      :style="activeCcy === c ? '' : 'color: var(--text-3); border-color: var(--border)'" x-text="c"></button>
+            </template>
+            <span class="w-px h-4 mx-1 self-center" style="background: var(--border-2)"></span>
+            <button @click="activeReal = false" :class="!activeReal ? 'tab-active' : ''" class="px-2 py-0.5 rounded border text-[10px] transition"
+                    :style="!activeReal ? '' : 'color: var(--text-3); border-color: var(--border)'">Nominal</button>
+            <button @click="hasCpiData && (activeReal = true)" :disabled="!hasCpiData" :class="activeReal ? 'tab-active' : ''" class="px-2 py-0.5 rounded border text-[10px] transition"
+                    :title="hasCpiData ? 'Deflate by CPI' : 'No CPI series in the data yet'"
+                    :style="activeReal ? '' : `color: var(--text-3); border-color: var(--border); opacity: ${hasCpiData ? 1 : 0.4}`">Real</button>
+          </div>
         </div>
         <!-- Time range filter - §2.5 preset bar -->
         <div class="flex items-center gap-2">
@@ -1414,7 +1450,7 @@
                           x-text="row.currentDd !== null ? (row.currentDd * 100).toFixed(1) + '%' : '—'"></td>
                       <td class="px-3 py-2 text-center num font-mono text-[10px]"
                           :style="`color: ${(row.currentDdPctile || 0) > 0.8 ? 'var(--down)' : (row.currentDdPctile || 0) > 0.5 ? 'var(--amber)' : 'var(--text-3)'}`"
-                          x-text="row.currentDdPctile !== null ? Math.round(row.currentDdPctile * 100) + 'th' : '—'"
+                          x-text="row.currentDdPctile !== null ? ordinal(row.currentDdPctile * 100) : '—'"
                           @mouseenter="showTt($event, row.name + ': current drawdown is deeper than ' + (row.currentDdPctile !== null ? Math.round(row.currentDdPctile * 100) + '% of historical drawdowns' : 'n/a'))"
                           @mouseleave="hideTt()"></td>
                     </tr>
@@ -1594,7 +1630,18 @@
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 class="text-sm font-medium" style="color: var(--cyan)">SEASONALITY</h2>
-          <div class="text-xs mt-0.5" style="color: var(--text-3)">Average return by month of year across all available history. Hover for hit-rate.</div>
+          <div class="text-xs mt-0.5" style="color: var(--text-3)" x-text="`${seasonStat === 'median' ? 'Median' : 'Mean'} return by month of year across all available history, ${activeCcy === 'Local' ? 'local currency' : activeCcy + ' (converted)'}. Hover for hit rate and both statistics.`"></div>
+          <div class="flex flex-wrap gap-1 mt-1.5">
+            <template x-for="m in [['mean','Mean'],['median','Median']]" :key="m[0]">
+              <button @click="seasonStat = m[0]" :class="seasonStat === m[0] ? 'tab-active' : ''" class="px-2 py-0.5 rounded border text-[10px] transition"
+                      :style="seasonStat === m[0] ? '' : 'color: var(--text-3); border-color: var(--border)'" x-text="m[1]"></button>
+            </template>
+            <span class="w-px h-4 mx-1 self-center" style="background: var(--border-2)"></span>
+            <template x-for="c in ['Local','USD']" :key="c">
+              <button @click="activeCcy = c" :class="activeCcy === c ? 'tab-active' : ''" class="px-2 py-0.5 rounded border text-[10px] transition"
+                      :style="activeCcy === c ? '' : 'color: var(--text-3); border-color: var(--border)'" x-text="c"></button>
+            </template>
+          </div>
         </div>
         <!-- Category filter -->
         <div class="flex flex-wrap gap-1">
@@ -1647,9 +1694,9 @@
                          (n<10) get an italic underline as a visual caveat. -->
                     <div style="height:30px;display:flex;align-items:center;justify-content:center;font-size:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;cursor:default;border:1px solid rgba(0,0,0,0.3);"
                          :style="`background:${seasonalityCellColor(cell.avg)};color:${seasonalityCellText(cell.avg)};opacity:${cell.avg !== null ? (0.45 + (cell.hitRate || 0.5) * 0.55) : 1};outline:${(_activeAsofMonth - 1) === mi ? '2px solid var(--cyan)' : 'none'};outline-offset:-1px;text-decoration:${cell.n > 0 && cell.n < 10 ? 'underline dotted' : 'none'};`"
-                         @mouseenter="showTt($event, `${row.name}\n${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mi]}: avg ${cell.avg !== null ? ((cell.avg>=0?'+':'')+(cell.avg*100).toFixed(1)+'%') : '—'}\nHit rate: ${cell.hitRate !== null ? (cell.hitRate*100).toFixed(0)+'%' : '—'} (n=${cell.n} years)${cell.n > 0 && cell.n < 10 ? '\nLow sample size' : ''}`)"
+                         @mouseenter="showTt($event, `${row.name}\n${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mi]}: mean ${fmtSignedPctClean(cell.mean, 1)} · median ${fmtSignedPctClean(cell.median, 1)}\nHit rate: ${cell.hitRate !== null ? (cell.hitRate*100).toFixed(0)+'%' : '—'} (n=${cell.n} years)${cell.n > 0 && cell.n < 10 ? '\nLow sample size' : ''}`)"
                          @mouseleave="hideTt()"
-                         x-text="cell.avg !== null ? (cell.avg>=0?'+':'')+(cell.avg*100).toFixed(1)+'%' : ''">
+                         x-text="cell.avg !== null ? fmtSignedPctClean(cell.avg, 1) : ''">
                     </div>
                   </td>
                 </template>
@@ -1743,7 +1790,16 @@
 
       <!-- Correlation matrix -->
       <div x-show="corrSubTab === 'matrix'" class="rounded-lg border overflow-hidden" style="background: var(--surface); border-color: var(--border)">
-        <div class="px-3 py-2 label" style="border-bottom:1px solid var(--border);color:var(--cyan)">CORRELATION MATRIX (MONTHLY RETURNS)</div>
+        <div class="px-3 py-2 flex flex-wrap items-center gap-2" style="border-bottom:1px solid var(--border)">
+          <span class="label" style="color:var(--cyan)">CORRELATION MATRIX (MONTHLY RETURNS)</span>
+          <div class="flex gap-1 ml-2">
+            <button @click="corrSample = 'pairwise'" :class="corrSample === 'pairwise' ? 'tab-active' : ''" class="px-2 py-0.5 rounded border text-[10px] transition"
+                    :style="corrSample === 'pairwise' ? '' : 'color: var(--text-3); border-color: var(--border)'" title="Each pair uses every month both assets have">Pairwise</button>
+            <button @click="corrSample = 'common'" :class="corrSample === 'common' ? 'tab-active' : ''" class="px-2 py-0.5 rounded border text-[10px] transition"
+                    :style="corrSample === 'common' ? '' : 'color: var(--text-3); border-color: var(--border)'" title="Only months every selected asset has, so all pairs cover the same period">Common sample</button>
+          </div>
+          <span class="text-[10px] ml-auto" style="color:var(--text-3)" x-text="corrSample === 'common' ? 'Common sample: ' + corrSampleRange : 'Window from ' + (matrixStartYear || 1833) + ' · each pair uses the months both assets have'"></span>
+        </div>
         <div class="overflow-auto scrollbar p-3">
           <div x-html="corrMatrixHtml"></div>
         </div>
@@ -1803,7 +1859,7 @@
                 <template x-if="ratioHoverInfo[ratio.id]">
                   <div class="flex justify-center gap-6">
                     <span style="color:var(--text-3)" x-text="ratioHoverInfo[ratio.id]?.date || ''"></span>
-                    <span style="color:var(--cyan)" x-text="`Ratio: ${ratioHoverInfo[ratio.id]?.val !== null ? ratioHoverInfo[ratio.id].val.toFixed(ratioHoverInfo[ratio.id].val < 10 ? 3 : 1) : '—'}`"></span>
+                    <span style="color:var(--cyan)" x-text="`Ratio: ${ratioHoverInfo[ratio.id]?.val !== null ? fmtRatio(ratioHoverInfo[ratio.id].val) : '—'}`"></span>
                   </div>
                 </template>
                 <template x-if="!ratioHoverInfo[ratio.id]">
@@ -1950,7 +2006,7 @@
 
       <!-- ─── Heatmap (now part of "History & Heatmap" tab) ─────────────── -->
       <div x-show="volSubPanel === 'History'" class="mt-5">
-        <div class="text-xs mb-2" style="color: var(--text-3)">MONTHLY Z-SCORE HEATMAP - rows = vol indices · columns = months · cell = z-score of monthly average vs full history</div>
+        <div class="text-xs mb-2" style="color: var(--text-3)">MONTHLY Z-SCORE HEATMAP - rows = vol indices · columns = months (newest left) · cell = z-score of the monthly average vs full history · "…" = this month not published yet for that index</div>
         <div class="rounded-lg border overflow-auto scrollbar" style="max-height: 60vh; background: var(--bg); border-color: var(--border)">
           <div x-html="volMonthlyZHeatmapHtml" @mouseover="_onTipTargetHover($event)" @mouseleave="hideTt()"></div>
         </div>
@@ -2018,7 +2074,7 @@
 
       <!-- ─── Cross-Asset (now part of "Levels & Regime" tab) ─────────── -->
       <div x-show="volSubPanel === 'Levels'" class="mt-6">
-        <div class="text-xs mb-2" style="color: var(--text-3)">CROSS-ASSET COMPARISON - percentile rank of all 7 vol indices vs own history. Comparable across indices regardless of raw level.</div>
+        <div class="text-xs mb-2" style="color: var(--text-3)">CROSS-ASSET COMPARISON - z-score of each vol index vs its own history (σ from its long-run mean), so the 7 indices are comparable regardless of raw level. Percentile ranks are in the table below.</div>
         <div class="rounded-lg border overflow-hidden flex justify-center" style="background: var(--surface); border-color: var(--border); padding: 12px 0;">
           <div x-html="volZBarHtml" @mouseover="_onTipTargetHover($event)" @mouseleave="hideTt()" style="width:100%;max-width:780px;"></div>
         </div>
@@ -2063,7 +2119,7 @@
                         x-text="tile.regime"></td>
                     <td class="px-3 py-2 text-center num font-mono"
                         :style="`color: ${tile.zColor}`"
-                        x-text="tile.z !== null ? (tile.z >= 0 ? '+' : '') + tile.z.toFixed(2) + 'σ' : '—'"></td>
+                        x-text="tile.z !== null ? fmtSigned(tile.z, 2, 'σ') : '—'"></td>
                     <td class="px-3 py-2 text-center num font-mono" style="color: var(--text-2)"
                         x-text="tile.mean !== null ? tile.mean.toFixed(1) : '—'"></td>
                     <td class="px-3 py-2 text-center num font-mono" style="color: var(--text-2)"
@@ -2155,6 +2211,9 @@
               <div class="flow-kpi-label">20D Regime Breadth</div>
               <div class="flow-pulse-value" style="font-size:0.95rem;color:var(--flow-text);font-weight:600" x-text="flowUniversePulse.macroRegimeLabel"></div>
               <div class="flow-pulse-sub" x-text="`${flowUniversePulse.distributionCount} Distribution · ${flowUniversePulse.balancedCount} Balanced · ${flowUniversePulse.accumulationCount} Accumulation (${flowCatalog?.counts?.instruments ?? '—'} funds)`"></div>
+              <div class="flow-pulse-sub" title="Share of total AUM in funds whose 20D regime is Distribution vs Accumulation. The label above counts funds; this weights them by size, so a large inflow can sit next to a count-based de-risking bias."
+                   x-show="flowUniversePulse.distributionAumShare != null"
+                   x-text="`By AUM: ${Math.round((flowUniversePulse.distributionAumShare || 0) * 100)}% Distribution · ${Math.round((flowUniversePulse.accumulationAumShare || 0) * 100)}% Accumulation`"></div>
             </div>
           </div>
 
@@ -2183,7 +2242,7 @@
                     <span x-html="card.sparklineSvg"></span>
                   </div>
                   <div class="flow-outlier-meta">
-                    <span class="flow-no-case" :class="card.zscore >= 1.8 ? 'flow-cyan' : card.zscore <= -1.8 ? 'flow-amber' : ''" x-text="`${card.zscore >= 0 ? '+' : ''}${card.zscore.toFixed(2)}σ`"></span>
+                    <span class="flow-no-case" :class="card.zscore >= 1.8 ? 'flow-cyan' : card.zscore <= -1.8 ? 'flow-amber' : ''" x-text="`${fmtSigned(card.zscore, 2, 'σ')}`"></span>
                     <span x-text="card.flowPctAum != null ? `${card.flowPctAum >= 0 ? '+' : ''}${card.flowPctAum.toFixed(1)}% AUM · AUM ${formatMoney(card.aum_m * 1e6, { signed: false })}` : `20D ${formatMoney(card.flow20d)} · AUM ${formatMoney(card.aum_m * 1e6, { signed: false })}`"></span>
                   </div>
                 </button>
@@ -2355,7 +2414,7 @@
                       <button class="flow-chip" type="button" @click="selectFlowTicker(item.ticker, { writeUrl: true, push: true, switchToStudio: true })">
                         <strong class="flow-result-symbol" x-text="item.ticker"></strong>
                         <span class="flow-positive" x-text="formatMoney(item.flow1d)"></span>
-                        <span class="flow-no-case" style="font-family:ui-monospace, monospace;font-size:0.6875rem;color:var(--flow-subtle)" x-text="`${(item.zscore || 0) >= 0 ? '+' : ''}${(item.zscore || 0).toFixed(2)}σ`"></span>
+                        <span class="flow-no-case" style="font-family:ui-monospace, monospace;font-size:0.6875rem;color:var(--flow-subtle)" x-text="`${fmtSigned((item.zscore || 0), 2, 'σ')}`"></span>
                       </button>
                     </template>
                   </div>
@@ -2369,7 +2428,7 @@
                       <button class="flow-chip" type="button" @click="selectFlowTicker(item.ticker, { writeUrl: true, push: true, switchToStudio: true })">
                         <strong class="flow-result-symbol" x-text="item.ticker"></strong>
                         <span class="flow-negative" x-text="formatMoney(item.flow1d)"></span>
-                        <span class="flow-no-case" style="font-family:ui-monospace, monospace;font-size:0.6875rem;color:var(--flow-subtle)" x-text="`${(item.zscore || 0) >= 0 ? '+' : ''}${(item.zscore || 0).toFixed(2)}σ`"></span>
+                        <span class="flow-no-case" style="font-family:ui-monospace, monospace;font-size:0.6875rem;color:var(--flow-subtle)" x-text="`${fmtSigned((item.zscore || 0), 2, 'σ')}`"></span>
                       </button>
                     </template>
                   </div>
@@ -2509,7 +2568,7 @@
                       <td :class="item.flow_60d > 0 ? 'flow-positive' : item.flow_60d < 0 ? 'flow-negative' : ''" x-text="formatMoney(item.flow_60d)"></td>
                       <td :class="item.flow_ytd > 0 ? 'flow-positive' : item.flow_ytd < 0 ? 'flow-negative' : ''" x-text="formatMoney(item.flow_ytd)"></td>
                       <td :class="item.latest_cumulative_flow > 0 ? 'flow-positive' : item.latest_cumulative_flow < 0 ? 'flow-negative' : ''" x-text="formatMoney(item.latest_cumulative_flow)"></td>
-                      <td :class="item.flow_zscore >= 1.5 ? 'flow-cyan' : item.flow_zscore <= -1.5 ? 'flow-amber' : ''" x-text="item.flow_zscore != null ? `${item.flow_zscore >= 0 ? '+' : ''}${item.flow_zscore.toFixed(2)}σ` : '—'"></td>
+                      <td :class="item.flow_zscore >= 1.5 ? 'flow-cyan' : item.flow_zscore <= -1.5 ? 'flow-amber' : ''" x-text="item.flow_zscore != null ? `${fmtSigned(item.flow_zscore, 2, 'σ')}` : '—'"></td>
                       <td><div x-html="item.sparklineSvg"></div></td>
                       <td :class="item.nav_return_20d_pct > 0 ? 'flow-positive' : item.nav_return_20d_pct < 0 ? 'flow-negative' : ''" x-text="formatSignedPercent(item.nav_return_20d_pct)"></td>
                       <td x-text="formatMoney((item.aum_m || 0) * 1e6, { signed: false })"></td>
@@ -2564,7 +2623,7 @@
                       <td class="flow-heat-cell" :style="cat.style60d" :title="`60D Net Flow: ${formatMoney(cat.flow_60d)}`" x-text="formatMoney(cat.flow_60d)"></td>
                       <td class="flow-heat-cell" :style="cat.styleYtd" :title="`YTD Net Flow: ${formatMoney(cat.flow_ytd)}`" x-text="formatMoney(cat.flow_ytd)"></td>
                       <td class="flow-heat-cell" :style="cat.styleCum" :title="`Cumulative Net Flow: ${formatMoney(cat.cumulative)}`" x-text="formatMoney(cat.cumulative)"></td>
-                      <td style="text-align:right;font-family:ui-monospace,monospace" :class="cat.avgZ > 0 ? 'flow-cyan' : cat.avgZ < 0 ? 'flow-amber' : ''" x-text="`${cat.avgZ >= 0 ? '+' : ''}${cat.avgZ.toFixed(2)}σ`"></td>
+                      <td style="text-align:right;font-family:ui-monospace,monospace" :class="cat.avgZ > 0 ? 'flow-cyan' : cat.avgZ < 0 ? 'flow-amber' : ''" x-text="`${fmtSigned(cat.avgZ, 2, 'σ')}`"></td>
                       <td style="text-align:right;font-family:ui-monospace,monospace;white-space:nowrap">
                         <span class="flow-positive font-medium" x-text="`${cat.accumulation} Acc`"></span>
                         <span style="color:var(--flow-subtle)"> · </span>
@@ -2591,7 +2650,7 @@
                       <td style="text-align:right;font-family:ui-monospace,monospace" :class="flowCategoryUniverseTotals.flow_60d > 0 ? 'flow-positive' : flowCategoryUniverseTotals.flow_60d < 0 ? 'flow-negative' : ''" x-text="formatMoney(flowCategoryUniverseTotals.flow_60d)"></td>
                       <td style="text-align:right;font-family:ui-monospace,monospace" :class="flowCategoryUniverseTotals.flow_ytd > 0 ? 'flow-positive' : flowCategoryUniverseTotals.flow_ytd < 0 ? 'flow-negative' : ''" x-text="formatMoney(flowCategoryUniverseTotals.flow_ytd)"></td>
                       <td style="text-align:right;font-family:ui-monospace,monospace" :class="flowCategoryUniverseTotals.cumulative > 0 ? 'flow-positive' : flowCategoryUniverseTotals.cumulative < 0 ? 'flow-negative' : ''" x-text="formatMoney(flowCategoryUniverseTotals.cumulative)"></td>
-                      <td style="text-align:right;font-family:ui-monospace,monospace" :class="flowCategoryUniverseTotals.avgZ > 0 ? 'flow-cyan' : flowCategoryUniverseTotals.avgZ < 0 ? 'flow-amber' : ''" x-text="`${flowCategoryUniverseTotals.avgZ >= 0 ? '+' : ''}${flowCategoryUniverseTotals.avgZ.toFixed(2)}σ`"></td>
+                      <td style="text-align:right;font-family:ui-monospace,monospace" :class="flowCategoryUniverseTotals.avgZ > 0 ? 'flow-cyan' : flowCategoryUniverseTotals.avgZ < 0 ? 'flow-amber' : ''" x-text="`${fmtSigned(flowCategoryUniverseTotals.avgZ, 2, 'σ')}`"></td>
                       <td style="text-align:right;font-family:ui-monospace,monospace;white-space:nowrap">
                         <span class="flow-positive font-medium" x-text="`${flowCategoryUniverseTotals.accumulation} Acc`"></span>
                         <span style="color:var(--flow-subtle)"> · </span>
@@ -2747,7 +2806,7 @@
               </div>
               <div class="flow-kpi">
                 <div class="flow-kpi-label">1D flow z-score</div>
-                <div class="flow-kpi-value" :class="flowKpis.zScore >= 1.5 ? 'flow-cyan' : flowKpis.zScore <= -1.5 ? 'flow-amber' : ''" x-text="flowKpis.zScore == null ? '—' : `${flowKpis.zScore >= 0 ? '+' : ''}${flowKpis.zScore.toFixed(2)}σ`"></div>
+                <div class="flow-kpi-value" :class="flowKpis.zScore >= 1.5 ? 'flow-cyan' : flowKpis.zScore <= -1.5 ? 'flow-amber' : ''" x-text="flowKpis.zScore == null ? '—' : `${fmtSigned(flowKpis.zScore, 2, 'σ')}`"></div>
                 <div class="flow-kpi-note" x-text="flowKpis.coverage || 'Prior 30 sessions'"></div>
               </div>
             </div>
@@ -2866,11 +2925,11 @@
                   <div class="flow-studio-stat-divider"></div>
                   <div class="flow-studio-stat" :title="`Active model: ${flowZModelLabel}`">
                     <span class="flow-studio-stat-label" x-text="`1D Z (${flowZModelLabel})`"></span>
-                    <span class="flow-studio-stat-val" :class="flowWorkbenchSummary?.latestZ != null ? (flowWorkbenchSummary.latestZ >= 0 ? 'flow-positive' : 'flow-negative') : ''" x-text="flowWorkbenchSummary?.latestZ != null ? `${flowWorkbenchSummary.latestZ >= 0 ? '+' : ''}${flowWorkbenchSummary.latestZ.toFixed(2)}σ` : '—'"></span>
+                    <span class="flow-studio-stat-val" :class="flowWorkbenchSummary?.latestZ != null ? (flowWorkbenchSummary.latestZ >= 0 ? 'flow-positive' : 'flow-negative') : ''" x-text="flowWorkbenchSummary?.latestZ != null ? `${fmtSigned(flowWorkbenchSummary.latestZ, 2, 'σ')}` : '—'"></span>
                   </div>
                   <div class="flow-studio-stat-divider"></div>
                   <div class="flow-studio-stat">
-                    <span class="flow-studio-stat-label">LATEST NAV</span>
+                    <span class="flow-studio-stat-label" title="Net asset value per share from the issuer (can differ from the exchange close)">LATEST NAV</span>
                     <span class="flow-studio-stat-val" style="color:#c084fc" x-text="flowWorkbenchSummary?.lastPrice != null ? `$${flowWorkbenchSummary.lastPrice.toFixed(2)}` : '—'"></span>
                   </div>
                 </div>
@@ -2994,7 +3053,7 @@
                           <td style="text-align:right" :class="peer.flow_5d > 0 ? 'flow-positive' : peer.flow_5d < 0 ? 'flow-negative' : 'flow-subtle'" x-text="formatMoney(peer.flow_5d)"></td>
                           <td style="text-align:right" :class="peer.flow_20d > 0 ? 'flow-positive' : peer.flow_20d < 0 ? 'flow-negative' : 'flow-subtle'" x-text="formatMoney(peer.flow_20d)"></td>
                           <td style="text-align:right" :class="peer.flow_pct_aum > 0 ? 'flow-positive' : peer.flow_pct_aum < 0 ? 'flow-negative' : 'flow-subtle'" x-text="peer.flow_pct_aum != null ? `${peer.flow_pct_aum >= 0 ? '+' : ''}${peer.flow_pct_aum.toFixed(2)}%` : '—'"></td>
-                          <td style="text-align:right" :class="peer.flow_zscore >= 1.5 ? 'flow-cyan' : peer.flow_zscore <= -1.5 ? 'flow-amber' : ''" x-text="peer.flow_zscore != null ? `${peer.flow_zscore >= 0 ? '+' : ''}${peer.flow_zscore.toFixed(2)}σ` : '—'"></td>
+                          <td style="text-align:right" :class="peer.flow_zscore >= 1.5 ? 'flow-cyan' : peer.flow_zscore <= -1.5 ? 'flow-amber' : ''" x-text="peer.flow_zscore != null ? `${fmtSigned(peer.flow_zscore, 2, 'σ')}` : '—'"></td>
                           <td style="text-align:center"><div x-html="peer.sparklineSvg"></div></td>
                         </tr>
                       </template>
@@ -3072,7 +3131,7 @@
                   <h3 class="flow-result-symbol" style="font-size:1.15rem;margin:0" x-text="flowTicker"></h3>
                   <span class="flow-badge" :data-state="(flowSelectedInstrument?.leverage_value || 0) < 0 ? 'DISTRIBUTION' : 'ACCUMULATION'" x-text="flowSelectedInstrument?.leverage"></span>
                   <span class="vs-fund-name" x-text="flowSelectedInstrument?.fund_name"></span>
-                  <span class="mono" id="vs-header-price" style="font-size:1.05rem;font-weight:700;color:#f3f4f6"></span>
+                  <span class="flow-eyebrow" style="margin-right:0.2rem" title="Latest daily close (exchange price)">Close</span><span class="mono" id="vs-header-price" style="font-size:1.05rem;font-weight:700;color:#f3f4f6"></span>
                   <span id="vs-header-chg" style="font-size:0.8rem;color:#a1a1aa"></span>
                   <span class="flow-badge vs-badge-regime" id="vs-header-regime-badge" style="display:none"></span>
                 </div>
@@ -3283,7 +3342,7 @@
                   <h3 class="flow-result-symbol" style="font-size:1.15rem;margin:0" id="macd-active-symbol">—</h3>
                   <span class="flow-badge" id="macd-active-leverage" data-state="NEUTRAL">—</span>
                   <span class="macd-fund-name" id="macd-active-name">Loading instrument…</span>
-                  <span class="mono" id="macd-active-price" style="font-size:1.05rem;font-weight:700;color:#f3f4f6"></span>
+                  <span class="flow-eyebrow" style="margin-right:0.2rem" title="Last price of the most recent 1-hour bar">1H last</span><span class="mono" id="macd-active-price" style="font-size:1.05rem;font-weight:700;color:#f3f4f6"></span>
                   <span id="macd-active-chg" style="font-size:0.8rem;color:#a1a1aa"></span>
                   <span class="flow-badge macd-badge-subzero" id="macd-active-regime-badge">Awaiting signal…</span>
                 </div>
@@ -3504,7 +3563,7 @@
                   <h3 class="flow-result-symbol" id="tp-active-symbol" style="font-size:1.15rem;margin:0" x-text="flowTicker">—</h3>
                   <span class="flow-badge" id="tp-active-leverage" data-state="NEUTRAL">—</span>
                   <span class="tp-fund-name" id="tp-active-name" x-text="flowSelectedInstrument?.fund_name"></span>
-                  <span class="mono" id="tp-active-price" style="font-size:1.05rem;font-weight:700;color:#f3f4f6"></span>
+                  <span class="flow-eyebrow" style="margin-right:0.2rem" title="Latest daily close (exchange price)">Close</span><span class="mono" id="tp-active-price" style="font-size:1.05rem;font-weight:700;color:#f3f4f6"></span>
                   <span id="tp-active-chg" style="font-size:0.8rem;color:#a1a1aa"></span>
                 </div>
                 <div class="flow-eyebrow" id="tp-active-category" style="margin-top:0.15rem"></div>
@@ -4004,6 +4063,28 @@ function muteColor(hex, targetSat = 0.40, targetLight = 0.55) {
   return _hsl2hex(h, targetSat, targetLight);
 }
 // AA-contrast text picker for muted backgrounds (relative luminance > 0.55 → dark text).
+// Ratio values span 0.0011 (copper/gold) to 90 (gold/silver): keep three significant figures
+// Signed number that never prints a negative zero ("-0.0σ", "-0%")
+function fmtSigned(v, dp = 2, suffix = '') {
+  if (v == null || !isFinite(v)) return '—';
+  let x = Number(v);
+  if (Math.abs(x) < 0.5 * Math.pow(10, -dp)) x = 0;
+  return (x > 0 ? '+' : '') + x.toFixed(dp) + suffix;
+}
+// 1st, 2nd, 3rd, 4th … 11th, 12th, 13th, 21st
+function ordinal(n) {
+  const v = Math.round(n), t = v % 100;
+  return v + (t >= 11 && t <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[v % 10] || 'th'));
+}
+function fmtRatio(v) {
+  if (v == null || !isFinite(v)) return '—';
+  const a = Math.abs(v);
+  if (a >= 100) return v.toFixed(0);
+  if (a >= 10) return v.toFixed(1);
+  if (a >= 1) return v.toFixed(2);
+  if (a === 0) return '0';
+  return v.toPrecision(3);
+}
 function contrastText(hex) {
   if (!hex || hex.length !== 7) return '#e4e4e7';
   const r = parseInt(hex.slice(1,3),16)/255, g = parseInt(hex.slice(3,5),16)/255, b = parseInt(hex.slice(5,7),16)/255;
@@ -4047,7 +4128,7 @@ function marketsApp() {
     activeTab: (() => {
       try {
         const p = new URLSearchParams(window.location.search).get('tab');
-        const valid = ['matrix','pricelog','yields','periodic','drawdown','holdingperiod','seasonality','correlation','volatility','flows'];
+        const valid = ['matrix','pricelog','yields','periodic','drawdown','events','holdingperiod','seasonality','correlation','volatility','flows'];
         return (p && valid.includes(p)) ? p : 'matrix';
       } catch (e) {
         return 'matrix';
@@ -4154,7 +4235,7 @@ function marketsApp() {
     },
 
     setMarketsTab(tab, options) {
-      const validTabs = ['matrix','pricelog','yields','periodic','drawdown','holdingperiod','seasonality','correlation','volatility','flows'];
+      const validTabs = ['matrix','pricelog','yields','periodic','drawdown','events','holdingperiod','seasonality','correlation','volatility','flows'];
       if (!validTabs.includes(tab)) return;
       const settings = options || {};
       this.activeTab = tab;
@@ -4238,7 +4319,7 @@ function marketsApp() {
         if (mapped) this.activeCcy = mapped;
       }
       if (tabParam) {
-        const validTabs = ['matrix','pricelog','yields','periodic','drawdown','holdingperiod','seasonality','correlation','volatility','flows'];
+        const validTabs = ['matrix','pricelog','yields','periodic','drawdown','events','holdingperiod','seasonality','correlation','volatility','flows'];
         if (validTabs.includes(tabParam)) this.activeTab = tabParam;
       }
 
@@ -4716,7 +4797,10 @@ function marketsApp() {
       if (!nativeCcy || nativeCcy === 'USD') return 1;
       const entry = this._FX_PAIR_TABLE[nativeCcy];
       if (!entry) return null;
-      const rate = this._getRateWithFallback(this._fxLookup(entry[0]), ym);
+      const lookup = this._fxLookup(entry[0]);
+      const keys = this._sortedKeys(lookup);
+      if (keys.length && ym < keys[0]) return null;      // before the FX series starts
+      const rate = this._getRateWithFallback(lookup, ym);
       if (rate == null || !Number.isFinite(rate) || rate === 0) return null;
       return entry[1] === 'div' ? 1 / rate : rate;
     },
@@ -4770,9 +4854,15 @@ function marketsApp() {
         // Sanity: Nikkei ~65,000 × USDJPY(0.0061) ≈ $395 ≈ /164 ✓;
         // DAX ~25,000 × EURUSD(1.1375) ≈ $28,500 ≈ ×1.14 ✓.
         let nativeToUsd = this._fxRate(nativeCcy, ym);
-        // No FX path yet (pair missing from fx section, e.g. HKD today) →
-        // treat as USD-native so cells render local values, not blank.
-        if (nativeToUsd === null) nativeToUsd = 1;
+        // No FX path at all (pair missing from the fx section, e.g. HKD today) → treat as
+        // USD-native so cells render local values. But when the pair exists and simply starts
+        // later (USDJPY from 1996, EURUSD from 2003), earlier months have no USD value: leave
+        // them blank instead of passing yen or marks through as dollars (that produced -99%
+        // "years" where the FX series begins).
+        if (nativeToUsd === null) {
+          if (this._FX_PAIR_TABLE[nativeCcy] && nativeCcy !== 'USD') return null;
+          nativeToUsd = 1;
+        }
 
         if (targetCcy === 'USD') return nativeToUsd;
 
@@ -5303,38 +5393,43 @@ function marketsApp() {
         const startClose = adjusted[startIdx].close;
         if (!startClose || startClose <= 0) continue;
 
-        // Event DD: max drawdown from startIdx to startIdx+12
-        const window12 = adjusted.slice(startIdx, startIdx + 13);
-        let peak = startClose, minClose = startClose;
-        for (const { close } of window12) {
-          if (close > peak) peak = close;
-          if (close < minClose) minClose = close;
+        // Event DD: the deepest peak-to-trough fall inside the window (Jan of the event year + 12 months),
+        // measured from the running peak inside that window
+        const endIdx = Math.min(adjusted.length - 1, startIdx + 12);
+        let runPeak = startClose, runPeakIdx = startIdx, eventDd = 0, peakIdx = startIdx, troughIdx = startIdx;
+        for (let i = startIdx; i <= endIdx; i++) {
+          const c = adjusted[i].close;
+          if (c > runPeak) { runPeak = c; runPeakIdx = i; }
+          const dd = c / runPeak - 1;
+          if (dd < eventDd) { eventDd = dd; peakIdx = runPeakIdx; troughIdx = i; }
         }
-        const eventDd = startClose > 0 ? minClose / startClose - 1 : null;
 
-        // Recovery: months from startIdx until price recovers to startClose
+        // Recovery: months from that peak until the price is back at the peak (after the trough)
         let recoveryMonths = null;
-        for (let i = startIdx + 1; i < adjusted.length; i++) {
-          if (adjusted[i].close >= startClose) {
-            recoveryMonths = i - startIdx;
-            break;
+        if (eventDd < 0) {
+          const peakClose = adjusted[peakIdx].close;
+          for (let i = troughIdx + 1; i < adjusted.length; i++) {
+            if (adjusted[i].close >= peakClose) { recoveryMonths = i - peakIdx; break; }
           }
         }
+        const recovered = eventDd >= 0 || recoveryMonths !== null;
 
-        // 1Y forward return
-        const idx1y = adjusted.findIndex((p, i) => i > startIdx && p.ym >= `${yr + 1}-01`);
+        // Forward returns from Jan of the event year (yr is a number: x-model.number)
+        const y = Number(yr);
+        const idx1y = adjusted.findIndex((p, i) => i > startIdx && p.ym >= `${y + 1}-01`);
         const fwd1y = idx1y >= 0 && startClose > 0 ? adjusted[idx1y].close / startClose - 1 : null;
-
-        // 3Y forward return
-        const idx3y = adjusted.findIndex((p, i) => i > startIdx && p.ym >= `${yr + 3}-01`);
+        const idx3y = adjusted.findIndex((p, i) => i > startIdx && p.ym >= `${y + 3}-01`);
         const fwd3y = idx3y >= 0 && startClose > 0 ? adjusted[idx3y].close / startClose - 1 : null;
 
         rows.push({
           key,
           name: asset.meta?.name || key,
           color: assetColor(key),
-          eventDd,
+          eventDd: eventDd < 0 ? eventDd : 0,
           recoveryMonths,
+          recovered,
+          peakYm: eventDd < 0 ? adjusted[peakIdx].ym : null,
+          troughYm: eventDd < 0 ? adjusted[troughIdx].ym : null,
           fwd1y,
           fwd3y,
         });
@@ -5446,6 +5541,13 @@ function marketsApp() {
     // §3.3 When (assetKey, year) are supplied AND the cell is an unvalidated
     // extreme, append a leading ⚠ glyph (before the value, so the warning
     // reads first) - never destructive: the value remains visible.
+    // signed percent that never prints "-0%" / "-0.0%"
+    fmtSignedPctClean(v, dp = 1) {
+      if (v == null || !Number.isFinite(v)) return '—';
+      let x = v * 100;
+      if (Math.abs(x) < 0.5 * Math.pow(10, -dp)) x = 0;
+      return (x > 0 ? '+' : '') + x.toFixed(dp) + '%';
+    },
     cellText(retOrCd, assetKey, year) {
       if (retOrCd === null || retOrCd === undefined) return '';
       const ret     = (typeof retOrCd === 'object') ? retOrCd.ret     : retOrCd;
@@ -5457,10 +5559,14 @@ function marketsApp() {
         const v = this.validateExtreme(ret, year, assetKey, cd.count, cd.monthsExpected);
         if (!v.ok) warn = '⚠';
       }
-      const pct = ret * 100;
+      let pct = ret * 100;
+      if (Math.abs(pct) < 0.5) pct = 0;                 // never "-0%"
+      // ~ marks a value converted from another currency at monthly FX rates (approximate)
+      const native = assetKey != null ? this.returnsData?.assets?.[assetKey]?.meta?.native_ccy : null;
+      const approx = this.activeCcy !== 'Local' && native && native !== this.activeCcy ? '~' : '';
       // Order: value first (so the number is the load-bearing signal),
       // then ⚠ for unvalidated extreme, then · for partial.
-      return (pct >= 0 ? '+' : '') + pct.toFixed(0) + '%' + warn + (partial ? '·' : '');
+      return approx + (pct > 0 ? '+' : '') + pct.toFixed(0) + '%' + warn + (partial ? '·' : '');
     },
 
     // §5 Seasonality heatmap - runs the diverging cellColor through muteColor so cells
@@ -6008,8 +6114,11 @@ function marketsApp() {
       const getMultiplier = (ym) => {
         if (ccy === 'Local') return 1;
         let nativeToUsd = this._fxRate(nativeCcy, ym);
-        // Pair missing from fx section → show local rather than blank
-        if (nativeToUsd === null) nativeToUsd = 1;
+        // Pair missing from fx section → show local; pair present but not started yet → blank
+        if (nativeToUsd === null) {
+          if (this._FX_PAIR_TABLE[nativeCcy] && nativeCcy !== 'USD') return null;
+          nativeToUsd = 1;
+        }
         if (ccy === 'USD') return nativeToUsd;
         if (ccy === 'INR') { const u = this._getRateWithFallback(this._fxLookup('USDINR'), ym); if (!u) return null; return nativeToUsd / u; }
         if (ccy === 'GOLD') { const g = this._getRateWithFallback(goldLookup, ym); if (!g) return null; return nativeToUsd / g; }
@@ -6331,7 +6440,7 @@ function marketsApp() {
       let zLine = '';
       if (this.colorMode === 'zscore') {
         const z = this.getZscore(asset.key, year);
-        zLine = z !== null ? `\nZ-score: ${z >= 0 ? '+' : ''}${z.toFixed(2)}σ` : '';
+        zLine = z !== null ? `\nZ-score: ${fmtSigned(z, 2, 'σ')}` : '';
       }
       _showTt(el,
         `${asset.meta?.name}\n${year}  ${sign}${pct}%${zLine}` +
@@ -6356,18 +6465,35 @@ function marketsApp() {
     },
 
     // ── Price log (existing) ──────────────────────────────────────────────
+    // FRED exchange rates (DEXINUS, DEXSIUS) are FX, not interest rates
+    seriesKind(s) { return /^DEX/.test(s.symbol || '') ? 'fx' : s.kind; },
+    isRateSeries(s) { return !!s && this.seriesKind(s) === 'rates'; },
+    // the instrument actually priced: "Gold (GC=F)" is gold futures, not the GLD ETF
+    displaySymbol(s) { const m = /\(([^)]+)\)\s*$/.exec(s.label || ''); return m && m[1] !== s.symbol ? m[1] : s.symbol; },
+    // change for a card: percent for prices, basis points for rates and spreads (yields are already in %)
+    fmtChg(s, pct, dp = 2) {
+      if (pct == null || !isFinite(pct)) return '—';
+      if (this.isRateSeries(s)) {
+        const close = s.stats?.close_today;
+        if (close == null || !isFinite(close)) return '—';
+        let bps = close * pct / (1 + pct) * 100;        // close − base, in basis points
+        if (Math.abs(bps) < 0.5) bps = 0;
+        return (bps > 0 ? '+' : '') + bps.toFixed(0) + ' bps';
+      }
+      return this.fmtPct(pct, dp);
+    },
     get kinds() {
-      const unique = [...new Set(this.series.map(s => s.kind))].sort();
+      const unique = [...new Set(this.series.map(s => this.seriesKind(s)))].sort();
       return [
         { id: 'all', label: 'All', count: this.series.length },
-        ...unique.map(k => ({ id: k, label: k.charAt(0).toUpperCase() + k.slice(1), count: this.series.filter(s => s.kind === k).length })),
+        ...unique.map(k => ({ id: k, label: k.charAt(0).toUpperCase() + k.slice(1), count: this.series.filter(s => this.seriesKind(s) === k).length })),
       ];
     },
 
     get filteredSeries() {
       const ql = this.q.trim().toLowerCase();
       let r = this.series;
-      if (this.activeKind !== 'all') r = r.filter(s => s.kind === this.activeKind);
+      if (this.activeKind !== 'all') r = r.filter(s => this.seriesKind(s) === this.activeKind);
       if (ql) r = r.filter(s => s.symbol.toLowerCase().includes(ql) || (s.label || '').toLowerCase().includes(ql));
       return r;
     },
@@ -6375,7 +6501,7 @@ function marketsApp() {
     get selectedKpis() {
       if (!this.selected) return [];
       const st = this.selected.stats || {};
-      const fp = (n, dp = 2) => (n == null || !isFinite(n)) ? '—' : (n >= 0 ? '+' : '') + (n * 100).toFixed(dp) + '%';
+      const fp = (n) => this.fmtChg(this.selected, n);
       return [
         { label: 'Close',     value: this.fmtClose(st.close_today),           color: 'var(--text)' },
         { label: 'Prev Close', value: this.fmtClose(st.close_yesterday),       color: 'var(--text-3)' },
@@ -6388,7 +6514,10 @@ function marketsApp() {
         { label: 'ATH Date',   value: st.all_time_high_date || '—',            color: 'var(--text-3)' },
         { label: 'ATL',       value: st.all_time_low  != null ? Number(st.all_time_low).toLocaleString(undefined, { maximumFractionDigits: 2 }) : '—', color: 'var(--down)' },
         { label: 'ATL Date',   value: st.all_time_low_date || '—',             color: 'var(--text-3)' },
-        { label: '%-ile ATH', value: st.percentile_all_time != null ? Math.round(st.percentile_all_time * 100) + '%' : '—', color: 'var(--amber)' },
+        { label: 'All-time %-ile', value: st.percentile_all_time != null ? Math.round(st.percentile_all_time * 100) + '%' : '—', color: 'var(--amber)',
+          tip: 'Share of all observed daily closes below today\'s close (a rank, not the distance from the all-time high)' },
+        { label: '% of ATH', value: (st.all_time_high && st.close_today != null) ? Math.round(st.close_today / st.all_time_high * 100) + '%' : '—', color: 'var(--text-2)',
+          tip: 'Today\'s close as a share of the all-time high' },
         { label: '20d Up',    value: st.last_20_up != null ? `${st.last_20_up}/${(st.last_20_up || 0) + (st.last_20_down || 0)}` : '—', color: 'var(--text-2)' },
         { label: 'History',   value: st.sessions_observed != null ? Number(st.sessions_observed).toLocaleString('en-US') + ' d' : '—', color: 'var(--text-3)' },
       ];
@@ -6401,10 +6530,11 @@ function marketsApp() {
       if (v >= 1)     return v.toLocaleString(undefined, { maximumFractionDigits: 2 });
       return v.toFixed(4);
     },
-    fmtPct(n) {
+    fmtPct(n, dp = 2) {
       if (n == null || !isFinite(n)) return '—';
-      const v = Number(n) * 100;
-      return (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+      let v = Number(n) * 100;
+      if (Math.abs(v) < 0.5 * Math.pow(10, -dp)) v = 0;      // never "-0.00%"
+      return (v > 0 ? '+' : '') + v.toFixed(dp) + '%';
     },
     fmtStreak(n) { if (!n) return '—'; return n > 0 ? `▲${n}d` : `▼${Math.abs(n)}d`; },
     pctColor(n) {
@@ -6541,8 +6671,14 @@ function marketsApp() {
       return lastInYear !== undefined ? lastInYear[1] : null;
     },
 
-    yieldCellColor(val) {
+    yieldCellColor(val, key) {
       if (val === null || val === undefined) return 'transparent';
+      // a spread is centred on zero: diverging scale (red = inverted curve, blue = normal slope)
+      if (key && /spread/.test(key)) {
+        if (Math.abs(val) < 0.05) return _hsl2hex(0, 0, 0.30);
+        const a = Math.min(1, Math.abs(val) / 2.5);
+        return val < 0 ? _hsl2hex(355/360, 0.30 + a * 0.25, 0.42 - a * 0.10) : _hsl2hex(215/360, 0.28 + a * 0.20, 0.45 - a * 0.08);
+      }
       if (val < 1.5) return _hsl2hex(215/360, 0.42, 0.40);
       if (val < 3.0) return _hsl2hex(215/360, 0.36, 0.52);
       if (val < 4.0) return _hsl2hex(215/360, 0.28, 0.65);
@@ -6550,9 +6686,9 @@ function marketsApp() {
       if (val < 6.5) return _hsl2hex( 22/360, 0.40, 0.52);
       return                _hsl2hex( 18/360, 0.45, 0.40);
     },
-    yieldCellTextColor(val) {
+    yieldCellTextColor(val, key) {
       if (val === null || val === undefined) return 'transparent';
-      return contrastText(this.yieldCellColor(val));
+      return contrastText(this.yieldCellColor(val, key));
     },
 
     get yieldChartSvg() {
@@ -6736,6 +6872,14 @@ function marketsApp() {
     // §5.4 Periodic Table - fixed overflow, responsive cells, sticky header
     periodicYearWindow: 30,  // default: show last 30 years (matches global 30Y window)
 
+    // short tile label that never cuts a word or a parenthesis in half ("Cocoa (" → "Cocoa")
+    _tileLabel(shortName, fullName) {
+      const clean = String(shortName || fullName || '').replace(/\s*\(.*$/, '').replace(/\s*\/.*$/, '').trim();
+      const words = clean.split(/\s+/).filter(Boolean);
+      let out = words[0] || '';
+      for (const w of words.slice(1)) { if ((out + ' ' + w).length <= 10) out += ' ' + w; else break; }
+      return out.length > 10 ? out.slice(0, 9) + '…' : out;
+    },
     get periodicTableHtml() {
       const assets = this.periodicAssets;
       if (!assets.length) return '<div style="padding:40px;text-align:center;color:var(--text-3)">No assets match filter</div>';
@@ -6763,7 +6907,8 @@ function marketsApp() {
       }
 
       const nAssets = assets.length;
-      const CW = Math.max(52, Math.min(80, Math.floor(1200 / years.length)));
+      // wide enough for a 10-character name; the grid scrolls sideways for long windows
+      const CW = Math.max(72, Math.min(84, Math.floor(1200 / years.length)));
       const RH = 28;
 
       // Build HTML table - responsive, sticky header, hover highlight
@@ -6785,8 +6930,10 @@ function marketsApp() {
             html += `<td style="width:${CW}px;height:${RH}px;"></td>`;
             continue;
           }
-          const pct = (a.ret * 100).toFixed(0);
-          const sign = a.ret >= 0 ? '+' : '';
+          let pctNum = a.ret * 100;
+          if (Math.abs(pctNum) < 0.5) pctNum = 0;           // never "-0%"
+          const pct = pctNum.toFixed(0);
+          const sign = pctNum > 0 ? '+' : '';
           // §1 Muted aggregate palette - consistent luminance so no cell screams.
           // Asset identity is preserved (gold-hue stays gold-ish) but at calm saturation.
           const bg = muteColor(a.color, 0.40, 0.55);
@@ -6797,7 +6944,7 @@ function marketsApp() {
                        data-pname="${_escHtml(fullName)}"
                        data-yr="${yr}"
                        data-ret="${a.ret}">
-                    <div style="color:${textColor};font-weight:500;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_escHtml(a.shortName.slice(0, 7))}</div>
+                    <div style="color:${textColor};font-weight:500;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${_escHtml(this._tileLabel(a.shortName, fullName))}</div>
                     <div style="color:${textColor};font-weight:500;font-size:9px;opacity:0.85">${sign}${pct}%</div>
                   </td>`;
         }
@@ -6939,7 +7086,8 @@ function marketsApp() {
 
       const monthIdx = new Map(months.map((m, i) => [m, i]));
       const xScale = (m) => PL + ((monthIdx.get(m) ?? 0) / Math.max(months.length - 1, 1)) * chartW;
-      const yScale = (v) => PT + (1 - v / minDd) * chartH;
+      // underwater: 0% on the top edge, the deepest drawdown at the bottom
+      const yScale = (v) => PT + (v / minDd) * chartH;
 
       // Y-axis ticks - negative labels going down (0% at top, −10%, −20%... at bottom)
       let yTicks = '';
@@ -7323,13 +7471,16 @@ function marketsApp() {
       const y0 = yS(0);
       const zl = `<line x1="${PL}" y1="${y0.toFixed(1)}" x2="${W-PR}" y2="${y0.toFixed(1)}" stroke="rgba(255,255,255,0.20)" stroke-width="1"/>`;
 
-      // X ticks: every 5 calendar years, anchored on January
+      // X ticks: step chosen from the span so short series (ETFs since 2023) still get dates;
+      // each label sits on the first month of its year that is in the series
       let xLabels = '';
       const yrSeen = new Set();
+      const y0yr = parseInt(rolls[0].ym.slice(0, 4)), y1yr = parseInt(rolls[rolls.length - 1].ym.slice(0, 4));
+      const span = y1yr - y0yr;
+      const xStep = span <= 6 ? 1 : span <= 15 ? 2 : span <= 40 ? 5 : span <= 80 ? 10 : 20;
       for (let i = 0; i < rolls.length; i++) {
         const yr = parseInt(rolls[i].ym.slice(0, 4));
-        if (yr % 5 !== 0 || yrSeen.has(yr)) continue;
-        if (rolls[i].ym.slice(5, 7) !== '01') continue;
+        if (yr % xStep !== 0 || yrSeen.has(yr)) continue;
         yrSeen.add(yr);
         const x = xS(i);
         xLabels += `<text x="${x.toFixed(1)}" y="${H-8}" text-anchor="middle" style="font-size:9px;fill:#52525b;font-family:ui-monospace,Menlo,Consolas,monospace">${yr}</text>`;
@@ -7416,6 +7567,7 @@ function marketsApp() {
 
     seasonCatFilter: '',
 
+    seasonStat: 'mean',   // 'mean' | 'median'
     get seasonalityRows() {
       if (!this.returnsData) return [];
       const cat = this.seasonCatFilter;
@@ -7434,9 +7586,12 @@ function marketsApp() {
             byMonth[parseInt(ym.slice(5, 7)) - 1].push(r);
           }
           const months = byMonth.map(rs => {
-            if (!rs.length) return { avg: null, hitRate: null, n: 0 };
-            const avg = rs.reduce((a, b) => a + b, 0) / rs.length;
-            return { avg, hitRate: rs.filter(r => r > 0).length / rs.length, n: rs.length };
+            if (!rs.length) return { avg: null, mean: null, median: null, hitRate: null, n: 0 };
+            const mean = rs.reduce((a, b) => a + b, 0) / rs.length;
+            const sorted = [...rs].sort((a, b) => a - b), mid = sorted.length >> 1;
+            const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+            // `avg` is the statistic on display (mean or median); both stay available for the tooltip
+            return { avg: this.seasonStat === 'median' ? median : mean, mean, median, hitRate: rs.filter(r => r > 0).length / rs.length, n: rs.length };
           });
           const valid = months.map((m, i) => ({ ...m, i })).filter(m => m.avg !== null);
           const best = valid.reduce((a, b) => a.avg > b.avg ? a : b, valid[0]);
@@ -7455,7 +7610,9 @@ function marketsApp() {
     growthHoverInfo: null,
     rollingCorrHoverInfo: null,
     ratioHoverInfo: { gold_silver: null, copper_gold: null, oil_gold: null, sp500_gold: null },
-    rollingCorrBase: 'sp500',  // §5.8 base asset for rolling correlation
+    rollingCorrBase: 'sp500',
+    corrSample: 'pairwise',    // 'pairwise' | 'common'
+    corrSampleRange: '',  // §5.8 base asset for rolling correlation
     corrSubTab: 'matrix',      // 'growth' | 'matrix' | 'rolling' | 'ratios' - matrix first: the whole picture at a glance
 
     get corrAssetList() {
@@ -7613,7 +7770,7 @@ function marketsApp() {
       if (assetDefs.length < 2) return '<div style="padding:20px;color:var(--text-3);font-size:12px">Select at least 2 assets</div>';
 
       // Cache key: sorted active assets + ccy/real lens + window start year
-      const ck = [...active].sort().join(',') + '|' + this._cacheKey('__corr') + '|y' + this.matrixStartYear;
+      const ck = [...active].sort().join(',') + '|' + this._cacheKey('__corr') + '|y' + this.matrixStartYear + '|' + this.corrSample;
       if (this._corrMatrixCacheKey === ck && this._corrMatrixCache) return this._corrMatrixCache;
 
       const retSeries = {}, allMonths = new Set();
@@ -7621,7 +7778,10 @@ function marketsApp() {
       // §2.5 Same window as everything else - correlation over a 30Y window is more
       // useful than 'all of recorded history' for asset-allocation decisions today.
       const minYm = `${this.matrixStartYear || 1833}-01`;
-      const months = Array.from(allMonths).sort().filter(m => m >= minYm);
+      let months = Array.from(allMonths).sort().filter(m => m >= minYm);
+      // common sample: only months every selected asset has, so all pairs cover the same period
+      if (this.corrSample === 'common') months = months.filter(m => assetDefs.every(a => retSeries[a.key][m] !== undefined));
+      this.corrSampleRange = months.length ? `${months[0]} → ${months[months.length - 1]} · ${months.length} months` : '';
       const n = assetDefs.length;
       const corr = Array.from({length: n}, () => Array(n).fill(null));
       // Correlation is symmetric - compute each unordered pair once and
@@ -7642,7 +7802,7 @@ function marketsApp() {
       }
       const CELL = 52;
       let html = `<table style="border-collapse:separate;border-spacing:4px;margin:12px auto;"><tr><td style="width:120px;"></td>`;
-      for (const a of assetDefs) html += `<td style="width:${CELL}px;text-align:center;font-size:9px;font-family:ui-monospace,Menlo,Consolas,monospace;color:#52525b;padding:2px;">${_escHtml(a.shortName.slice(0,6))}</td>`;
+      for (const a of assetDefs) html += `<td style="width:${CELL}px;text-align:center;font-size:9px;font-family:ui-monospace,Menlo,Consolas,monospace;color:#52525b;padding:2px;">${_escHtml(this._tileLabel(a.shortName, a.name))}</td>`;
       html += `</tr>`;
       for (let i = 0; i < n; i++) {
         html += `<tr><td style="font-size:10px;color:var(--text-2);padding:2px 6px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis;">${_escHtml(assetDefs[i].shortName)}</td>`;
@@ -7753,7 +7913,7 @@ function marketsApp() {
       const { allYms, series, baseName } = this._getRollingCorrSeries();
       if (!allYms.length) return '<div style="padding:40px;text-align:center;color:var(--text-3)">Select assets to compare</div>';
 
-      const W = 1200, H = 200, PL = 40, PR = 20, PT = 15, PB = 30;
+      const W = 1200, H = 200, PL = 40, PR = 110, PT = 15, PB = 30;   // right margin holds the end labels
       const chartW = W - PL - PR, chartH = H - PT - PB;
 
       // O(1) month→index lookups (was indexOf/includes per point → O(n²))
@@ -7785,14 +7945,22 @@ function marketsApp() {
 
       // Lines per asset
       let lines = '';
+      const endLabels = [];
       for (const [, s] of Object.entries(series)) {
         const pts = s.pts.filter(p => ymIdx.has(p.ym));
         if (pts.length < 2) continue;
         const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xS(p.ym).toFixed(1)},${yS(p.corr).toFixed(1)}`).join(' ');
         lines += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="1.5" opacity="0.85"/>`;
-        // Label at end
         const last = pts[pts.length - 1];
-        lines += `<text x="${(xS(last.ym) + 4).toFixed(1)}" y="${(yS(last.corr) + 3).toFixed(1)}" style="font-size:8px;fill:${s.color};font-family:ui-monospace,Menlo,Consolas,monospace">${_escHtml(s.name.split(' ').slice(0,2).join(' '))}</text>`;
+        endLabels.push({ y: yS(last.corr), color: s.color, text: `${s.name.split(' ').slice(0, 2).join(' ')} ${last.corr >= 0 ? '+' : ''}${last.corr.toFixed(2)}` });
+      }
+      // end labels in the right margin, nudged apart so they never overlap
+      endLabels.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < endLabels.length; i++) endLabels[i].y = Math.max(endLabels[i].y, endLabels[i - 1].y + 10);
+      const overflow = endLabels.length ? endLabels[endLabels.length - 1].y - (H - PB) : 0;
+      if (overflow > 0) endLabels.forEach(l => { l.y -= overflow; });
+      for (const l of endLabels) {
+        lines += `<text x="${(W - PR + 6).toFixed(1)}" y="${(l.y + 3).toFixed(1)}" style="font-size:8px;fill:${l.color};font-family:ui-monospace,Menlo,Consolas,monospace">${_escHtml(l.text)}</text>`;
       }
 
       const ch = `<line id="rolling-guide" x1="0" y1="${PT}" x2="0" y2="${H-PB}" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-dasharray="3,3" opacity="0"/>`;
@@ -7809,7 +7977,7 @@ function marketsApp() {
       const rect = svg.getBoundingClientRect();
       const { allYms, series } = this._getRollingCorrSeries();
       if (!allYms.length) return;
-      const W = 1200, PL = 40, PR = 20;
+      const W = 1200, PL = 40, PR = 110;
       const frac = Math.max(0, Math.min(1, ((e.clientX - rect.left) / (rect.width / W) - PL) / (W - PL - PR)));
       const month = allYms[Math.round(frac * (allYms.length - 1))];
       if (!month) return;
@@ -7834,6 +8002,7 @@ function marketsApp() {
       }
     },
 
+    fmtRatio(v) { return fmtRatio(v); },
     // §6 Cross-asset ratio charts
     get ratioCharts() {
       if (!this.returnsData) return [];
@@ -7898,7 +8067,7 @@ function marketsApp() {
           const v = minV + range * i / 3;
           const y = yS(v);
           ticks += `<line x1="${PL}" y1="${y.toFixed(1)}" x2="${W-PR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>`;
-          ticks += `<text x="${PL-4}" y="${(y+3.5).toFixed(1)}" text-anchor="end" style="font-size:8px;fill:#52525b;font-family:ui-monospace,Menlo,Consolas,monospace">${v.toFixed(v < 10 ? 2 : 1)}</text>`;
+          ticks += `<text x="${PL-4}" y="${(y+3.5).toFixed(1)}" text-anchor="end" style="font-size:8px;fill:#52525b;font-family:ui-monospace,Menlo,Consolas,monospace">${fmtRatio(v)}</text>`;
         }
 
         // X labels with dynamic year intervals
@@ -7925,7 +8094,7 @@ function marketsApp() {
         const yAxis = `<line x1="${PL}" y1="${PT}" x2="${PL}" y2="${H-PB}" stroke="#52525b" stroke-width="1" opacity="0.6"/>`;
         const xAxis = `<line x1="${PL}" y1="${H-PB}" x2="${W-PR}" y2="${H-PB}" stroke="#52525b" stroke-width="1" opacity="0.6"/>`;
 
-        const svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px;display:block;background:var(--surface)" preserveAspectRatio="none">${ticks}${xLabels}<path d="${d}" fill="none" stroke="${color}" stroke-width="1.5" opacity="0.9"/><text x="${W-PR}" y="${PT+10}" text-anchor="end" style="font-size:9px;fill:${color};font-family:ui-monospace,Menlo,Consolas,monospace">${lastVal.toFixed(lastVal < 10 ? 2 : 1)}</text>${yAxis}${xAxis}${ch}</svg>`;
+        const svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px;display:block;background:var(--surface)" preserveAspectRatio="none">${ticks}${xLabels}<path d="${d}" fill="none" stroke="${color}" stroke-width="1.5" opacity="0.9"/><text x="${W-PR}" y="${PT+10}" text-anchor="end" style="font-size:9px;fill:${color};font-family:ui-monospace,Menlo,Consolas,monospace">${fmtRatio(lastVal)}</text>${yAxis}${xAxis}${ch}</svg>`;
         return { ...r, svg, points: ratioSeries };
       });
     },
@@ -8161,22 +8330,21 @@ function marketsApp() {
       const tiles = this.volTiles;
       if (!tiles.length) return 'No volatility data available.';
 
-      const stressed = tiles.filter(t => t.z !== null && t.z >= 1.5).sort((a, b) => b.z - a.z);
-      const calm = tiles.filter(t => t.z !== null && t.z <= -1.0).sort((a, b) => a.z - b.z);
+      // the same regime words the tiles show (from percentile), so the summary and the tiles agree
+      const stressed = tiles.filter(t => t.regime === 'Crisis' || t.regime === 'Stress').sort((a, b) => (b.percentile ?? 0) - (a.percentile ?? 0));
+      const calm = tiles.filter(t => t.regime === 'Calm').sort((a, b) => (a.percentile ?? 1) - (b.percentile ?? 1));
       const parts = [];
 
       if (stressed.length > 0) {
-        for (const t of stressed.slice(0, 2)) {
-          const pct = t.percentile !== null ? Math.round(t.percentile * 100) : null;
+        for (const t of stressed) {
           const regime = t.regime || 'Elevated';
-          const pctStr = pct !== null ? ` (${pct}th percentile)` : '';
-          parts.push(`<span style="color:var(--down)">${_escHtml(t.description)} (${_escHtml(t.name)}) is in <strong>${_escHtml(regime)}</strong> territory at ${t.z >= 0 ? '+' : ''}${t.z.toFixed(2)}σ${pctStr}.</span>`);
+          const pctStr = t.percentile !== null ? ` (${ordinal(t.percentile * 100)} percentile)` : '';
+          parts.push(`<span style="color:var(--down)">${_escHtml(t.description)} (${_escHtml(t.name)}) is in <strong>${_escHtml(regime)}</strong> territory at ${fmtSigned(t.z, 2, 'σ')}${pctStr}.</span>`);
         }
       }
       if (calm.length > 0) {
         for (const t of calm.slice(0, 1)) {
-          const pct = t.percentile !== null ? Math.round(t.percentile * 100) : null;
-          const pctStr = pct !== null ? ` (${pct}th percentile)` : '';
+          const pctStr = t.percentile !== null ? ` (${ordinal(t.percentile * 100)} percentile)` : '';
           parts.push(`<span style="color:var(--up)">${_escHtml(t.description)} (${_escHtml(t.name)}) is <strong>Calm</strong>${pctStr}.</span>`);
         }
       }
@@ -8219,8 +8387,8 @@ function marketsApp() {
           percentile >= 0.60 ? 'Elevated' :
           percentile >= 0.30 ? 'Normal' : 'Calm';
 
-        const zLabel = z !== null ? (z >= 0 ? '+' : '') + z.toFixed(2) + 'σ' : '—';
-        const pctLabel = percentile !== null ? Math.round(percentile * 100) + 'th %ile' : '—';
+        const zLabel = z !== null ? fmtSigned(z, 2, 'σ') : '—';
+        const pctLabel = percentile !== null ? ordinal(percentile * 100) + ' %ile' : '—';
         const zBadgeBg = z === null ? 'rgba(161,161,170,0.1)' :
           z < -1 ? 'rgba(52,211,153,0.15)' :
           z < 1  ? 'rgba(161,161,170,0.1)' :
@@ -8243,7 +8411,7 @@ function marketsApp() {
           zBadgeBg,
           zBadgeColor,
           bgColor: this._zTileBg(z),
-          borderColor: this._zTileBorder(z),
+          borderColor: ({ Crisis: 'rgba(251,113,133,0.45)', Stress: 'rgba(251,146,60,0.40)', Elevated: 'rgba(251,191,36,0.25)', Calm: 'rgba(52,211,153,0.25)' })[regime] || 'var(--border)',
           interpretation: this._zInterpretation(z),
           first: meta.first || '—',
           sparklineSvg: this._volSparkline(s.key),
@@ -8312,8 +8480,9 @@ function marketsApp() {
           const rawVal = series[s.key]?.monthly_avg?.[m] ?? null;
           const bg = this._zCellColor(z);
           const tc = this._zCellTextColor(z);
-          const zText = z !== null ? (z >= 0 ? '+' : '') + z.toFixed(1) : '';
-          const tip = rawVal !== null ? `${s.name}\n${m}\nAvg: ${rawVal.toFixed(1)}\nZ: ${z !== null ? z.toFixed(2) : '—'}` : `${s.name}\n${m}\nNo data`;
+          const zText = z !== null ? fmtSigned(z, 1) : (m === months[0] ? '…' : '');
+          const tip = rawVal !== null ? `${s.name}\n${m}\nAvg: ${rawVal.toFixed(1)}\nZ: ${z !== null ? fmtSigned(z, 2) : '—'}`
+            : `${s.name}\n${m}\n${m === months[0] ? 'Not published for this month yet (source updates lag; latest month shown is the last with data)' : 'No data'}`;
           html += `<td style="width:${CELL_W}px;min-width:${CELL_W}px;height:${CELL_H}px;text-align:center;font-size:9px;font-family:ui-monospace,Menlo,Consolas,monospace;background:${bg};color:${tc};border:1px solid rgba(0,0,0,0.3);cursor:pointer;" data-tip="${_escHtml(tip).replace(/\n/g, '&#10;')}">${zText}</td>`;
         }
         html += `</tr>`;
@@ -8366,15 +8535,29 @@ function marketsApp() {
       // X-axis year labels with dynamic intervals
       const years = [...new Set(dates.map(d => d.slice(0, 4)))].map(Number).sort((a,b) => a-b);
       const span = years.length > 0 ? (years[years.length - 1] - years[0]) : 0;
-      const interval = span < 15 ? 2 : (span < 35 ? 5 : 10);
+      const interval = span <= 6 ? 1 : span < 15 ? 2 : (span < 35 ? 5 : 10);
       let xLabels = '';
-      for (const yr of years) {
-        if (yr % interval !== 0) continue;
-        const d = useDaily ? `${yr}-01-01` : `${yr}-01`;
-        const closest = dates.find(x => x >= d) || dates[0];
+      const tick = (dKey, text) => {
+        const closest = dates.find(x => x >= dKey);
+        if (!closest) return;
         const x = xScale(closest);
-        xLabels += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="middle" style="font-size:9px;fill:#52525b;font-family:ui-monospace,Menlo,Consolas,monospace">${yr}</text>`;
+        xLabels += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="middle" style="font-size:9px;fill:#52525b;font-family:ui-monospace,Menlo,Consolas,monospace">${text}</text>`;
         xLabels += `<line x1="${x.toFixed(1)}" y1="${PT}" x2="${x.toFixed(1)}" y2="${H - PB}" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>`;
+      };
+      if (span <= 2) {
+        // short windows: a date label at every quarter start (YYYY-MM)
+        const seen = new Set();
+        for (const d of dates) {
+          const ym = d.slice(0, 7), mo = parseInt(d.slice(5, 7), 10);
+          if ((mo - 1) % 3 !== 0 || seen.has(ym)) continue;
+          seen.add(ym);
+          tick(d, ym);
+        }
+      } else {
+        for (const yr of years) {
+          if (yr % interval !== 0) continue;
+          tick(useDaily ? `${yr}-01-01` : `${yr}-01`, String(yr));
+        }
       }
 
       // Event annotations (only within visible date bounds)
@@ -8514,11 +8697,11 @@ function marketsApp() {
         // Calmer 4-stop palette - same semantics as the tiles (calm/stress/crisis)
         const color = z < -1 ? '#34d399' : z < 1 ? '#94a3b8' : z < 2 ? '#f59e0b' : '#fb7185';
 
-        const barTip = `${t.name}\nZ-score: ${z >= 0 ? '+' : ''}${z.toFixed(2)}σ\nLevel: ${t.current !== null ? t.current.toFixed(1) : '—'}\n${t.interpretation}`;
+        const barTip = `${t.name}\nZ-score: ${fmtSigned(z, 2, 'σ')}\nLevel: ${t.current !== null ? t.current.toFixed(1) : '—'}\n${t.interpretation}`;
         bars += `<rect x="${slotX.toFixed(1)}" y="${barTop.toFixed(1)}" width="${barW}" height="${barH.toFixed(1)}" fill="${color}" opacity="0.85" rx="2" data-tip="${_escHtml(barTip).replace(/\n/g, '&#10;')}" style="cursor:pointer"/>`;
 
         // σ value: always at the top label band - single line of values across the chart
-        const sigmaLabel = (z >= 0 ? '+' : '') + z.toFixed(1) + 'σ';
+        const sigmaLabel = fmtSigned(z, 1, 'σ');
         bars += `<text x="${(slotX + barW / 2).toFixed(1)}" y="${labelBandY.toFixed(1)}" text-anchor="middle" style="font-size:9px;font-weight:500;fill:${color};font-family:ui-monospace,Menlo,Consolas,monospace">${sigmaLabel}</text>`;
 
         // Index name: under the chart in a consistent label band

@@ -2145,6 +2145,11 @@
       }
 
       this._recomputeAndDraw(history);
+      // The panel may still have been hidden (zero size) during that draw; redraw once it is laid out
+      // so the default 1Y window never stays on the "no observations" placeholder.
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => { if (this._payload) this._draw(); }));
+      }
       return years;
     },
 
