@@ -68,14 +68,24 @@ def market_series(opts: pd.DataFrame, books: pd.DataFrame, ciks: set[int], perio
     return out
 
 
-def stock_views(opts: pd.DataFrame, ciks: set[int], period: str, n: int = 25) -> dict:
-    """Stocks most often bet against via puts, and bet on via calls, by funds that do not own them."""
+def stock_views(opts: pd.DataFrame, ciks: set[int], period: str, n: int = 25, is_fund: dict | None = None) -> dict:
+    """Stocks most often bet against via puts, and bet on via calls, by funds that do not own them.
+    Rows are [key, funds, notional, is_etf]; ETFs and index products are flagged (not dropped), so the
+    page can show single stocks only. Each directional list keeps `n` single stocks plus any ETFs ahead of them."""
+    is_fund = is_fund or {}
     o = opts[(opts["period"] == period) & opts["cik"].isin(ciks)]
 
-    def top(kind):
+    def top(kind, k_stocks=n):
         d = o[o["kind"] == kind].groupby("key").agg(funds=("cik", "nunique"), notional=("notional", "sum"))
-        d = d.sort_values(["funds", "notional"], ascending=False).head(n)
-        return [[k, int(r.funds), round(float(r.notional), 0)] for k, r in d.iterrows()]
+        d = d.sort_values(["funds", "notional"], ascending=False)
+        out, stocks = [], 0
+        for k, r in d.iterrows():
+            etf = bool(is_fund.get(k))
+            out.append([k, int(r.funds), round(float(r.notional), 0), 1 if etf else 0])
+            stocks += 0 if etf else 1
+            if stocks >= k_stocks:
+                break
+        return out
 
     hedgers = o[o["kind"].isin(["index_hedge", "protective_put"])].groupby("cik")["notional"].sum().sort_values(ascending=False)
     return {"bearish": top("bearish_put"), "bullish": top("bullish_call"), "protective": top("protective_put"),

@@ -25,12 +25,20 @@
   const fmtPp = (v) => (v == null || isNaN(v) ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v * 100).toFixed(1)} pp`);
   const fmtInt = (v) => (v == null || isNaN(v) ? '—' : Math.round(v).toLocaleString('en-US'));
   const csvCell = (v) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const ordinal = (n) => { const v = Math.round(n), t = v % 100; return v + (t >= 11 && t <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[v % 10] || 'th')); };
+  function downloadCsv(name, head, rows) {
+    const lines = [head.map(csvCell).join(',')].concat(rows.map(r => r.map(csvCell).join(',')));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+    a.download = name; a.click();
+  }
+  const net = (x) => x[3] + x[4] - x[5] - x[6];
 
   window.thirteenF = function () {
     return {
       loading: true, error: '',
       meta: {}, funds: [], sec: {}, prices: {}, stocks: {}, overlap: null,
-      cons: {}, sel: 'all', period: '', tab: 'overview',
+      cons: {}, sel: 'all', pendingSel: null, selError: '', period: '', tab: 'overview',
       tabs: [
         { id: 'overview', label: 'Overview' }, { id: 'consensus', label: 'Consensus' },
         { id: 'changes', label: 'Changes' }, { id: 'heatmap', label: 'Heatmap' },
@@ -40,10 +48,10 @@
       ],
       factors: null, scout: null, feed: null, optionsData: null, scoutFilter: 'all', scoutSort: 'ir', scoutDir: -1,
       q: '', minHolders: 2, sortKey: 'score', sortDir: -1, expanded: null, consLimit: 50,
-      heatMetric: 'holders', fundSort: 'value', fundSortDir: -1, fundGroup: 'all', fundQ: '',
+      heatMetric: 'holders', heatQ: '', heatSort: -1, heatSortDir: -1, scoutQ: '', optEtfs: false, fundSort: 'value', fundSortDir: -1, fundGroup: 'all', fundQ: '',
       // drawers
       fund: null, fundData: null, fundQi: 0, compareQi: -1, fundFilter: '',
-      stock: null,
+      stock: null, pair: null,
 
       async init() {
         const qs = new URLSearchParams(location.search);
@@ -69,11 +77,22 @@
           this.error = 'The 13F data has not been built yet.';
         }
         this.loading = false;
-        this.$watch('sel', v => { this.loadSel(v); this.expanded = null; this.syncUrl(); });
+        this.$watch('sel', () => { this.expanded = null; this.syncUrl(); });
         this.$watch('period', () => { this.expanded = null; this.syncUrl(); });
         this.$watch('tab', () => this.syncUrl());
       },
       async loadSel(s) { if (!this.cons[s]) { const d = await getJSON(D + `consensus_${s}.json`); this.cons = { ...this.cons, [s]: d }; } },
+      // a group's file (several hundred KB) loads on first use; the current group stays on screen until it arrives
+      async pickSel(s) {
+        if (s === this.sel || this.pendingSel) return;
+        this.pendingSel = s; this.selError = '';
+        try { await this.loadSel(s); this.sel = s; } catch (e) { this.selError = `Could not load ${this.selLabel(s)}; try again.`; }
+        this.pendingSel = null;
+      },
+      pickTab(id, ev) { this.tab = id; if (ev && ev.currentTarget) ev.currentTarget.blur(); },
+      // which shared controls apply to the open tab
+      get showGroups() { return ['overview', 'consensus', 'changes', 'heatmap', 'options', 'factors'].includes(this.tab); },
+      get showQuarter() { return this.showGroups || this.tab === 'systematic'; },
       syncUrl() {
         const p = new URLSearchParams();
         if (this.tab !== 'overview') p.set('tab', this.tab);
@@ -85,7 +104,7 @@
       },
 
       // ── helpers ──────────────────────────────────────────────────────────
-      fmtMoney, fmtPct, fmtSignedPct, fmtPp, fmtInt,
+      fmtMoney, fmtPct, fmtSignedPct, fmtPp, fmtInt, ordinal, net,
       label(p) { if (!p) return ''; const l = (this.meta.labels || {})[p]; if (l) return l; const d = new Date(p + 'T00:00:00Z'); return isNaN(d) ? p : `${d.getUTCFullYear()} Q${Math.floor(d.getUTCMonth() / 3) + 1}`; },
       tick(k) { return (this.sec[k] || [])[0] || ''; },
       nameOf(k) { return (this.sec[k] || [])[1] || k; },
@@ -112,27 +131,25 @@
       get selFunds() { return this.funds.filter(f => this.inSel(f)); },
 
       get summaryLine() {
-        const r = this.rows.filter(x => x[1] > 0 || x[6] > 0);
-        const buy = [...r].sort((a, b) => (b[3] + b[4] - b[5] - b[6]) - (a[3] + a[4] - a[5] - a[6]) || b[18] - a[18]).slice(0, 3);
-        const sell = [...r].sort((a, b) => (a[3] + a[4] - a[5] - a[6]) - (b[3] + b[4] - b[5] - b[6]) || b[1] - a[1]).slice(0, 3);
-        const names = (xs) => xs.map(x => this.tickerLabel(x[0]));
+        const buy = this.netBuys.filter(x => !this.isFundSec(x[0])).slice(0, 3);
+        const sell = this.netSells.filter(x => !this.isFundSec(x[0])).slice(0, 3);
+        const names = (xs) => xs.map(x => `${this.tickerLabel(x[0])} (${net(x) > 0 ? '+' : '−'}${Math.abs(net(x))})`);
         const join = (a) => a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : (a[0] || '—');
         return `Most net buying: ${join(names(buy))} · most net selling: ${join(names(sell))}`;
       },
       get cards() {
         const r = this.rows.filter(x => !this.isFundSec(x[0]));
         if (!r.length) return [];
-        const pick = (fn, f) => r.reduce((a, b) => (fn(b) > fn(a) ? b : a), r[0]);
-        const net = x => x[3] + x[4] - x[5] - x[6];
+        const pick = (fn) => r.reduce((a, b) => (fn(b) > fn(a) ? b : a), r[0]);
         const crowd = pick(x => x[1] * 1000 + x[7]);
-        const bought = pick(x => net(x) * 1000 + x[18]);
-        const sold = pick(x => -net(x) * 1000 + x[1]);
+        const bought = this.netBuys.find(x => !this.isFundSec(x[0])) || pick(x => net(x) * 1000 + x[18]);
+        const sold = this.netSells.find(x => !this.isFundSec(x[0])) || pick(x => -net(x) * 1000 + x[1]);
         const bet = pick(x => x[9]);
         const calls = pick(x => x[12]);
         const puts = pick(x => x[13]);
         return [
-          { l: 'Most net buying', k: bought[0], v: `${bought[3]} opened · ${bought[4]} added`, c: 'var(--up)' },
-          { l: 'Most net selling', k: sold[0], v: `${sold[6]} sold out · ${sold[5]} trimmed`, c: 'var(--down)' },
+          { l: 'Most net buying', k: bought[0], v: `net +${net(bought)} · ${bought[3]} opened · ${bought[4]} added`, c: 'var(--up)' },
+          { l: 'Most net selling', k: sold[0], v: `net −${Math.abs(net(sold))} · ${sold[6]} sold out · ${sold[5]} trimmed`, c: 'var(--down)' },
           { l: 'Most widely held', k: crowd[0], v: `${crowd[1]} funds · ${fmtPct(crowd[7])} avg`, c: 'var(--cyan)' },
           { l: 'Largest single position', k: bet[0], v: `${fmtPct(bet[9])} of ${this.fundName(bet[10])}`, c: 'var(--amber)' },
           { l: 'Most call notional', k: calls[0], v: calls[12] ? `${fmtMoney(calls[12])} · ${calls[14]} fund${calls[14] === 1 ? '' : 's'}` : '—', c: 'var(--up)' },
@@ -169,31 +186,47 @@
           .sort((a, b) => b[1] - a[1]);
       },
       exportCsv() {
-        const head = ['ticker', 'name', 'score', 'holders', 'holders_prev', 'new', 'added', 'trimmed', 'exited', 'avg_weight', 'max_weight', 'top10', 'call_value', 'put_value', 'reported_price', 'price_now'];
-        const lines = [head.join(',')].concat(this.consRows.map(r => [this.tick(r[0]), this.nameOf(r[0]), r[18], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[9], r[11], r[12], r[13], r[17], this.priceNow(r[0])].map(csvCell).join(',')));
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
-        a.download = `13f_consensus_${this.sel}_${this.period}.csv`; a.click();
+        downloadCsv(`13f_consensus_${this.sel}_${this.period}.csv`,
+          ['ticker', 'name', 'score', 'holders', 'holders_prev', 'new', 'added', 'trimmed', 'exited', 'net', 'avg_weight', 'max_weight', 'top10', 'call_value', 'put_value', 'quarter_end_price', 'price_now'],
+          this.consRows.map(r => [this.tick(r[0]), this.nameOf(r[0]), r[18], r[1], r[2], r[3], r[4], r[5], r[6], net(r), r[7], r[9], r[11], r[12], r[13], r[17], this.priceNow(r[0])]));
       },
 
       // ── changes ──────────────────────────────────────────────────────────
       get changes() { return ((this.data.changes || {})[this.period]) || {}; },
-      get netBuys() { return this.rows.filter(x => x[3] + x[4] > 0).sort((a, b) => (b[3] + b[4] - b[5] - b[6]) - (a[3] + a[4] - a[5] - a[6]) || b[18] - a[18]).slice(0, 15); },
-      get netSells() { return this.rows.filter(x => x[5] + x[6] > 0).sort((a, b) => (a[3] + a[4] - a[5] - a[6]) - (b[3] + b[4] - b[5] - b[6]) || b[1] - a[1]).slice(0, 15); },
+      // ranked over every security in the quarter (built server-side), not just the top rows by score
+      get netLists() { return ((this.data.net || {})[this.period]) || null; },
+      get netBuys() { const n = this.netLists; return (n ? n.buy : this.rows.filter(x => net(x) > 0).sort((a, b) => net(b) - net(a) || b[1] - a[1])).slice(0, 15); },
+      get netSells() { const n = this.netLists; return (n ? n.sell : this.rows.filter(x => net(x) < 0).sort((a, b) => net(a) - net(b) || b[2] - a[2])).slice(0, 15); },
       get steady() { return this.data.steady || { rising: [], falling: [] }; },
       get steadyPeriods() { const p = this.meta.periods || []; return p.slice(-6); },
 
       // ── heatmap ──────────────────────────────────────────────────────────
       get heat() { return this.data.heat || { periods: [], keys: [], holders: [], weight: [] }; },
+      get heatMatrix() { return this.heatMetric === 'holders' ? this.heat.holders : this.heat.weight; },
+      get heatMax() { return Math.max(1e-9, ...this.heatMatrix.flat()); },
+      // row indices after search and sort (column j by value; -1 = consensus order)
+      get heatRows() {
+        const q = this.heatQ.trim().toUpperCase(), m = this.heatMatrix;
+        let idx = this.heat.keys.map((k, i) => i);
+        if (q) idx = idx.filter(i => this.tick(this.heat.keys[i]).toUpperCase().includes(q) || this.nameOf(this.heat.keys[i]).toUpperCase().includes(q));
+        if (this.heatSort === 'ticker') return idx.sort((a, b) => this.heatSortDir * this.tickerLabel(this.heat.keys[a]).localeCompare(this.tickerLabel(this.heat.keys[b])));
+        if (this.heatSort >= 0) idx.sort((a, b) => this.heatSortDir * (((m[a] || [])[this.heatSort] || 0) - ((m[b] || [])[this.heatSort] || 0)));
+        return idx;
+      },
+      heatSortBy(c) { if (this.heatSort === c) this.heatSortDir *= -1; else { this.heatSort = c; this.heatSortDir = c === 'ticker' ? 1 : -1; } },
+      heatSortCls(c) { return this.heatSort === c ? (this.heatSortDir < 0 ? 'sort-desc' : 'sort-asc') : ''; },
+      exportHeatCsv() {
+        const h = this.heat, m = this.heatMatrix;
+        downloadCsv(`13f_heatmap_${this.heatMetric}_${this.sel}.csv`, ['ticker', 'name', 'sector', ...h.periods],
+          this.heatRows.map(i => [this.tick(h.keys[i]), this.nameOf(h.keys[i]), this.sectorOf(h.keys[i]), ...h.periods.map((p, j) => (m[i] || [])[j] || 0)]));
+      },
       heatCell(i, j) {
-        const m = this.heatMetric === 'holders' ? this.heat.holders : this.heat.weight;
-        const row = m[i] || [];
+        const row = this.heatMatrix[i] || [];
         const v = row[j] || 0;
-        const max = Math.max(1e-9, ...m.flat());
         const prev = j > 0 ? (row[j - 1] || 0) : v;
-        const a = Math.min(1, v / max);
+        const a = Math.min(1, v / this.heatMax);
         const tint = v > prev ? '52,211,153' : v < prev ? '251,113,133' : '34,211,238';
-        return { v, txt: this.heatMetric === 'holders' ? (v || '·') : (v ? (v * 100).toFixed(1) : '·'),
+        return { v, txt: this.heatMetric === 'holders' ? (v || '·') : (v ? (v * 100).toFixed(1) + '%' : '·'),
                  style: `background: rgba(${tint}, ${(0.06 + a * 0.5).toFixed(3)}); color: ${a > 0.55 ? '#fff' : 'var(--text-2)'};` };
       },
 
@@ -208,6 +241,10 @@
                       copy: f => f.copy ?? -1, options: f => f.latest.options_share, first: f => f.first, name: f => f.name,
                       filed: f => f.latest.filed }[this.fundSort];
         return [...r].sort((a, b) => { const x = key(a), y = key(b); return this.fundSortDir * (typeof x === 'string' ? x.localeCompare(y) : (x ?? 0) - (y ?? 0)); });
+      },
+      exportFundsCsv() {
+        downloadCsv('13f_funds.csv', ['fund', 'people', 'group', 'long_book', 'incl_options', 'positions', 'top10', 'eff_n', 'turnover_qtr', 'kept_4q', 'options_share', 'last_filed', 'quarters'],
+          this.fundRows.map(f => [f.name, f.people, this.groupLabel(f.group), f.latest.value, f.latest.value_all, f.latest.positions, f.latest.top10, f.latest.eff_n, f.turnover_avg, f.copy, f.latest.options_share, f.latest.filed, f.quarters]));
       },
       fundSortBy(k) { if (this.fundSort === k) this.fundSortDir *= -1; else { this.fundSort = k; this.fundSortDir = k === 'name' ? 1 : -1; } },
       fundSortCls(k) { return this.fundSort === k ? (this.fundSortDir < 0 ? 'sort-desc' : 'sort-asc') : ''; },
@@ -251,30 +288,30 @@
       },
       exportFundCsv() {
         const rows = this.compareQi >= 0 && this.compareMode ? this.compareRows : null;
-        let lines;
         if (rows) {
-          lines = [['ticker', 'name', `shares_${this.fqCompare.p}`, `shares_${this.fq.p}`, `value_${this.fqCompare.p}`, `value_${this.fq.p}`].join(',')]
-            .concat(rows.map(r => [this.tick(r.k), this.nameOf(r.k), r.s0, r.s1, r.v0, r.v1].map(csvCell).join(',')));
+          downloadCsv(`13f_${this.fund.id}_${this.fq.p}.csv`, ['ticker', 'name', `shares_${this.fqCompare.p}`, `shares_${this.fq.p}`, `value_${this.fqCompare.p}`, `value_${this.fq.p}`],
+            rows.map(r => [this.tick(r.k), this.nameOf(r.k), r.s0, r.s1, r.v0, r.v1]));
         } else {
-          lines = [['ticker', 'name', 'value', 'shares', 'weight', 'action', 'share_change', 'call_value', 'put_value'].join(',')]
-            .concat(this.fundHoldings.map(h => [this.tick(h[0]), this.nameOf(h[0]), h[1], h[2], h[3], h[5], h[6], h[7], h[8]].map(csvCell).join(',')));
+          downloadCsv(`13f_${this.fund.id}_${this.fq.p}.csv`, ['ticker', 'name', 'value', 'shares', 'weight', 'action', 'share_change', 'call_value', 'put_value'],
+            this.fundHoldings.map(h => [this.tick(h[0]), this.nameOf(h[0]), h[1], h[2], h[3], h[5], h[6], h[7], h[8]]));
         }
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
-        a.download = `13f_${this.fund.id}_${this.fq.p}.csv`; a.click();
       },
       compareMode: false,
-      barsSvg(bars, fill, outline, height) {
-        const r = bars.map(b => (outline && b.ha != null ? `<rect x="${b.x.toFixed(2)}" y="${(40 - b.ha * 0.4).toFixed(2)}" width="${b.w.toFixed(2)}" height="${(b.ha * 0.4).toFixed(2)}" fill="none" stroke="${outline}" stroke-width="0.25"/>` : '')
+      // bar chart with a y axis: gridlines at 0 / half / max, labels in HTML so they are not stretched
+      barsSvg(bars, fill, outline, height, max, fmt) {
+        const grid = [0, 0.5, 1].map(f => `<line x1="0" x2="100" y1="${(40 - f * 40).toFixed(2)}" y2="${(40 - f * 40).toFixed(2)}" stroke="rgba(255,255,255,${f ? 0.07 : 0.18})" stroke-width="1" vector-effect="non-scaling-stroke"${f ? ' stroke-dasharray="2 3"' : ''}/>`).join('');
+        const r = bars.map(b => (outline && b.ha != null ? `<rect x="${b.x.toFixed(2)}" y="${(40 - b.ha * 0.4).toFixed(2)}" width="${b.w.toFixed(2)}" height="${(b.ha * 0.4).toFixed(2)}" fill="none" stroke="${outline}" stroke-width="1" vector-effect="non-scaling-stroke"/>` : '')
           + `<rect x="${b.x.toFixed(2)}" y="${(40 - b.h * 0.4).toFixed(2)}" width="${b.w.toFixed(2)}" height="${(b.h * 0.4).toFixed(2)}" fill="${b.on ? fill.replace(/[\d.]+\)$/, '0.95)') : fill}"><title>${b.tip}</title></rect>`).join('');
-        return `<svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width:100%;height:${height}px;display:block">${r}</svg>`;
+        const lab = (f) => `<span style="position:absolute;right:calc(100% + 6px);top:${((1 - f) * height - 6).toFixed(0)}px;font:10px ui-monospace,monospace;color:var(--text-3);white-space:nowrap">${fmt ? fmt(max * f) : ''}</span>`;
+        return `<div style="position:relative;margin-left:${fmt ? 52 : 0}px">${fmt ? lab(1) + lab(0.5) + lab(0) : ''}<svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width:100%;height:${height}px;display:block;overflow:visible">${grid}${r}</svg></div>`;
       },
-      histSvg(f) { return this.barsSvg(this.histBars(f).map(b => ({ ...b, h: b.hl, tip: `${this.label(b.p)}: ${fmtMoney(b.v)} long · ${fmtMoney(b.va)} incl. options` })), 'rgba(34,211,238,0.55)', 'rgba(34,211,238,0.35)', 120); },
-      optSvg(c) { return this.barsSvg(this.optBars(c.k).map(b => ({ ...b, tip: `${this.label(b.p)}: ${c.f(b.v)}` })), `rgba(${c.c}, 0.45)`, null, 130); },
+      histSvg(f) { const b = this.histBars(f); return this.barsSvg(b.map(x => ({ ...x, h: x.hl, tip: `${this.label(x.p)}: ${fmtMoney(x.v)} long · ${fmtMoney(x.va)} incl. options` })), 'rgba(34,211,238,0.55)', 'rgba(34,211,238,0.35)', 120, b.max, fmtMoney); },
+      optSvg(c) { const b = this.optBars(c.k); return this.barsSvg(b.map(x => ({ ...x, tip: `${this.label(x.p)}: ${c.f(x.v)}` })), `rgba(${c.c}, 0.45)`, null, 130, b.max, c.f); },
       histBars(f) {
         const h = f.hist.slice(-24), max = Math.max(1, ...h.map(x => x[2] || x[1] || 0));
         const w = 100 / Math.max(1, h.length);
-        return h.map((x, i) => ({ x: i * w, w: w * 0.72, hl: ((x[1] || 0) / max) * 100, ha: ((x[2] || 0) / max) * 100, p: x[0], v: x[1], va: x[2] }));
+        const out = h.map((x, i) => ({ x: i * w, w: w * 0.72, hl: ((x[1] || 0) / max) * 100, ha: ((x[2] || 0) / max) * 100, p: x[0], v: x[1], va: x[2] }));
+        out.max = max; return out;
       },
 
       // ── stock drawer ─────────────────────────────────────────────────────
@@ -286,7 +323,14 @@
           .sort((a, b) => (b.h[1] - a.h[1]) || ((b.h[3] + b.h[4]) - (a.h[3] + a.h[4])));
       },
       stockCount(p) { return (this.holdersOf(this.stock, p)).filter(h => h[1] > 0).length; },
-      get stockRow() { return this.rows.find(r => r[0] === this.stock) || ((this.cons.all || {}).rows || {})[this.period]?.find(r => r[0] === this.stock); },
+      get stockMax() { return Math.max(1, ...this.stockPeriods.map(p => this.stockCount(p))); },
+      findRow(s, k) {
+        const d = this.cons[s] || {}, n = (d.net || {})[this.period] || {};
+        return ((d.rows || {})[this.period] || []).find(r => r[0] === k) || (n.buy || []).find(r => r[0] === k) || (n.sell || []).find(r => r[0] === k);
+      },
+      // KPIs follow the active filter; when the stock is not in that group's data they fall back to all fundamental funds
+      get stockRowSel() { const r = this.findRow(this.sel, this.stock); return r ? this.sel : (this.findRow('all', this.stock) ? 'all' : null); },
+      get stockRow() { const s = this.stockRowSel; return s ? this.findRow(s, this.stock) : null; },
 
       // ── overlap ──────────────────────────────────────────────────────────
       get overlapPairs() {
@@ -301,6 +345,20 @@
           .sort((a, b) => (a.f?.group || '').localeCompare(b.f?.group || '') || (b.f?.latest.value || 0) - (a.f?.latest.value || 0)).slice(0, 36);
         return { ids: order.map(x => x.id), m: order.map(a => order.map(b => o.m[a.i][b.i])) };
       },
+      async openPair(a, b) {
+        if (!a || !b || a === b) return;
+        this.pair = { a, b, rows: null };
+        try {
+          const [A, B] = await Promise.all([getJSON(D + `funds/${a}.json`), getJSON(D + `funds/${b}.json`)]);
+          const p = this.overlap ? this.overlap.p : null;
+          const pick = (d) => d.quarters.find(q => q.p === p) || d.quarters[d.quarters.length - 1];
+          const qa = pick(A), qb = pick(B);
+          const wa = new Map(qa.h.filter(h => h[3] > 0).map(h => [h[0], h[3]])), wb = new Map(qb.h.filter(h => h[3] > 0).map(h => [h[0], h[3]]));
+          const rows = [...wa.keys()].filter(k => wb.has(k)).map(k => ({ k, a: wa.get(k), b: wb.get(k), m: Math.min(wa.get(k), wb.get(k)) })).sort((x, y) => y.m - x.m);
+          if (this.pair && this.pair.a === a && this.pair.b === b) this.pair = { a, b, rows, pa: qa.p, pb: qb.p, total: rows.reduce((s, r) => s + r.m, 0) };
+        } catch (e) { this.pair = { a, b, rows: [], total: 0 }; }
+      },
+      closePair() { this.pair = null; },
       fundShort(id) { const f = this.funds.find(x => x.id === id); return f ? f.name : id; },
 
       // ── options ──────────────────────────────────────────────────────────
@@ -318,9 +376,13 @@
         if (v == null || !xs.length) return null;
         return xs.filter(x => x <= v).length / xs.length;
       },
+      optPctLabel(key, long) { const p = this.optPctile(key); if (p == null) return ''; const o = `${ordinal(Math.max(1, p * 100))} pctile`; return long ? `${o} of quarters since ${this.label((this.optSeries[0] || {}).p)}` : o; },
+      // directional lists: single stocks by default; ETFs and index products on request
+      optList(id) { return (this.optView[id] || []).filter(x => this.optEtfs || !(x[3] != null ? x[3] : this.isFundSec(x[0]))).slice(0, 15); },
       optBars(key) {
         const xs = this.optSeries, max = Math.max(1e-9, ...xs.map(x => x[key] || 0)), w = 100 / Math.max(1, xs.length);
-        return xs.map((x, i) => ({ x: i * w, w: w * 0.7, h: ((x[key] || 0) / max) * 100, p: x.p, v: x[key], on: x.p === this.period }));
+        const out = xs.map((x, i) => ({ x: i * w, w: w * 0.7, h: ((x[key] || 0) / max) * 100, p: x.p, v: x[key], on: x.p === this.period }));
+        out.max = max; return out;
       },
 
       // ── sectors & factors ────────────────────────────────────────────────
@@ -365,8 +427,16 @@
         if (this.scoutFilter === 'sensitive') r = r.filter(x => x.sensitive);
         if (this.scoutFilter === 'tech') r = r.filter(x => x.tech >= 0.5);
         if (this.scoutFilter === 'untracked') r = r.filter(x => !x.tracked);
+        const q = this.scoutQ.trim().toUpperCase();
+        if (q) r = r.filter(x => x.name.toUpperCase().includes(q));
         const k = this.scoutSort;
+        if (k === 'name') return [...r].sort((a, b) => this.scoutDir * a.name.localeCompare(b.name));
         return [...r].sort((a, b) => this.scoutDir * ((a[k] ?? -99) - (b[k] ?? -99)));
+      },
+      exportScoutCsv() {
+        const reg = (this.scout && this.scout.regimes) || [];
+        downloadCsv('13f_manager_screen.csv', ['manager', 'cik', 'long_book', 'top10', 'tech', 'excess_yr_from_quarter_end', 'copy_yr_from_filing', 'ir', 'hit', 'max_dd', 'beta', ...reg, 'years_filing', 'consistent', 'cycle_dependent'],
+          this.scoutRows.map(x => [x.name, x.cik, x.book, x.top10, x.tech, x.ex, x.copy, x.ir, x.hit, x.dd, x.beta, ...x.reg, x.years, x.steady ? 1 : 0, x.sensitive ? 1 : 0]));
       },
       scoutSortBy(k) { if (this.scoutSort === k) this.scoutDir *= -1; else { this.scoutSort = k; this.scoutDir = -1; } },
       scoutSortCls(k) { return this.scoutSort === k ? (this.scoutDir < 0 ? 'sort-desc' : 'sort-asc') : ''; },

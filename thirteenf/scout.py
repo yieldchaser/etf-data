@@ -148,8 +148,9 @@ def stats(rets: pd.DataFrame, bench: pd.Series, qqq: pd.Series) -> pd.DataFrame:
         ex = (g["ret"] - b).dropna()
         cum = (1 + g["ret"]).cumprod()
         dd = float((cum / cum.cummax() - 1).min())
-        qq = qqq.reindex(g.index)
-        beta = float(np.cov(g["ret"], qq)[0, 1] / np.var(qq)) if qq.notna().all() and np.var(qq) > 0 else None
+        pair = pd.DataFrame({"f": g["ret"], "m": qqq.reindex(g.index)}).dropna()   # quarters with both returns
+        beta = (float(np.cov(pair["f"], pair["m"])[0, 1] / np.var(pair["m"], ddof=1))
+                if len(pair) >= 8 and np.var(pair["m"]) > 0 else None)
         reg = []
         for _, a, z in REGIMES:
             m = (g.index >= a) & (g.index <= z) & b.notna().values

@@ -147,6 +147,12 @@ def name_fallback(cache: dict, issuers: dict[str, str], sec_tickers: list[list])
 FTD_PAGE = "https://www.sec.gov/data-research/sec-markets-data/fails-deliver-data"
 
 
+def ftd_stamp(url: str) -> str:
+    """'202609a' from '.../cnsfails202609a.zip': file order is by date, not by URL (paths differ by era)."""
+    m = re.search(r"cnsfails(\d{6}[ab])", url)
+    return m.group(1) if m else ""
+
+
 def ftd_symbols(files: int = 96) -> dict[str, tuple[str, str]]:
     """{cusip: (symbol, description)} from the last `files` half-month SEC fails-to-deliver files.
     Newer files win, so a CUSIP whose ticker changed gets its latest symbol."""
@@ -154,7 +160,7 @@ def ftd_symbols(files: int = 96) -> dict[str, tuple[str, str]]:
     import zipfile
     from . import edgar
     html = edgar.get(FTD_PAGE).text
-    links = sorted(set(re.findall(r'href="([^"]*cnsfails\d{6}[ab]\.zip)"', html)))
+    links = sorted(set(re.findall(r'href="([^"]*cnsfails\d{6}[ab]\.zip)"', html)), key=ftd_stamp)   # oldest -> newest
     out: dict[str, tuple[str, str]] = {}
     for u in links[-files:]:
         full = u if u.startswith("http") else "https://www.sec.gov" + u

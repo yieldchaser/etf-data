@@ -124,3 +124,52 @@ def test_option_classification_and_market_series():
     assert m["periods"] == [Q[2]] and m["hedge_ratio"] == [0.15] and m["dir_pc"] == [0.625] and m["funds_hedging"] == [1]
     v = options.stock_views(options.classify(kp, {"SPY": True}), {1, 2}, Q[2])
     assert v["bearish"][0][0] == "BBB" and v["bullish"][0][0] == "CCC"
+
+
+def test_net_lists_rank_every_security_and_splits_adjust_price(tmp_path, monkeypatch):
+    """Net sellers come from the whole quarter (not just the top rows by score); a later split
+    puts the quarter-end price on today's share basis."""
+    pos = _universe()
+    data, out = tmp_path / "data", tmp_path / "out"
+    data.mkdir()
+    pos.to_parquet(data / "positions.parquet")
+    from thirteenf.normalize import fund_books
+    fund_books(pos).to_parquet(data / "books.parquet")
+    (data / "resolution.json").write_text(json.dumps([
+        {"id": "a", "name": "A", "group": "tech", "cik": 1, "status": "resolved"},
+        {"id": "b", "name": "B", "group": "value", "cik": 2, "status": "pinned"},
+        {"id": "c", "name": "C", "group": "tech", "cik": 3, "status": "resolved"}]))
+    (data / "cusip_map.json").write_text(json.dumps({"BBB000001": {"ticker": "BBB", "name": "BEE", "type": "Common Stock"}}))
+    (data / "splits_recent.json").write_text(json.dumps({"BBB": [["2026-11-20", 8.0]]}))
+    monkeypatch.setattr(build, "DATA", data)
+    monkeypatch.setattr(build, "OUT", out)
+    monkeypatch.setattr(build, "CONSENSUS_ROWS", 1)          # top rows hold only the best score
+    build.build(network=False)
+    cons = json.loads((out / "consensus_all.json").read_text())
+    net = cons["net"][Q[2]]
+    assert [r[0] for r in net["sell"]] == ["CCC000001"]        # an exit, even though it is not in the top rows
+    assert net["sell"][0][3] + net["sell"][0][4] - net["sell"][0][5] - net["sell"][0][6] == -1
+    assert net["buy"][0][0] == "BBB000"
+    bbb = next(r for r in cons["rows"][Q[2]] if r[0] == "BBB000")
+    assert abs(bbb[17] - 10 / 8) < 1e-6                       # $10 reported, 8:1 split after the quarter
+
+
+def test_split_after_and_sector_names():
+    from thirteenf import factors
+    assert build.split_after([["2026-06-10", 4.0], ["2026-11-20", 8.0]], "2026-06-30") == 8.0
+    assert build.split_after([], "2026-06-30") == 1.0
+    assert factors.norm_sector("Technology") == "Information Technology"
+    assert factors.norm_sector("Consumer Cyclical") == "Consumer Discretionary"
+    assert factors.norm_sector("Financial Services") == "Financials"
+    assert factors.norm_sector("-") == ""
+
+
+def test_option_lists_flag_etfs():
+    from thirteenf import options
+    kp = pd.DataFrame([
+        {"cik": 1, "period": Q[2], "key": "QQQ", "long_value": 0, "call_value": 900, "put_value": 0},
+        {"cik": 1, "period": Q[2], "key": "AAA", "long_value": 0, "call_value": 50, "put_value": 0},
+        {"cik": 2, "period": Q[2], "key": "BBB", "long_value": 0, "call_value": 40, "put_value": 0}])
+    flags = {"QQQ": True}
+    v = options.stock_views(options.classify(kp, flags), {1, 2}, Q[2], n=1, is_fund=flags)
+    assert [x[0] for x in v["bullish"]] == ["QQQ", "AAA"] and v["bullish"][0][3] == 1 and v["bullish"][1][3] == 0
