@@ -225,6 +225,7 @@ SUFFIX_CURRENCY: dict[str, str] = {
     "CO": "DKK",
     "MX": "MXN",
     "JO": "ZAR",
+    "PS": "PHP",  # PSE prices come from PSE Edge (conviction/pse_edge.py), quoted in pesos
     "BK": "THB",
     "IS": "TRY",
     "WA": "PLN",
@@ -1051,7 +1052,17 @@ def _close_series_to_prices(df) -> list[list]:
     return [[d, round(v, 4)] for d, v in sorted(by_date.items())]
 
 
+def _is_pse_symbol(symbol: str | None) -> bool:
+    return bool(symbol) and symbol.upper().endswith(".PS")
+
+
 def _fetch_price_one(symbol: str) -> list[list] | None:
+    if _is_pse_symbol(symbol):
+        # Yahoo has no PSE data; the exchange's own site does. On failure,
+        # return None and let the caller keep the existing file.
+        from conviction import pse_edge
+        prices = pse_edge.fetch_history(symbol)
+        return repair_unit_flips(prices) if prices else None
     try:
         prices = _close_series_to_prices(
             _download_with_retry(symbol, period=PRICE_PERIOD, interval="1d"))
@@ -1445,7 +1456,9 @@ def build_details(
         symbol = _resolve_yf_symbol(ticker, meta, symbol_map, company)
         prices = _fetch_price_one(symbol)
 
-        if not prices:
+        # A PSE symbol is never swapped for an OTC lookalike: if PSE Edge is
+        # down, the ticker just fails this run and keeps its existing file.
+        if not prices and not _is_pse_symbol(symbol):
             print(f"    No data for {symbol} — probing…")
             probed = _probe_yf_symbol(ticker, company, symbol_map)
             if probed and probed != symbol:
@@ -1505,7 +1518,7 @@ def build_details(
         symbol = _resolve_yf_symbol(ticker, meta, symbol_map, company)
         prices = _fetch_price_one(symbol)
 
-        if not prices:
+        if not prices and not _is_pse_symbol(symbol):
             probed = _probe_yf_symbol(ticker, company, symbol_map)
             if probed and probed != symbol:
                 symbol = probed
