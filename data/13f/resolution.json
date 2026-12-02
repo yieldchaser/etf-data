@@ -973,5 +973,589 @@
   "cik": 1533964,
   "sec_name": "Virtu Financial LLC",
   "others": []
+ },
+ {
+  "id": "scout-1823823",
+  "name": "Hiddenite Capital Partners LP",
+  "group": "scout",
+  "cik": 1823823,
+  "status": "resolved",
+  "sec_name": "Hiddenite Capital Partners LP"
+ },
+ {
+  "id": "scout-1903058",
+  "name": "Mwa Asset Management",
+  "group": "scout",
+  "cik": 1903058,
+  "status": "resolved",
+  "sec_name": "Mwa Asset Management"
+ },
+ {
+  "id": "scout-1910366",
+  "name": "Next Level Private LLC",
+  "group": "scout",
+  "cik": 1910366,
+  "status": "resolved",
+  "sec_name": "Next Level Private LLC"
+ },
+ {
+  "id": "scout-1962838",
+  "name": "Schear Investment Advisers, LLC",
+  "group": "scout",
+  "cik": 1962838,
+  "status": "resolved",
+  "sec_name": "Schear Investment Advisers, LLC"
+ },
+ {
+  "id": "scout-1986795",
+  "name": "Kure Advisory, LLC",
+  "group": "scout",
+  "cik": 1986795,
+  "status": "resolved",
+  "sec_name": "Kure Advisory, LLC"
+ },
+ {
+  "id": "scout-1334199",
+  "name": "Cambridge Financial Group, Inc.",
+  "group": "scout",
+  "cik": 1334199,
+  "status": "resolved",
+  "sec_name": "Cambridge Financial Group, Inc."
+ },
+ {
+  "id": "scout-1586882",
+  "name": "J2 Capital Management Inc",
+  "group": "scout",
+  "cik": 1586882,
+  "status": "resolved",
+  "sec_name": "J2 Capital Management Inc"
+ },
+ {
+  "id": "scout-1965328",
+  "name": "Owen Larue, LLC",
+  "group": "scout",
+  "cik": 1965328,
+  "status": "resolved",
+  "sec_name": "Owen Larue, LLC"
+ },
+ {
+  "id": "scout-1906003",
+  "name": "Anson Capital, Inc.",
+  "group": "scout",
+  "cik": 1906003,
+  "status": "resolved",
+  "sec_name": "Anson Capital, Inc."
+ },
+ {
+  "id": "scout-1950637",
+  "name": "Hibernia Wealth Partners, LLC",
+  "group": "scout",
+  "cik": 1950637,
+  "status": "resolved",
+  "sec_name": "Hibernia Wealth Partners, LLC"
+ },
+ {
+  "id": "scout-1759364",
+  "name": "Totem Point Management, LLC",
+  "group": "scout",
+  "cik": 1759364,
+  "status": "resolved",
+  "sec_name": "Totem Point Management, LLC"
+ },
+ {
+  "id": "scout-1260786",
+  "name": "Consolidated Press International Holdings Ltd",
+  "group": "scout",
+  "cik": 1260786,
+  "status": "resolved",
+  "sec_name": "Consolidated Press International Holdings Ltd"
+ },
+ {
+  "id": "scout-1432450",
+  "name": "Brightline Capital Management, LLC",
+  "group": "scout",
+  "cik": 1432450,
+  "status": "resolved",
+  "sec_name": "Brightline Capital Management, LLC"
+ },
+ {
+  "id": "scout-1832521",
+  "name": "Castellan Group",
+  "group": "scout",
+  "cik": 1832521,
+  "status": "resolved",
+  "sec_name": "Castellan Group"
+ },
+ {
+  "id": "scout-1926253",
+  "name": "Keystone Investors Pte Ltd",
+  "group": "scout",
+  "cik": 1926253,
+  "status": "resolved",
+  "sec_name": "Keystone Investors Pte Ltd"
+ },
+ {
+  "id": "scout-1964544",
+  "name": "Petredis Investment Advisors LLC",
+  "group": "scout",
+  "cik": 1964544,
+  "status": "resolved",
+  "sec_name": "Petredis Investment Advisors LLC"
+ },
+ {
+  "id": "scout-1134152",
+  "name": "Adell Harriman & Carpenter Inc",
+  "group": "scout",
+  "cik": 1134152,
+  "status": "resolved",
+  "sec_name": "Adell Harriman & Carpenter Inc"
+ },
+ {
+  "id": "scout-1908378",
+  "name": "Edgerock Capital LLC",
+  "group": "scout",
+  "cik": 1908378,
+  "status": "resolved",
+  "sec_name": "Edgerock Capital LLC"
+ },
+ {
+  "id": "scout-1545692",
+  "name": "NVP Associates, LLC",
+  "group": "scout",
+  "cik": 1545692,
+  "status": "resolved",
+  "sec_name": "NVP Associates, LLC"
+ },
+ {
+  "id": "scout-1964897",
+  "name": "River Street Advisors LLC",
+  "group": "scout",
+  "cik": 1964897,
+  "status": "resolved",
+  "sec_name": "River Street Advisors LLC"
+ },
+ {
+  "id": "scout-1967054",
+  "name": "Authentikos Wealth Advisory, LLC",
+  "group": "scout",
+  "cik": 1967054,
+  "status": "resolved",
+  "sec_name": "Authentikos Wealth Advisory, LLC"
+ },
+ {
+  "id": "scout-1713269",
+  "name": "Oxbow Capital Management (HK) Ltd",
+  "group": "scout",
+  "cik": 1713269,
+  "status": "resolved",
+  "sec_name": "Oxbow Capital Management (HK) Ltd"
+ },
+ {
+  "id": "scout-1907054",
+  "name": "NCM Capital Management, LLC",
+  "group": "scout",
+  "cik": 1907054,
+  "status": "resolved",
+  "sec_name": "NCM Capital Management, LLC"
+ },
+ {
+  "id": "scout-1948899",
+  "name": "Avala Global LP",
+  "group": "scout",
+  "cik": 1948899,
+  "status": "resolved",
+  "sec_name": "Avala Global LP"
+ },
+ {
+  "id": "scout-1989031",
+  "name": "Trellis Wealth Advisors LLC",
+  "group": "scout",
+  "cik": 1989031,
+  "status": "resolved",
+  "sec_name": "Trellis Wealth Advisors LLC"
+ },
+ {
+  "id": "scout-1628622",
+  "name": "Vy Capital Management Co. Ltd.",
+  "group": "concentrated",
+  "cik": 1628622,
+  "status": "resolved",
+  "sec_name": "Vy Capital Management Co. Ltd."
+ },
+ {
+  "id": "scout-1704268",
+  "name": "Mubadala Investment Co Pjsc",
+  "group": "concentrated",
+  "cik": 1704268,
+  "status": "resolved",
+  "sec_name": "Mubadala Investment Co Pjsc"
+ },
+ {
+  "id": "scout-1166559",
+  "name": "Gates Foundation Trust",
+  "group": "concentrated",
+  "cik": 1166559,
+  "status": "resolved",
+  "sec_name": "Gates Foundation Trust"
+ },
+ {
+  "id": "scout-1607841",
+  "name": "SC US (ttgp), Ltd.",
+  "group": "concentrated",
+  "cik": 1607841,
+  "status": "resolved",
+  "sec_name": "SC US (ttgp), Ltd."
+ },
+ {
+  "id": "scout-1397960",
+  "name": "Woodbridge Co Ltd",
+  "group": "concentrated",
+  "cik": 1397960,
+  "status": "resolved",
+  "sec_name": "Woodbridge Co Ltd"
+ },
+ {
+  "id": "scout-1536261",
+  "name": "Capricorn Investment Group LLC",
+  "group": "concentrated",
+  "cik": 1536261,
+  "status": "resolved",
+  "sec_name": "Capricorn Investment Group LLC"
+ },
+ {
+  "id": "scout-1609098",
+  "name": "Darsana Capital Partners LP",
+  "group": "concentrated",
+  "cik": 1609098,
+  "status": "resolved",
+  "sec_name": "Darsana Capital Partners LP"
+ },
+ {
+  "id": "scout-2026053",
+  "name": "Pershing Square Inc.",
+  "group": "concentrated",
+  "cik": 2026053,
+  "status": "resolved",
+  "sec_name": "Pershing Square Inc."
+ },
+ {
+  "id": "scout-1759760",
+  "name": "H&H International Investment, LLC",
+  "group": "concentrated",
+  "cik": 1759760,
+  "status": "resolved",
+  "sec_name": "H&H International Investment, LLC"
+ },
+ {
+  "id": "scout-1045810",
+  "name": "Nvidia Corp",
+  "group": "concentrated",
+  "cik": 1045810,
+  "status": "resolved",
+  "sec_name": "Nvidia Corp"
+ },
+ {
+  "id": "scout-1065521",
+  "name": "Softbank Group Corp.",
+  "group": "concentrated",
+  "cik": 1065521,
+  "status": "resolved",
+  "sec_name": "Softbank Group Corp."
+ },
+ {
+  "id": "scout-1034196",
+  "name": "Advent International, L.P.",
+  "group": "concentrated",
+  "cik": 1034196,
+  "status": "resolved",
+  "sec_name": "Advent International, L.P."
+ },
+ {
+  "id": "scout-1908450",
+  "name": "Newlands Management Operations LLC",
+  "group": "concentrated",
+  "cik": 1908450,
+  "status": "resolved",
+  "sec_name": "Newlands Management Operations LLC"
+ },
+ {
+  "id": "scout-889232",
+  "name": "Investor Ab",
+  "group": "concentrated",
+  "cik": 889232,
+  "status": "resolved",
+  "sec_name": "Investor Ab"
+ },
+ {
+  "id": "scout-1540358",
+  "name": "A16z Capital Management, L.L.C.",
+  "group": "concentrated",
+  "cik": 1540358,
+  "status": "resolved",
+  "sec_name": "A16z Capital Management, L.L.C."
+ },
+ {
+  "id": "scout-1517857",
+  "name": "Soroban Capital Partners LP",
+  "group": "concentrated",
+  "cik": 1517857,
+  "status": "resolved",
+  "sec_name": "Soroban Capital Partners LP"
+ },
+ {
+  "id": "scout-60086",
+  "name": "Loews Corp",
+  "group": "concentrated",
+  "cik": 60086,
+  "status": "resolved",
+  "sec_name": "Loews Corp"
+ },
+ {
+  "id": "scout-1425851",
+  "name": "Pentwater Capital Management LP",
+  "group": "concentrated",
+  "cik": 1425851,
+  "status": "resolved",
+  "sec_name": "Pentwater Capital Management LP"
+ },
+ {
+  "id": "scout-1633313",
+  "name": "Avoro Capital Advisors LLC",
+  "group": "concentrated",
+  "cik": 1633313,
+  "status": "resolved",
+  "sec_name": "Avoro Capital Advisors LLC"
+ },
+ {
+  "id": "scout-1056581",
+  "name": "Gendell Jeffrey L",
+  "group": "concentrated",
+  "cik": 1056581,
+  "status": "resolved",
+  "sec_name": "Gendell Jeffrey L"
+ },
+ {
+  "id": "scout-1503174",
+  "name": "SRS Investment Management, LLC",
+  "group": "concentrated",
+  "cik": 1503174,
+  "status": "resolved",
+  "sec_name": "SRS Investment Management, LLC"
+ },
+ {
+  "id": "scout-1375534",
+  "name": "Generation Investment Management LLP",
+  "group": "concentrated",
+  "cik": 1375534,
+  "status": "resolved",
+  "sec_name": "Generation Investment Management LLP"
+ },
+ {
+  "id": "scout-1599383",
+  "name": "Windacre Partnership LLC",
+  "group": "concentrated",
+  "cik": 1599383,
+  "status": "resolved",
+  "sec_name": "Windacre Partnership LLC"
+ },
+ {
+  "id": "scout-1527166",
+  "name": "Carlyle Group Inc.",
+  "group": "concentrated",
+  "cik": 1527166,
+  "status": "resolved",
+  "sec_name": "Carlyle Group Inc."
+ },
+ {
+  "id": "scout-1162777",
+  "name": "Partners Value Investments L.P.",
+  "group": "concentrated",
+  "cik": 1162777,
+  "status": "resolved",
+  "sec_name": "Partners Value Investments L.P."
+ },
+ {
+  "id": "scout-1026720",
+  "name": "Wellcome Trust Ltd (the) As Trustee of the Wellcome Trust",
+  "group": "concentrated",
+  "cik": 1026720,
+  "status": "resolved",
+  "sec_name": "Wellcome Trust Ltd (the) As Trustee of the Wellcome Trust"
+ },
+ {
+  "id": "scout-1803274",
+  "name": "Platinum Equity Advisors, LLC",
+  "group": "concentrated",
+  "cik": 1803274,
+  "status": "resolved",
+  "sec_name": "Platinum Equity Advisors, LLC"
+ },
+ {
+  "id": "scout-846222",
+  "name": "Greenhaven Associates Inc",
+  "group": "concentrated",
+  "cik": 846222,
+  "status": "resolved",
+  "sec_name": "Greenhaven Associates Inc"
+ },
+ {
+  "id": "scout-1731509",
+  "name": "SB Investment Advisers (UK) Ltd",
+  "group": "concentrated",
+  "cik": 1731509,
+  "status": "resolved",
+  "sec_name": "SB Investment Advisers (UK) Ltd"
+ },
+ {
+  "id": "scout-1050464",
+  "name": "Peconic Partners LLC",
+  "group": "concentrated",
+  "cik": 1050464,
+  "status": "resolved",
+  "sec_name": "Peconic Partners LLC"
+ },
+ {
+  "id": "scout-1846368",
+  "name": "Simplify Asset Management Inc.",
+  "group": "concentrated",
+  "cik": 1846368,
+  "status": "resolved",
+  "sec_name": "Simplify Asset Management Inc."
+ },
+ {
+  "id": "scout-1508822",
+  "name": "Acr Alpine Capital Research, LLC",
+  "group": "concentrated",
+  "cik": 1508822,
+  "status": "resolved",
+  "sec_name": "Acr Alpine Capital Research, LLC"
+ },
+ {
+  "id": "scout-1784260",
+  "name": "Rothschild & Co Wealth Management UK Ltd",
+  "group": "concentrated",
+  "cik": 1784260,
+  "status": "resolved",
+  "sec_name": "Rothschild & Co Wealth Management UK Ltd"
+ },
+ {
+  "id": "scout-1558858",
+  "name": "Alpha Wave Global, LP",
+  "group": "concentrated",
+  "cik": 1558858,
+  "status": "resolved",
+  "sec_name": "Alpha Wave Global, LP"
+ },
+ {
+  "id": "scout-2016939",
+  "name": "Evergreen Quality Fund GP, Ltd.",
+  "group": "concentrated",
+  "cik": 2016939,
+  "status": "resolved",
+  "sec_name": "Evergreen Quality Fund GP, Ltd."
+ },
+ {
+  "id": "scout-1113000",
+  "name": "Kensico Capital Management Corp",
+  "group": "concentrated",
+  "cik": 1113000,
+  "status": "resolved",
+  "sec_name": "Kensico Capital Management Corp"
+ },
+ {
+  "id": "scout-1595849",
+  "name": "Sessa Capital Im, L.P.",
+  "group": "concentrated",
+  "cik": 1595849,
+  "status": "resolved",
+  "sec_name": "Sessa Capital Im, L.P."
+ },
+ {
+  "id": "scout-1985479",
+  "name": "Linonia Partnership LP",
+  "group": "concentrated",
+  "cik": 1985479,
+  "status": "resolved",
+  "sec_name": "Linonia Partnership LP"
+ },
+ {
+  "id": "scout-1541448",
+  "name": "Veritas Asset Management LLP",
+  "group": "concentrated",
+  "cik": 1541448,
+  "status": "resolved",
+  "sec_name": "Veritas Asset Management LLP"
+ },
+ {
+  "id": "scout-2029723",
+  "name": "American Family Investments, Inc.",
+  "group": "concentrated",
+  "cik": 2029723,
+  "status": "resolved",
+  "sec_name": "American Family Investments, Inc."
+ },
+ {
+  "id": "scout-1399770",
+  "name": "Kohlberg Kravis Roberts & Co. L.P.",
+  "group": "concentrated",
+  "cik": 1399770,
+  "status": "resolved",
+  "sec_name": "Kohlberg Kravis Roberts & Co. L.P."
+ },
+ {
+  "id": "scout-1612389",
+  "name": "Resolution Capital Ltd",
+  "group": "concentrated",
+  "cik": 1612389,
+  "status": "resolved",
+  "sec_name": "Resolution Capital Ltd"
+ },
+ {
+  "id": "scout-1855655",
+  "name": "Paradigm Biocapital Advisors LP",
+  "group": "concentrated",
+  "cik": 1855655,
+  "status": "resolved",
+  "sec_name": "Paradigm Biocapital Advisors LP"
+ },
+ {
+  "id": "scout-1675884",
+  "name": "Skye Global Management LP",
+  "group": "concentrated",
+  "cik": 1675884,
+  "status": "resolved",
+  "sec_name": "Skye Global Management LP"
+ },
+ {
+  "id": "scout-1032814",
+  "name": "Check Capital Management Inc",
+  "group": "concentrated",
+  "cik": 1032814,
+  "status": "resolved",
+  "sec_name": "Check Capital Management Inc"
+ },
+ {
+  "id": "scout-949615",
+  "name": "Kayne Anderson Capital Advisors LP",
+  "group": "concentrated",
+  "cik": 949615,
+  "status": "resolved",
+  "sec_name": "Kayne Anderson Capital Advisors LP"
+ },
+ {
+  "id": "scout-1780365",
+  "name": "WT Asset Management Ltd",
+  "group": "concentrated",
+  "cik": 1780365,
+  "status": "resolved",
+  "sec_name": "WT Asset Management Ltd"
+ },
+ {
+  "id": "scout-1903793",
+  "name": "TPG GP A, LLC",
+  "group": "concentrated",
+  "cik": 1903793,
+  "status": "resolved",
+  "sec_name": "TPG GP A, LLC"
  }
 ]

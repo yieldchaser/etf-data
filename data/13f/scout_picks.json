@@ -1,367 +1,127 @@
 [
  {
-  "cik": 1823823,
-  "name": "Hiddenite Capital Partners LP",
+  "cik": 40417,
+  "name": "General American Investors Co Inc",
   "group": "scout"
  },
  {
-  "cik": 1903058,
-  "name": "Mwa Asset Management",
+  "cik": 1472850,
+  "name": "Permian Investment Partners, LP",
   "group": "scout"
  },
  {
-  "cik": 1910366,
-  "name": "Next Level Private LLC",
+  "cik": 1878547,
+  "name": "Carmel Capital Management L.L.C.",
   "group": "scout"
  },
  {
-  "cik": 1962838,
-  "name": "Schear Investment Advisers, LLC",
+  "cik": 1474069,
+  "name": "Keywise Capital Management (HK) Ltd",
   "group": "scout"
  },
  {
-  "cik": 1986795,
-  "name": "Kure Advisory, LLC",
+  "cik": 1426859,
+  "name": "Ruffer LLP",
   "group": "scout"
  },
  {
-  "cik": 1334199,
-  "name": "Cambridge Financial Group, Inc.",
+  "cik": 1710207,
+  "name": "Lattice Capital Management, LLC",
   "group": "scout"
  },
  {
-  "cik": 1586882,
-  "name": "J2 Capital Management Inc",
+  "cik": 1661762,
+  "name": "Oak Grove Capital LLC",
   "group": "scout"
  },
  {
-  "cik": 1965328,
-  "name": "Owen Larue, LLC",
+  "cik": 1697162,
+  "name": "Chescapmanager LLC",
   "group": "scout"
  },
  {
-  "cik": 1906003,
-  "name": "Anson Capital, Inc.",
+  "cik": 1550660,
+  "name": "Oaktop Capital Management II, L.P.",
   "group": "scout"
  },
  {
-  "cik": 1950637,
-  "name": "Hibernia Wealth Partners, LLC",
+  "cik": 1323414,
+  "name": "Pacific Heights Asset Management LLC",
   "group": "scout"
  },
  {
-  "cik": 1759364,
-  "name": "Totem Point Management, LLC",
+  "cik": 1660531,
+  "name": "Fenghe Fund Management Pte. Ltd.",
   "group": "scout"
  },
  {
-  "cik": 1260786,
-  "name": "Consolidated Press International Holdings Ltd",
+  "cik": 1767686,
+  "name": "Yarbrough Capital, LLC",
   "group": "scout"
  },
  {
-  "cik": 1432450,
-  "name": "Brightline Capital Management, LLC",
+  "cik": 1803120,
+  "name": "Aryeh Capital Management Ltd.",
   "group": "scout"
  },
  {
-  "cik": 1832521,
-  "name": "Castellan Group",
+  "cik": 1743937,
+  "name": "Toms Capital Investment Management LP",
   "group": "scout"
  },
  {
-  "cik": 1926253,
-  "name": "Keystone Investors Pte Ltd",
+  "cik": 1145020,
+  "name": "Thornburg Investment Management Inc",
   "group": "scout"
  },
  {
-  "cik": 1964544,
-  "name": "Petredis Investment Advisors LLC",
+  "cik": 1753384,
+  "name": "Analog Century Management LP",
   "group": "scout"
  },
  {
-  "cik": 1134152,
-  "name": "Adell Harriman & Carpenter Inc",
+  "cik": 1794972,
+  "name": "Bantamac Capital, LLC",
   "group": "scout"
  },
  {
-  "cik": 1908378,
-  "name": "Edgerock Capital LLC",
+  "cik": 1963565,
+  "name": "Value Aligned Research Advisors, LLC",
   "group": "scout"
  },
  {
-  "cik": 1545692,
-  "name": "NVP Associates, LLC",
+  "cik": 1910876,
+  "name": "KRS Capital Management, LLC",
   "group": "scout"
  },
  {
-  "cik": 1964897,
-  "name": "River Street Advisors LLC",
+  "cik": 1893134,
+  "name": "Smith Group Asset Management, LLC",
   "group": "scout"
  },
  {
-  "cik": 1967054,
-  "name": "Authentikos Wealth Advisory, LLC",
+  "cik": 1491998,
+  "name": "Ninety One SA (pty) Ltd",
   "group": "scout"
  },
  {
-  "cik": 1713269,
-  "name": "Oxbow Capital Management (HK) Ltd",
+  "cik": 1317253,
+  "name": "Minneapolis Portfolio Management Group, LLC",
   "group": "scout"
  },
  {
-  "cik": 1907054,
-  "name": "NCM Capital Management, LLC",
+  "cik": 1638555,
+  "name": "Summit Partners Public Asset Management, LLC",
   "group": "scout"
  },
  {
-  "cik": 1948899,
-  "name": "Avala Global LP",
+  "cik": 2000493,
+  "name": "Werlinich Asset Management, LLC",
   "group": "scout"
  },
  {
-  "cik": 1989031,
-  "name": "Trellis Wealth Advisors LLC",
+  "cik": 1666664,
+  "name": "RPG Investment Advisory, LLC",
   "group": "scout"
- },
- {
-  "cik": 1628622,
-  "name": "Vy Capital Management Co. Ltd.",
-  "group": "concentrated"
- },
- {
-  "cik": 1704268,
-  "name": "Mubadala Investment Co Pjsc",
-  "group": "concentrated"
- },
- {
-  "cik": 1166559,
-  "name": "Gates Foundation Trust",
-  "group": "concentrated"
- },
- {
-  "cik": 1607841,
-  "name": "SC US (ttgp), Ltd.",
-  "group": "concentrated"
- },
- {
-  "cik": 1397960,
-  "name": "Woodbridge Co Ltd",
-  "group": "concentrated"
- },
- {
-  "cik": 1536261,
-  "name": "Capricorn Investment Group LLC",
-  "group": "concentrated"
- },
- {
-  "cik": 1609098,
-  "name": "Darsana Capital Partners LP",
-  "group": "concentrated"
- },
- {
-  "cik": 2026053,
-  "name": "Pershing Square Inc.",
-  "group": "concentrated"
- },
- {
-  "cik": 1759760,
-  "name": "H&H International Investment, LLC",
-  "group": "concentrated"
- },
- {
-  "cik": 1045810,
-  "name": "Nvidia Corp",
-  "group": "concentrated"
- },
- {
-  "cik": 1065521,
-  "name": "Softbank Group Corp.",
-  "group": "concentrated"
- },
- {
-  "cik": 1034196,
-  "name": "Advent International, L.P.",
-  "group": "concentrated"
- },
- {
-  "cik": 1908450,
-  "name": "Newlands Management Operations LLC",
-  "group": "concentrated"
- },
- {
-  "cik": 889232,
-  "name": "Investor Ab",
-  "group": "concentrated"
- },
- {
-  "cik": 1540358,
-  "name": "A16z Capital Management, L.L.C.",
-  "group": "concentrated"
- },
- {
-  "cik": 1517857,
-  "name": "Soroban Capital Partners LP",
-  "group": "concentrated"
- },
- {
-  "cik": 60086,
-  "name": "Loews Corp",
-  "group": "concentrated"
- },
- {
-  "cik": 1425851,
-  "name": "Pentwater Capital Management LP",
-  "group": "concentrated"
- },
- {
-  "cik": 1633313,
-  "name": "Avoro Capital Advisors LLC",
-  "group": "concentrated"
- },
- {
-  "cik": 1056581,
-  "name": "Gendell Jeffrey L",
-  "group": "concentrated"
- },
- {
-  "cik": 1503174,
-  "name": "SRS Investment Management, LLC",
-  "group": "concentrated"
- },
- {
-  "cik": 1375534,
-  "name": "Generation Investment Management LLP",
-  "group": "concentrated"
- },
- {
-  "cik": 1599383,
-  "name": "Windacre Partnership LLC",
-  "group": "concentrated"
- },
- {
-  "cik": 1527166,
-  "name": "Carlyle Group Inc.",
-  "group": "concentrated"
- },
- {
-  "cik": 1162777,
-  "name": "Partners Value Investments L.P.",
-  "group": "concentrated"
- },
- {
-  "cik": 1026720,
-  "name": "Wellcome Trust Ltd (the) As Trustee of the Wellcome Trust",
-  "group": "concentrated"
- },
- {
-  "cik": 1803274,
-  "name": "Platinum Equity Advisors, LLC",
-  "group": "concentrated"
- },
- {
-  "cik": 846222,
-  "name": "Greenhaven Associates Inc",
-  "group": "concentrated"
- },
- {
-  "cik": 1731509,
-  "name": "SB Investment Advisers (UK) Ltd",
-  "group": "concentrated"
- },
- {
-  "cik": 1050464,
-  "name": "Peconic Partners LLC",
-  "group": "concentrated"
- },
- {
-  "cik": 1846368,
-  "name": "Simplify Asset Management Inc.",
-  "group": "concentrated"
- },
- {
-  "cik": 1508822,
-  "name": "Acr Alpine Capital Research, LLC",
-  "group": "concentrated"
- },
- {
-  "cik": 1784260,
-  "name": "Rothschild & Co Wealth Management UK Ltd",
-  "group": "concentrated"
- },
- {
-  "cik": 1558858,
-  "name": "Alpha Wave Global, LP",
-  "group": "concentrated"
- },
- {
-  "cik": 2016939,
-  "name": "Evergreen Quality Fund GP, Ltd.",
-  "group": "concentrated"
- },
- {
-  "cik": 1113000,
-  "name": "Kensico Capital Management Corp",
-  "group": "concentrated"
- },
- {
-  "cik": 1595849,
-  "name": "Sessa Capital Im, L.P.",
-  "group": "concentrated"
- },
- {
-  "cik": 1985479,
-  "name": "Linonia Partnership LP",
-  "group": "concentrated"
- },
- {
-  "cik": 1541448,
-  "name": "Veritas Asset Management LLP",
-  "group": "concentrated"
- },
- {
-  "cik": 2029723,
-  "name": "American Family Investments, Inc.",
-  "group": "concentrated"
- },
- {
-  "cik": 1399770,
-  "name": "Kohlberg Kravis Roberts & Co. L.P.",
-  "group": "concentrated"
- },
- {
-  "cik": 1612389,
-  "name": "Resolution Capital Ltd",
-  "group": "concentrated"
- },
- {
-  "cik": 1855655,
-  "name": "Paradigm Biocapital Advisors LP",
-  "group": "concentrated"
- },
- {
-  "cik": 1675884,
-  "name": "Skye Global Management LP",
-  "group": "concentrated"
- },
- {
-  "cik": 1032814,
-  "name": "Check Capital Management Inc",
-  "group": "concentrated"
- },
- {
-  "cik": 949615,
-  "name": "Kayne Anderson Capital Advisors LP",
-  "group": "concentrated"
- },
- {
-  "cik": 1780365,
-  "name": "WT Asset Management Ltd",
-  "group": "concentrated"
- },
- {
-  "cik": 1903793,
-  "name": "TPG GP A, LLC",
-  "group": "concentrated"
  }
 ]
