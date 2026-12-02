@@ -165,6 +165,7 @@
 
     // 6. Commodities, Energy & Volatility
     AGQ: ['SILVER', 'Silver'],
+    GDXD: ['GOLD_MINERS', 'Gold Miners'],
     GDXU: ['GOLD_MINERS', 'Gold Miners'],
     JNUG: ['JR_GOLD_MINERS', 'Junior Gold Miners'],
     NUGT: ['GOLD_MINERS', 'Gold Miners'],
@@ -230,7 +231,7 @@
     { id: 'CHINA_A', tickerAliases: ['CHAU'], underlyingPatterns: [/china\s*a[- ]*shares/i], label: 'China A-Shares' },
     { id: 'CHINA_INET', tickerAliases: ['CWEB'], underlyingPatterns: [/china\s*internet/i], label: 'China Internet' },
     { id: 'JR_GOLD_MINERS', tickerAliases: ['JNUG'], underlyingPatterns: [/junior\s*gold\s*miners/i], label: 'Junior Gold Miners' },
-    { id: 'GOLD_MINERS', tickerAliases: ['GDXU', 'NUGT'], underlyingPatterns: [/gold\s*miners/i], label: 'Gold Miners' },
+    { id: 'GOLD_MINERS', tickerAliases: ['GDXU', 'GDXD', 'NUGT'], underlyingPatterns: [/gold\s*miners/i], label: 'Gold Miners' },
     { id: 'GOLD', tickerAliases: ['UGL'], underlyingPatterns: [/\bgold\b/i], label: 'Gold' },
     { id: 'SILVER', tickerAliases: ['AGQ'], underlyingPatterns: [/silver/i], label: 'Silver' },
     { id: 'ARKK_INNOV', tickerAliases: ['ARKK', 'TARK'], underlyingPatterns: [/disruptive\s*innovation/i, /ark\s*innovation/i, /\barkk\b/i], label: 'ARK Innovation Strategy' },

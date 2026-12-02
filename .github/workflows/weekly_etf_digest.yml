@@ -1,6 +1,6 @@
 name: Weekly ETF Digest (Sunday email)
 
-# Every Sunday: the week's movers, new 52-week lows/highs and fund flows across the 160 Fund Flows
+# Every Sunday: the week's movers, new 52-week lows/highs and fund flows across the 161 Fund Flows
 # ETFs, by email, so the coming week starts with a watch list. Reads only committed data
 # (docs/data/flows), sends with the same SMTP settings as the MACD alerts.
 on:

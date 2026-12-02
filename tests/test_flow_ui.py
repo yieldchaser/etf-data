@@ -26,14 +26,14 @@ def test_exported_catalog_matches_local_dataset_cardinality():
     exported = json.loads(CATALOG_JSON.read_text(encoding="utf-8"))
     assert exported["schema_version"] == 1
     assert exported["catalog_version"] == "local-authoritative-117-v1"
-    assert exported["counts"] == {"featured": 24, "instruments": 160, "rows": build.EXPECTED_TOTAL_ROWS}
+    assert exported["counts"] == {"featured": 24, "instruments": 161, "rows": build.EXPECTED_TOTAL_ROWS}
     assert "watch_tier" not in exported
     assert exported["source"]["network_fetch"] is False
     assert exported["source"]["name"] == "Local authoritative dataset"
     assert exported["source"]["provider"] == "Trackinsight"
     assert exported["source"]["mode"] == "historical_local"
-    assert len(exported["instruments"]) == 160
-    assert len({row["ticker"] for row in exported["instruments"]}) == 160
+    assert len(exported["instruments"]) == 161
+    assert len({row["ticker"] for row in exported["instruments"]}) == 161
     assert len(exported["featured_tickers"]) == 24
     featured = {row["ticker"] for row in exported["instruments"] if row["featured"]}
     assert featured == set(exported["featured_tickers"])
@@ -50,9 +50,9 @@ def test_manifest_agrees_with_catalog_and_forbids_network_fetch():
     assert manifest["schema_version"] == 2
     assert manifest["complete"] is True
     assert manifest["status"] == "complete"
-    assert manifest["counts"] == {"featured": 24, "files": 160, "instruments": 160, "rows": build.EXPECTED_TOTAL_ROWS}
+    assert manifest["counts"] == {"featured": 24, "files": 161, "instruments": 161, "rows": build.EXPECTED_TOTAL_ROWS}
     assert manifest["source"]["network_fetch"] is False
-    assert len(manifest["etfs"]) == 160
+    assert len(manifest["etfs"]) == 161
     assert manifest["counts"]["instruments"] == catalog["counts"]["instruments"]
     assert manifest["counts"]["rows"] == catalog["counts"]["rows"]
     assert manifest["counts"]["featured"] == catalog["counts"]["featured"]
@@ -64,9 +64,9 @@ def test_flow_ui_uses_only_the_generated_catalog():
     javascript = FLOW_JS.read_text(encoding="utf-8")
     source = f"{MARKETS_HTML.read_text(encoding='utf-8')}\n{javascript}"
     assert "data/flows/catalog.json" in source
-    assert "primary.length !== 160" in javascript
+    assert "primary.length !== 161" in javascript
     assert "featured !== 24" in javascript
-    assert "tickers.size !== 160" in javascript
+    assert "tickers.size !== 161" in javascript
     assert "watchTier" not in javascript
     assert "watch_tier" not in source
     assert "etf_search_index" not in source
@@ -207,7 +207,7 @@ def test_active_pages_no_longer_claim_uncurated_15k_flows():
         assert "Institutional capital flows" not in text
     index = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
     assert "markets.html?tab=flows" in index
-    assert "160 curated ETFs" in index
+    assert "161 curated ETFs" in index
     assert "15,000" not in index
     assert "15K" not in index
 
@@ -237,7 +237,7 @@ def test_local_runtime_fallback_is_available_without_cdn():
     assert "font-size: 0.875rem" in css
     assert "Trackinsight" not in javascript
     assert "TQQQ" not in javascript
-    assert "160" in javascript
+    assert "161" in javascript
     assert "145" not in javascript
 
 
@@ -321,9 +321,9 @@ def test_flow_ui_node_runtime_bootstrap_succeeds():
       await app._flowBootstrap();
       if (app.flowInitialLoading !== false) throw new Error('flowInitialLoading must be false after bootstrap');
       if (app.flowCatalogError) throw new Error('flowCatalogError: ' + app.flowCatalogError);
-      if (!app.flowCatalog || app.flowCatalog.instruments.length !== 160) throw new Error('catalog invalid');
+      if (!app.flowCatalog || app.flowCatalog.instruments.length !== 161) throw new Error('catalog invalid');
       const counts = app.flowScatterCounts;
-      if (!counts || counts.all !== 160) throw new Error('scatter counts invalid');
+      if (!counts || counts.all !== 161) throw new Error('scatter counts invalid');
       const anomalies = app.flowActiveCycleAnomalies;
       if (!anomalies || typeof anomalies.totalAnomalies !== 'number') throw new Error('anomalies invalid');
     })().catch(e => { console.error(e); process.exit(1); });

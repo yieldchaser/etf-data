@@ -517,7 +517,7 @@ Correlation matrix + Growth of $100 log-scale chart for selected assets.
 4. Cross-asset bar chart (current vs 1Y avg)
 
 #### Fund Flows
-- Searches the generated 160-instrument local catalog by default; explicit filters expose the 24-name featured subset.
+- Searches the generated 161-instrument local catalog by default; explicit filters expose the 24-name featured subset.
 - Loads one selected static ticker file at a time, normalizes v1 and v2 payloads, and caches data by ticker and source revision.
 - Uses one shared native range control, daily ETF estimated net-flow bars, a complete 20-observation rolling mean, selected-window cumulative source-reported aggregate net flow, complete-window/tie-aware percentile, and a clearly labeled prior-only z-score.
 - Provides an optional two-axis price-and-flow view, an accessible selected-window data table, status definitions, and catalog alternative metadata.
@@ -530,9 +530,9 @@ Correlation matrix + Growth of $100 log-scale chart for selected assets.
 
 #### Leveraged-ETF universe in Markets and Portfolio Lab
 - `scripts/build_etf_returns.py` turns each Fund Flows ETF's daily NAV into month-end prices (`docs/data/etf_returns.json`, same schema as `market_returns.json`); the site build runs it after the flow artifacts.
-- Markets has a **Universe** switch (Markets · Leveraged ETFs (160) · All) for Return Matrix, Periodic Table, Drawdowns, Hold Lab and Seasonality; ETFs are grouped by their Fund Flows category. Deep link: `markets.html?universe=etfs`.
+- Markets has a **Universe** switch (Markets · Leveraged ETFs (161) · All) for Return Matrix, Periodic Table, Drawdowns, Hold Lab and Seasonality; ETFs are grouped by their Fund Flows category. Deep link: `markets.html?universe=etfs`.
 - Hold Lab adds a **holding-period ladder** (1M to 20Y): median and annualised median, % positive, bad-10%, worst, best and the share of windows that lost half or more, which is where leveraged-ETF decay shows up.
-- Portfolio Lab can backtest any of the 160 ETFs by ticker (e.g. TQQQ/TMF), alongside the existing assets.
+- Portfolio Lab can backtest any of the 161 ETFs by ticker (e.g. TQQQ/TMF), alongside the existing assets.
 #### Commodity history: sourced and checked against independent data
 - Each commodity is built from **FRED/IMF monthly prices** in one unit (converted once via the registry `scale`). History before FRED starts comes from the **World Bank CMO "Pink Sheet"** (`data/reference/wb_cmo_monthly.json`, refreshed with `scripts/vendor_wb_cmo.py`), rescaled to FRED's level over overlapping months. Futures only extend past FRED's last month, level-matched; no hard-coded unit guesses.
 - `scripts/verify_market_returns.py` checks every commodity month and calendar year against the World Bank reference and runs in the site build: a unit splice or wrong value fails the build, so the site keeps its last good data. Real outliers (cocoa +145% in 2024) match the reference and are shown as data, never dimmed.
@@ -542,9 +542,9 @@ Correlation matrix + Growth of $100 log-scale chart for selected assets.
 
 ### Source and catalog
 
-The authoritative flow dataset is the local, read-only collection under `data/flows/`: **160 leveraged, inverse and benchmark instruments, 220,105 daily rows from 2016-01-04 through 2026-11-09**, with zero duplicate ticker-dates and zero missing required values. `scripts/build_local_flow_artifacts.py` validates those sources and deterministically regenerates every published artifact under `docs/data/flows/` (145 per-ticker JSON files, `catalog.json`, `manifest.json`); it refuses any output directory inside `data/flows/`.
+The authoritative flow dataset is the local, read-only collection under `data/flows/`: **161 leveraged, inverse and benchmark instruments, 220,105 daily rows from 2016-01-04 through 2026-11-09**, with zero duplicate ticker-dates and zero missing required values. `scripts/build_local_flow_artifacts.py` validates those sources and deterministically regenerates every published artifact under `docs/data/flows/` (145 per-ticker JSON files, `catalog.json`, `manifest.json`); it refuses any output directory inside `data/flows/`.
 
-`docs/data/flows/catalog.json` is the generated UI catalog (schema 1, 160 instruments of which 24 are featured) and `docs/data/flows/manifest.json` is the coverage manifest (schema 2, status `complete`, 160 files, 220,105 rows). Both are marked `network_fetch: false`. The Markets Fund Flows interface reads only these static files; the runtime fallback enforces the same 145/24 cardinality before rendering, and the browser cannot start a source refresh.
+`docs/data/flows/catalog.json` is the generated UI catalog (schema 1, 161 instruments of which 24 are featured) and `docs/data/flows/manifest.json` is the coverage manifest (schema 2, status `complete`, 161 files, 220,105 rows). Both are marked `network_fetch: false`. The Markets Fund Flows interface reads only these static files; the runtime fallback enforces the same 145/24 cardinality before rendering, and the browser cannot start a source refresh.
 
 Trackinsight remains recorded as the historical provider in the metadata (`source_provider: Trackinsight`, `source_mode: historical_local`), but no runtime path performs a Trackinsight or other network request. External ingestion is disabled: `scripts/fetch_etf_flow.py` exits with code 2 in every mode unless the explicit `--unsafe-external-fetch` manual opt-in is passed, and `daily_etf_flows.yml` has no schedule — its only job prints the local-only policy and exits 1.
 

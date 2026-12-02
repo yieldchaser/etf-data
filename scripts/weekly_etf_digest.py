@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Weekly leveraged-ETF digest: the week's movers, 52-week lows/highs and fund flows, by email.
 
-Reads the daily OHLCV for the 160 Fund Flows ETFs (docs/data/flows/etf_history.json), the flow
+Reads the daily OHLCV for the 161 Fund Flows ETFs (docs/data/flows/etf_history.json), the flow
 artifacts (docs/data/flows/<T>.json) and the catalog for names, then emails a one-page summary:
 
 * biggest weekly gainers and losers (last close of this week vs last close of the prior week)
