@@ -8,6 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2309090b'/%3E%3Cpath d='M6 22L13 14.5L18 18.5L26 9.5' fill='none' stroke='%2322d3ee' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <meta name="color-scheme" content="dark">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { future: { hoverOnlyWhenSupported: true } };   // no sticky hover after a tap</script>
   <script defer src="13f.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
   <style>
@@ -79,6 +80,9 @@
     .mini { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     .mini > div { padding: 9px 12px; border-left: 1px solid var(--border); min-width: 0; } .mini > div:first-child { border-left: 0; }
     @media (max-width: 640px) { .mini { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mini > div:nth-child(3) { border-left: 0; } .mini > div:nth-child(n+3) { border-top: 1px solid var(--border); } }
+      /* a clicked button keeps focus; only keyboard focus gets an outline, so the last-clicked
+       button never looks selected next to the real active one */
+    button:focus:not(:focus-visible), a:focus:not(:focus-visible), [role="tab"]:focus:not(:focus-visible) { outline: none; box-shadow: none; }
   </style>
 </head>
 <body>

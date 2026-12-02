@@ -16,6 +16,7 @@
   <meta name="twitter:title" content="Conviction Labs — ETF holdings intelligence">
   <meta name="twitter:description" content="See institutional conviction before consensus: 30 smart-beta ETFs, one conviction scoreboard.">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { future: { hoverOnlyWhenSupported: true } };   // no sticky hover after a tap</script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
   <noscript>
     <div style="padding:16px;font-family:system-ui;color:#e4e4e7;background:#000">
@@ -294,6 +295,9 @@
       .overlap-detail-grid { grid-template-columns: 1fr; }
       .overlap-matrix-inner { justify-content: flex-start; }
     }
+      /* a clicked button keeps focus; only keyboard focus gets an outline, so the last-clicked
+       button never looks selected next to the real active one */
+    button:focus:not(:focus-visible), a:focus:not(:focus-visible), [role="tab"]:focus:not(:focus-visible) { outline: none; box-shadow: none; }
   </style>
 </head>
 <body>
@@ -4936,15 +4940,16 @@ function app() {
       if (val >= 1e6) return '$' + (val / 1e6).toFixed(1) + ' M';
       return '$' + val.toLocaleString('en-US');
     },
-    fmt1(n) { return (n == null || !isFinite(n)) ? '–' : Number(n).toFixed(1); },
+    fmt1(n) { if (n == null || !isFinite(n)) return '–'; const v = Math.abs(n) < 0.05 ? 0 : Number(n); return v.toFixed(1); },
     fmtPct(n) {
       if (n === null || n === undefined) return '–';
       if (!isFinite(n)) return '–';
-      const v = Number(n) * 100;
-      return (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+      let v = Number(n) * 100;
+      if (Math.abs(v) < 0.05) v = 0;                     // never "-0.0%"
+      return (v > 0 ? '+' : '') + v.toFixed(1) + '%';
     },
     fmtWeight(n) { if (n == null || !isFinite(n)) return '–'; return (Number(n) * 100).toFixed(2) + '%'; },
-    fmtFlow(n) { if (n == null || !isFinite(n)) return '–'; const v = Number(n) * 100; if (Math.abs(v) > 9999) return '–'; return (v >= 0 ? '+' : '') + v.toFixed(1) + '%'; },
+    fmtFlow(n) { if (n == null || !isFinite(n)) return '–'; let v = Number(n) * 100; if (Math.abs(v) > 9999) return '–'; if (Math.abs(v) < 0.05) v = 0; return (v > 0 ? '+' : v === 0 ? '' : '') + v.toFixed(1) + '%'; },
     fmtRankDelta(n) { if (n == null || !isFinite(n)) return '–'; const v = Number(n); if (v === 0) return '0'; return v > 0 ? `▲${v}` : `▼${Math.abs(v)}`; },
     fmtStreak(n) { if (n == null || n === 0) return '–'; const v = Number(n); return v > 0 ? `▲${v}` : `▼${Math.abs(v)}`; },
 
