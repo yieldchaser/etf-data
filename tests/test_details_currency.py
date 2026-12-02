@@ -134,3 +134,88 @@ def test_dry_run_creates_no_details_directory(tmp_path, monkeypatch):
     details.build_details(tickers_filter=["AAPL"], dry_run=True)
 
     assert not details_dir.exists()
+
+
+# ── Unit flips, broken adjustments and minor-unit venues (2026-12 price audit) ──
+
+from conviction.fetch_stock_details import (  # noqa: E402
+    normalise_currency_code,
+    price_series_problems,
+    quote_currency_for,
+    repair_unit_flips,
+)
+
+
+class TestMinorUnitCurrency:
+    def test_normalise_keeps_minor_unit_marker(self):
+        assert normalise_currency_code("ZAc") == "ZAc"
+        assert normalise_currency_code("GBp") == "GBp"
+        assert normalise_currency_code("usd") == "USD"
+        assert normalise_currency_code("") is None
+
+    def test_jse_and_tase_symbols_are_minor_unit_even_when_cached_as_major(self):
+        # Older caches stored 'ZAR' for JSE lines, so their cents were written as rand.
+        assert quote_currency_for("VOD.JO", "ZAR") == "ZAc"
+        assert quote_currency_for("VOD.JO", None) == "ZAc"
+        assert quote_currency_for("TASE.TA", "ILS") == "ILA"
+
+    def test_other_symbols_and_explicit_foreign_lines_untouched(self):
+        assert quote_currency_for("NVT", "USD") == "USD"
+        assert quote_currency_for("SHEL.L", "GBP") == "GBP"   # LSE deliberately excluded
+        assert quote_currency_for("XYZ.JO", "USD") == "USD"    # an explicit USD line stays USD
+
+    def test_writer_divides_jse_cents_into_rand(self, tmp_path, monkeypatch):
+        import json
+        import conviction.fetch_stock_details as details
+        monkeypatch.setattr(details, "DETAILS_DIR", tmp_path)
+        cur = quote_currency_for("VOD.JO", "ZAR")
+        details._write_detail_file("VOD", "Vodacom", None, [["2026-12-01", 18089.0]], currency=cur)
+        payload = json.loads((tmp_path / "VOD.json").read_text())
+        assert payload["currency"] == "ZAR"
+        assert payload["prices"] == [["2026-12-01", 180.89]]
+
+
+class TestUnitFlipRepair:
+    def test_single_day_in_wrong_unit_is_restored(self):
+        # Vodacom 2025-01-10: one day quoted in rand inside a cents series.
+        p = [["d1", 10132.3], ["d2", 100.9236], ["d3", 9976.4], ["d4", 10345.2]]
+        out = repair_unit_flips(p)
+        assert out[1][1] == 10092.36
+        assert [r[1] for r in out[::2]] == [10132.3, 9976.4]
+        assert price_series_problems(out) == []
+
+    def test_multi_day_runs_are_restored(self):
+        p = [["a", 55.41], ["b", 0.5541], ["c", 0.5541], ["d", 55.41], ["e", 0.5541], ["f", 55.41], ["g", 56.0]]
+        assert [r[1] for r in repair_unit_flips(p)] == [55.41, 55.41, 55.41, 55.41, 55.41, 55.41, 56.0]
+
+    def test_open_run_at_the_end_is_left_alone(self):
+        # A genuine 99% collapse that never recovers must not be "repaired".
+        p = [["a", 50.0], ["b", 51.0], ["c", 52.0], ["d", 0.52], ["e", 0.5]]
+        assert repair_unit_flips(p) == p
+
+    def test_real_large_moves_are_not_unit_flips(self):
+        p = [["a", 6.72], ["b", 35.83], ["c", 29.16], ["d", 4.0], ["e", 4.2]]  # SBET-style spike and fade
+        assert repair_unit_flips(p) == p
+        assert price_series_problems(p) == []
+
+    def test_non_positive_close_is_flagged(self):
+        assert price_series_problems([["a", 1.47], ["b", -0.71]]) == ["non_positive"]
+        assert price_series_problems([["a", 10.0], ["b", 0.1], ["c", 10.0]]) == ["unit_flip"]
+
+
+def test_volume_cache_is_derived_from_ohlcv_history(tmp_path):
+    import importlib.util, json
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location(
+        "build_volume_cache", Path(__file__).resolve().parents[1] / "scripts" / "build_volume_cache.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    hist = tmp_path / "etf_history.json"
+    hist.write_text(json.dumps({"history": {
+        "AAA": [{"d": "2024-01-02", "v": 5}, {"d": "2026-11-30", "v": 100}, {"d": "2026-12-01", "v": 0}],
+        "BBB": [],
+    }}))
+    out = tmp_path / "volume.json"
+    payload = mod.build_from_history(hist, out)
+    assert payload["series"] == {"AAA": {"2026-11-30": 100}}   # old bar outside window, zero volume dropped
+    assert json.loads(out.read_text())["count"] == 1

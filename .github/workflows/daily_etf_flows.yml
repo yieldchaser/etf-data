@@ -71,6 +71,12 @@ jobs:
         run: |
           python scripts/build_etf_ohlcv.py
 
+      # The Fund Flows page reads volume from the small volume.json; derive it from the
+      # OHLCV cache just rebuilt so it never goes stale (it sat frozen at 2026-10-08).
+      - name: Refresh ETF volume cache from the OHLCV history
+        run: |
+          python scripts/build_volume_cache.py --from-history
+
       - name: Rebuild and verify complete local ETF flow artifacts
         run: |
           python scripts/build_local_flow_artifacts.py --output-dir docs/data/flows

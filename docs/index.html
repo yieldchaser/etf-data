@@ -533,17 +533,31 @@
               style="border-color: var(--border-2)"
               x-tooltip="'Quality+ - a Quality-tier fund (free cash flow / value / profitability) added the name in the last 30 days. A small but steady positive.'"
               x-text="`Quality+ ${counts.QADD || 0}`"></button>
-      <select x-model="selectedTier" class="chip border px-2 py-1 bg-transparent" style="border-color: var(--border-2)">
-        <option value="" style="background: #000">all tiers</option>
-        <template x-for="t in ['Scout','Quant','Quality','Trend','Core']" :key="t">
-          <option :value="t" x-text="t" style="background: #000"></option>
-        </template>
-      </select>
-      <select x-model="regionFilter" @change="page = 1" class="chip border px-2 py-1 bg-transparent" style="border-color: var(--border-2)">
-        <option value="" style="background: #000">all regions</option>
-        <option value="US" style="background: #000">US Listed</option>
-        <option value="INTL" style="background: #000">International</option>
-      </select>
+      <!-- Custom menus, not native <select>: an open native popup swallows the next click, so "clear" did nothing while it was open. -->
+      <div class="relative inline-block" @click.outside="if (filterMenu === 'lb-tier') filterMenu = ''" @keydown.escape.stop="filterMenu = ''">
+        <button type="button" @click="filterMenu = filterMenu === 'lb-tier' ? '' : 'lb-tier'" :aria-expanded="filterMenu === 'lb-tier'" aria-haspopup="listbox"
+                class="chip border px-2 py-1 bg-transparent whitespace-nowrap" :class="selectedTier ? 'text-cyan-300' : ''" style="border-color: var(--border-2)">
+          <span x-text="selectedTier || 'all tiers'"></span><span aria-hidden="true" style="opacity:.6;margin-left:.35rem">▾</span>
+        </button>
+        <div x-show="filterMenu === 'lb-tier'" x-cloak role="listbox" class="absolute left-0 z-40 mt-1 min-w-full py-1 border rounded shadow-lg" style="background:#050505;border-color:var(--border-2)">
+          <template x-for="o in [{v:'',l:'all tiers'}].concat(['Scout','Quant','Quality','Trend','Core'].map(t => ({v:t,l:t})))" :key="o.v">
+            <button type="button" role="option" :aria-selected="selectedTier === o.v" @click="selectedTier = o.v; filterMenu = ''"
+                    class="chip block w-full text-left px-3 py-1 whitespace-nowrap hover:bg-white/5" :class="selectedTier === o.v ? 'text-cyan-300' : ''" x-text="o.l"></button>
+          </template>
+        </div>
+      </div>
+      <div class="relative inline-block" @click.outside="if (filterMenu === 'lb-region') filterMenu = ''" @keydown.escape.stop="filterMenu = ''">
+        <button type="button" @click="filterMenu = filterMenu === 'lb-region' ? '' : 'lb-region'" :aria-expanded="filterMenu === 'lb-region'" aria-haspopup="listbox"
+                class="chip border px-2 py-1 bg-transparent whitespace-nowrap" :class="regionFilter ? 'text-cyan-300' : ''" style="border-color: var(--border-2)">
+          <span x-text="({US:'US Listed',INTL:'International'})[regionFilter] || 'all regions'"></span><span aria-hidden="true" style="opacity:.6;margin-left:.35rem">▾</span>
+        </button>
+        <div x-show="filterMenu === 'lb-region'" x-cloak role="listbox" class="absolute left-0 z-40 mt-1 min-w-full py-1 border rounded shadow-lg" style="background:#050505;border-color:var(--border-2)">
+          <template x-for="o in [{v:'',l:'all regions'},{v:'US',l:'US Listed'},{v:'INTL',l:'International'}]" :key="o.v">
+            <button type="button" role="option" :aria-selected="regionFilter === o.v" @click="regionFilter = o.v; page = 1; filterMenu = ''"
+                    class="chip block w-full text-left px-3 py-1 whitespace-nowrap hover:bg-white/5" :class="regionFilter === o.v ? 'text-cyan-300' : ''" x-text="o.l"></button>
+          </template>
+        </div>
+      </div>
       <button @click="reset()" class="chip border px-2 py-1 hover:border-zinc-500" style="border-color: var(--border-2); color: var(--text-2)">clear</button>
       <!-- Active filter chips (sector/country) -->
       <span x-show="selectedSector" class="chip border px-2 py-1" style="border-color: rgba(34,211,238,0.3); color: var(--cyan); background: rgba(34,211,238,0.06)">
@@ -1303,12 +1317,18 @@
                 style="border-color: var(--border-2)"
                 x-tooltip="'Quality+ - a Quality-tier fund (free cash flow / value / profitability) added the name in the last 30 days. A small but steady positive.'"
                 x-text="`Quality+ ${chipCounts.QADD || 0}`"></button>
-        <select x-model="selectedTier" class="chip border px-2 py-1 bg-transparent" style="border-color: var(--border-2)">
-          <option value="" style="background: #000">all tiers</option>
-          <template x-for="t in ['Scout','Quant','Quality','Trend','Core']" :key="t">
-            <option :value="t" x-text="t" style="background: #000"></option>
+        <div class="relative inline-block" @click.outside="if (filterMenu === 'wl-tier') filterMenu = ''" @keydown.escape.stop="filterMenu = ''">
+        <button type="button" @click="filterMenu = filterMenu === 'wl-tier' ? '' : 'wl-tier'" :aria-expanded="filterMenu === 'wl-tier'" aria-haspopup="listbox"
+                class="chip border px-2 py-1 bg-transparent whitespace-nowrap" :class="selectedTier ? 'text-cyan-300' : ''" style="border-color: var(--border-2)">
+          <span x-text="selectedTier || 'all tiers'"></span><span aria-hidden="true" style="opacity:.6;margin-left:.35rem">▾</span>
+        </button>
+        <div x-show="filterMenu === 'wl-tier'" x-cloak role="listbox" class="absolute left-0 z-40 mt-1 min-w-full py-1 border rounded shadow-lg" style="background:#050505;border-color:var(--border-2)">
+          <template x-for="o in [{v:'',l:'all tiers'}].concat(['Scout','Quant','Quality','Trend','Core'].map(t => ({v:t,l:t})))" :key="o.v">
+            <button type="button" role="option" :aria-selected="selectedTier === o.v" @click="selectedTier = o.v; filterMenu = ''"
+                    class="chip block w-full text-left px-3 py-1 whitespace-nowrap hover:bg-white/5" :class="selectedTier === o.v ? 'text-cyan-300' : ''" x-text="o.l"></button>
           </template>
-        </select>
+        </div>
+      </div>
       <button @click="reset()" class="chip border px-2 py-1 hover:border-zinc-500" style="border-color: var(--border-2); color: var(--text-2)">clear</button>
       <a href="methodology.html#signal-flags" target="_blank" rel="noopener" class="chip border px-2 py-1 hover:border-cyan-500/30" style="border-color: var(--border-2); color: var(--text-2)"
          x-tooltip="'What do HC, BURST, CRATER, Q+ and the other signals mean? (opens in a new tab)'">? Legend ↗</a>
@@ -2933,7 +2953,7 @@ function app() {
     loading: true, loadProgress: 0, displayProgress: 0, targetProgress: 0, error: '',
     activeTab: 'leaderboard',
     overlapHover: '',
-    flag: '', selectedFlags: [], minScore: 0, minEtfCount: 0, minWeight: 0, selectedTier: '', selectedSector: '', selectedCountry: '', regionFilter: '', newOnly: false, burstOnly: false, craterOnly: false, q: '', qualityAdoptedOnly: false, preHcOnly: false, stealthBuyOnly: false, fundsUpOnly: false, fundsDownOnly: false, 
+    flag: '', selectedFlags: [], minScore: 0, minEtfCount: 0, minWeight: 0, selectedTier: '', selectedSector: '', selectedCountry: '', regionFilter: '', filterMenu: '', newOnly: false, burstOnly: false, craterOnly: false, q: '', qualityAdoptedOnly: false, preHcOnly: false, stealthBuyOnly: false, fundsUpOnly: false, fundsDownOnly: false, 
     sortKey: 'leaderboard_rank', sortDir: 'asc',
     page: 1, pageSize: 50, open: null,
     // Reactive caches for expensive getters (BUG-5): _filteredCacheKey holds
@@ -3275,6 +3295,7 @@ function app() {
       this.page = 1;
     },
     reset() {
+      this.filterMenu = '';
       this.flag = '';
       this.selectedFlags = [];
       this.minScore = 0;

@@ -1757,7 +1757,10 @@
           return { item: it, xVal, yVal, score };
         });
         outlierScores.sort((a, b) => b.score - a.score);
-        const labeledTickers = new Set(outlierScores.slice(0, 16).map(o => o.item.ticker));
+        const labelBudget = width < 500 ? 9 : 16;
+        const labeledTickers = new Set(outlierScores.slice(0, labelBudget).map(o => o.item.ticker));
+        const labelRank = new Map(outlierScores.map((o, i) => [o.item.ticker, i]));
+        const dotObstacles = [];
 
         let dots = '';
         let activeOverlay = '';
@@ -1778,8 +1781,13 @@
           const isSelected = (this.flowViewMode !== 'scanner' && this.flowTicker === item.ticker) || this.flowScatterActiveTicker === item.ticker;
           const isHovered = this.flowScatterHoverTicker === item.ticker;
 
-          const cx = xPos(xVal);
-          const cy = yPos(yVal);
+          // Axes are capped (±100% / ±6σ); a point beyond the cap is pinned to
+          // the plot edge and ringed instead of being drawn off the canvas.
+          const xC = Math.max(minX, Math.min(maxX, xVal));
+          const yC = Math.max(minY, Math.min(maxY, yVal));
+          const offScale = xC !== xVal || yC !== yVal;
+          const cx = xPos(xC);
+          const cy = yPos(yC);
 
           let dotColor = '#64748b';
           if (quad === 'washout') dotColor = '#34d399';
@@ -1794,14 +1802,15 @@
 
           const safeTicker = escapeHtml(item.ticker);
           const safeDesc = escapeHtml(item.underlying || item.fund_name || item.ticker);
-          const tipText = isVol
+          const tipText = (offScale ? 'Off-scale, shown at the axis edge. ' : '') + (isVol
             ? `${safeTicker} (${safeDesc}): Price Z ${xVal >= 0 ? '+' : ''}${xVal.toFixed(2)}σ, Flow 5D Z ${yVal >= 0 ? '+' : ''}${yVal.toFixed(2)}σ, Opp Score ${item.opportunity_score || 25}/100 · Click to Open Studio`
-            : `${safeTicker} (${safeDesc}): 20D Ret ${ret >= 0 ? '+' : ''}${ret.toFixed(1)}%, Flow Z ${z >= 0 ? '+' : ''}${z.toFixed(2)}σ, 1D Flow ${escapeHtml(formatMoney(effective1dFlowOrNull(item)))} · Click to Open Studio`;
+            : `${safeTicker} (${safeDesc}): 20D Ret ${ret >= 0 ? '+' : ''}${ret.toFixed(1)}%, Flow Z ${z >= 0 ? '+' : ''}${z.toFixed(2)}σ, 1D Flow ${escapeHtml(formatMoney(effective1dFlowOrNull(item)))} · Click to Open Studio`);
 
           dots += `<g data-ticker="${safeTicker}" role="button" tabindex="0" aria-label="${safeTicker} ${ret >= 0 ? '+' : ''}${ret.toFixed(1)}% ${z.toFixed(2)} sigma" style="cursor:pointer">
             <title>${tipText}</title>
             <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="12" fill="transparent" stroke="transparent"/>
             <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${dotColor}" stroke="${stroke}" stroke-width="${strokeW}" opacity="${opacity}" style="pointer-events:none;transition:r 0.15s,opacity 0.15s"/>
+            ${offScale ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r + 3).toFixed(1)}" fill="none" stroke="${dotColor}" stroke-width="0.9" stroke-dasharray="2 2" opacity="${opacity}" style="pointer-events:none"/>` : ''}
           </g>`;
 
           if (matchesFilter && labeledTickers.has(item.ticker) && !isSelected) {
@@ -1820,8 +1829,9 @@
             } else if (cy > pad.top + chartH - 24) {
               ly = cy - 6;
             }
-            rawLabels.push({ ticker: item.ticker, cx, cy, lx, ly, anchor, color: dotColor });
+            rawLabels.push({ ticker: item.ticker, cx, cy, r, lx, ly, anchor, color: dotColor });
           }
+          if (matchesFilter) dotObstacles.push({ ticker: item.ticker, cx, cy, r });
 
           if (isSelected) {
             const anchor = (cx > pad.left + chartW - 90) ? 'end' : (cx > xZero ? 'start' : 'end');
@@ -1836,37 +1846,63 @@
           }
         }
 
-        // Collision avoidance for nearby labels
-        // Place labels without overlap: each label's box is tried at its spot,
-        // then nudged 11px down / up; a label that still collides with a placed
-        // label or a quadrant header is dropped (its dot stays, with a tooltip).
+        // Label placement. Obstacles are the quadrant headers, labels already
+        // placed AND every visible dot, so a name never sits on top of a
+        // neighbouring point. Each label tries its preferred side of the dot,
+        // then the other side, at a few heights; a label moved off its dot's
+        // row gets a thin leader line. Labels are placed most-prominent first;
+        // one with no free spot is dropped (its dot keeps the tooltip).
         const placed = [
-          { x0: xZero - 170, x1: xZero - 8, y0: pad.top + 6, y1: pad.top + 28 },
-          { x0: xZero + 8, x1: xZero + 170, y0: pad.top + 6, y1: pad.top + 28 },
-          { x0: xZero - 170, x1: xZero - 8, y0: pad.top + chartH - 28, y1: pad.top + chartH - 6 },
-          { x0: xZero + 8, x1: xZero + 180, y0: pad.top + chartH - 28, y1: pad.top + chartH - 6 },
+          { x0: xZero - 8 - qW, x1: xZero - 8, y0: pad.top + 6, y1: pad.top + 28 },
+          { x0: xZero + 8, x1: xZero + 8 + qW, y0: pad.top + 6, y1: pad.top + 28 },
+          { x0: xZero - 8 - qW, x1: xZero - 8, y0: pad.top + chartH - 28, y1: pad.top + chartH - 6 },
+          { x0: xZero + 8, x1: xZero + 8 + (qn ? qW : 172), y0: pad.top + chartH - 28, y1: pad.top + chartH - 6 },
         ];
-        const boxOf = (l, ly) => {
-          const w = l.ticker.length * 5.6;
-          const x0 = l.anchor === 'end' ? l.lx - w : (l.anchor === 'middle' ? l.lx - w / 2 : l.lx);
-          return { x0, x1: x0 + w, y0: ly - 8, y1: ly + 2 };
+        const CHAR_W = 5.9;
+        const boxAt = (ticker, lx, ly, anchor) => {
+          const w = ticker.length * CHAR_W + 2;
+          const x0 = anchor === 'end' ? lx - w : lx;
+          return { x0, x1: x0 + w, y0: ly - 8.5, y1: ly + 2.5 };
         };
-        const hits = (b) => placed.some(p => b.x0 < p.x1 && b.x1 > p.x0 && b.y0 < p.y1 && b.y1 > p.y0);
+        const overlapsBox = (b) => placed.some(q => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0);
+        const overlapsDot = (b, own) => dotObstacles.some(d => {
+          if (d.ticker === own) return false;
+          const nx = Math.max(b.x0, Math.min(d.cx, b.x1));
+          const ny = Math.max(b.y0, Math.min(d.cy, b.y1));
+          const rr = d.r + 1;
+          return (d.cx - nx) ** 2 + (d.cy - ny) ** 2 < rr * rr;
+        });
+        const inPlot = (b) => b.x0 >= pad.left + 2 && b.x1 <= pad.left + chartW - 2 && b.y0 >= pad.top + 2 && b.y1 <= pad.top + chartH - 2;
+        rawLabels.sort((a, b) => (labelRank.get(a.ticker) ?? 1e9) - (labelRank.get(b.ticker) ?? 1e9));
         const shown = [];
         for (const lbl of rawLabels) {
-          for (const dy of [0, 11, -11, 22, -22]) {
-            const b = boxOf(lbl, lbl.ly + dy);
-            if (!hits(b)) { lbl.ly += dy; placed.push(b); shown.push(lbl); break; }
+          const sides = [lbl.anchor, lbl.anchor === 'start' ? 'end' : 'start'];
+          let done = false;
+          for (const dy of [0, -10, 10, -19, 19]) {
+            for (const anchor of sides) {
+              const lx = anchor === 'start' ? lbl.cx + lbl.r + 3 : lbl.cx - lbl.r - 3;
+              const ly = lbl.cy + 3.2 + dy;
+              const b = boxAt(lbl.ticker, lx, ly, anchor);
+              if (!inPlot(b) || overlapsBox(b) || overlapsDot(b, lbl.ticker)) continue;
+              Object.assign(lbl, { lx, ly, anchor, leader: dy !== 0 });
+              placed.push(b); shown.push(lbl); done = true;
+              break;
+            }
+            if (done) break;
           }
         }
-        const labels = shown.map(lbl =>
-          `<text x="${lbl.lx.toFixed(1)}" y="${lbl.ly.toFixed(1)}" text-anchor="${lbl.anchor}" fill="${lbl.color}" font-family="ui-monospace, monospace" font-size="9" font-weight="700" pointer-events="none" opacity="0.9">${escapeHtml(lbl.ticker)}</text>`
-        ).join('');
+        const labels = shown.map(lbl => {
+          const leader = lbl.leader
+            ? `<line x1="${lbl.cx.toFixed(1)}" y1="${lbl.cy.toFixed(1)}" x2="${(lbl.anchor === 'start' ? lbl.lx - 1 : lbl.lx + 1).toFixed(1)}" y2="${(lbl.ly - 3).toFixed(1)}" stroke="${lbl.color}" stroke-width="0.6" opacity="0.55" pointer-events="none"/>`
+            : '';
+          return `${leader}<text x="${lbl.lx.toFixed(1)}" y="${lbl.ly.toFixed(1)}" text-anchor="${lbl.anchor}" fill="${lbl.color}" font-family="ui-monospace, monospace" font-size="9" font-weight="700" pointer-events="none" opacity="0.9">${escapeHtml(lbl.ticker)}</text>`;
+        }).join('');
 
         // Dynamic X-Ticks
         let xTicks = '';
         if (isVol) {
-          const xStep = maxX <= 3.5 ? 1 : 2;
+          let xStep = maxX <= 3.5 ? 1 : 2;
+          while ((2 * Math.floor(maxX) / xStep + 1) * 40 > chartW && xStep < maxX) xStep *= 2;
           const xTickVals = [];
           for (let v = -Math.floor(maxX); v <= Math.floor(maxX); v += xStep) {
             xTickVals.push(v);
@@ -1877,9 +1913,16 @@
             return `<text x="${x.toFixed(1)}" y="${height - 24}" text-anchor="middle" fill="${COLORS.subtle}" font-family="ui-monospace, monospace" font-size="10">${formatted}</text>`;
           }).join('');
         } else {
-          const xStep = maxX <= 30 ? 10 : (maxX <= 60 ? 15 : 20);
+          // Keep ~44px between tick labels so narrow screens don't run them together.
+          let xStep = maxX <= 30 ? 10 : (maxX <= 60 ? 15 : 20);
+          for (const st of [xStep, 25, 50, 100]) {
+            if (st < xStep) continue;
+            xStep = st;
+            if ((2 * Math.floor(maxX / st) + 1) * 44 <= chartW) break;
+          }
+          // Multiples of the step, so 0% is always a tick.
           const xTickVals = [];
-          for (let v = -maxX; v <= maxX; v += xStep) {
+          for (let v = -Math.floor(maxX / xStep) * xStep; v <= maxX; v += xStep) {
             xTickVals.push(v);
           }
           xTicks = xTickVals.map(val => {
