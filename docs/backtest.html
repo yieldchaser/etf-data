@@ -53,9 +53,12 @@
     <nav class="flex flex-wrap gap-1 text-xs">
       <a href="index.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color:var(--text-2);border-color:var(--border);text-decoration:none">Dashboard</a>
       <a href="markets.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color:var(--text-2);border-color:var(--border);text-decoration:none">Markets</a>
+      <a href="markets.html?tab=flows" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color:var(--text-2);border-color:var(--border);text-decoration:none">Fund Flows</a>
       <a href="sim.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color:var(--text-2);border-color:var(--border);text-decoration:none">Portfolio Lab</a>
-      <a href="methodology.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color:var(--text-2);border-color:var(--border);text-decoration:none"
-         title="How Conviction Labs works">How it works</a>
+      <a href="13f.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color:var(--text-2);border-color:var(--border);text-decoration:none">13F Funds</a>
+      <a href="backtest.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color:var(--cyan);border-color:rgba(34,211,238,0.3);background:rgba(34,211,238,0.08);text-decoration:none">Backtest</a>
+      <a href="methodology.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color:var(--text-2);border-color:var(--border);text-decoration:none">How it works</a>
+      <a href="https://github.com/yieldchaser/etf-data" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition whitespace-nowrap" style="color:var(--text-2);border-color:var(--border);text-decoration:none">Source ↗</a>
     </nav>
   </header>
 
@@ -166,7 +169,7 @@
         </svg>
         <!-- Crosshair tooltip -->
         <div x-show="hi !== null" class="absolute pointer-events-none rounded-md px-3 py-2 text-xs"
-             :style="`top:8px;left:${Math.min((hx||0)+12,300)}px;background:var(--surface-2);border:1px solid var(--border-2)`">
+             :style="`top:8px;left:${Math.min((hx||0)+12,300)}px;background:var(--surface-2);border:1px solid var(--border-2)` + ((hi !== null) ? '' : ';display:none')">
           <div class="font-mono mb-1" style="color:var(--text-3)" x-text="chartDates[hi]||''"></div>
           <template x-for="[key,strat] in Object.entries(data.strategies||{})" :key="key">
             <div class="flex items-center gap-2">
@@ -193,9 +196,13 @@
 
   <footer class="mt-6 pt-4 text-xs flex gap-4 flex-wrap items-center" style="border-top:1px solid var(--border);color:var(--text-3)">
     <span>Conviction Labs · yieldchaser/etf-data</span>
-    <a href="index.html" style="color:var(--cyan);text-decoration:none">← Dashboard</a>
+    <a href="index.html" style="color:var(--cyan);text-decoration:none">Dashboard</a>
     <a href="markets.html" style="color:var(--text-3);text-decoration:none">Markets</a>
-    <a href="methodology.html" style="color:var(--text-3);text-decoration:none">Methodology</a>
+    <a href="markets.html?tab=flows" style="color:var(--text-3);text-decoration:none">Fund Flows</a>
+    <a href="sim.html" style="color:var(--text-3);text-decoration:none">Portfolio Lab</a>
+    <a href="13f.html" style="color:var(--text-3);text-decoration:none">13F Funds</a>
+    <a href="backtest.html" style="color:var(--text-3);text-decoration:none">Backtest</a>
+    <a href="methodology.html" style="color:var(--text-3);text-decoration:none">How it works</a>
     <span class="sm:ml-auto">Simulated results for research only · not investment advice</span>
   </footer>
 </div>

@@ -215,7 +215,7 @@ def test_active_pages_no_longer_claim_uncurated_15k_flows():
 def test_browser_source_counts_match_current_markets_contracts():
     html = MARKETS_HTML.read_text(encoding="utf-8")
     market_returns = json.loads(MARKET_RETURNS_JSON.read_text(encoding="utf-8"))
-    assert html.count("data-markets-tab=") == 10
+    assert html.count("data-markets-tab=") == 11   # Event Study has its own tab
     assert len(market_returns["assets"]) == 35
 
 
@@ -258,7 +258,7 @@ def test_flow_chart_tabs_tooltips_and_accessible_table_are_interactive():
 def test_main_tabs_and_flow_handlers_use_safe_history_transitions():
     html = MARKETS_HTML.read_text(encoding="utf-8")
     javascript = FLOW_JS.read_text(encoding="utf-8")
-    assert html.count("data-markets-tab=") == 10
+    assert html.count("data-markets-tab=") == 11   # Event Study has its own tab
     assert "setMarketsTab(tab, options)" in html
     assert "window.history[settings.push ? 'pushState' : 'replaceState']" in html
     assert "marketHistoryTab(window.location.search)" in html

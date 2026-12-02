@@ -3415,9 +3415,13 @@ function labApp() {
 <!-- FOOTER -->
 <footer class="mt-6 pt-4 text-xs flex gap-4 flex-wrap items-center max-w-[1400px] mx-auto px-3 sm:px-5" style="border-top:1px solid var(--border);color:var(--text-3)">
   <span>Conviction Labs · yieldchaser/etf-data</span>
-  <a href="index.html" style="color:var(--cyan);text-decoration:none">← Dashboard</a>
+  <a href="index.html" style="color:var(--cyan);text-decoration:none">Dashboard</a>
   <a href="markets.html" style="color:var(--text-3);text-decoration:none">Markets</a>
-  <a href="methodology.html" style="color:var(--text-3);text-decoration:none">Methodology</a>
+  <a href="markets.html?tab=flows" style="color:var(--text-3);text-decoration:none">Fund Flows</a>
+  <a href="sim.html" style="color:var(--text-3);text-decoration:none">Portfolio Lab</a>
+  <a href="13f.html" style="color:var(--text-3);text-decoration:none">13F Funds</a>
+  <a href="backtest.html" style="color:var(--text-3);text-decoration:none">Backtest</a>
+  <a href="methodology.html" style="color:var(--text-3);text-decoration:none">How it works</a>
   <span x-show="pricesData && pricesData.asof" class="font-mono num" x-text="pricesData ? `Prices through ${pricesData.asof}` : ''"></span>
   <span class="sm:ml-auto">Simulated results for research only · not investment advice</span>
 </footer>

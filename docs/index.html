@@ -424,7 +424,7 @@
         <div class="label" x-text="kpi.label"></div>
         <div class="flex items-baseline gap-2 mt-0.5">
           <div class="text-xl sm:text-2xl font-medium num font-mono" :style="`color: ${kpi.color || 'var(--text)'}`" x-text="kpi.value"></div>
-          <div class="text-xs num font-mono" :style="`color: ${kpi.deltaColor}`" x-show="kpi.delta !== undefined && kpi.delta !== null" x-text="formatDelta(kpi.delta)"></div>
+          <div class="text-xs num font-mono" :style="`color: ${kpi.deltaColor}` + ((kpi.delta !== undefined && kpi.delta !== null) ? '' : ';display:none')" x-show="kpi.delta !== undefined && kpi.delta !== null" x-text="formatDelta(kpi.delta)"></div>
         </div>
         <div class="text-[10.5px] mt-0.5 truncate" style="color: var(--text-3)" x-text="kpi.sub || '\u00a0'"></div>
       </div>
@@ -456,6 +456,7 @@
     <a href="markets.html?tab=flows" class="tab-inactive px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition no-underline flex items-center gap-1.5 shrink-0" title="Fund Flows Studio - source-reported ETF estimated net-flow histories for 160 curated ETFs"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>Fund Flows</a>
     <a href="sim.html" class="tab-inactive px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition no-underline shrink-0">Portfolio Lab</a>
     <a href="13f.html" class="tab-inactive px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition no-underline shrink-0" title="13F Funds - holdings and quarterly activity of tracked investment managers from SEC Form 13F">13F Funds</a>
+    <a href="backtest.html" class="tab-inactive px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition no-underline shrink-0" title="Backtest of the conviction signals">Backtest</a>
     <a href="methodology.html" class="tab-inactive px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition no-underline shrink-0"
        title="How Conviction Labs works - scoring, motion signals, methodology, and limitations">How it works</a>
   </nav>
@@ -826,7 +827,7 @@
                     </div>
                     <!-- Macro status - momentum regime -->
                     <div class="regime mt-1" x-show="regimeInfo(row)"
-                         :style="`color: ${regimeInfo(row)?.color || 'var(--text-3)'}`"
+                         :style="`color: ${regimeInfo(row)?.color || 'var(--text-3)'}` + ((regimeInfo(row)) ? '' : ';display:none')"
                          x-tooltip="regimeInfo(row) ? `Momentum regime: ${row.momentum_regime} - direction of structural support across holders` : ''"
                          x-text="regimeInfo(row)?.text || ''"></div>
                   </td>
@@ -924,7 +925,7 @@
                             <div class="label mb-1">Score breakdown</div>
                             <div class="num font-mono mt-0.5" style="color: var(--text)">
                               <span class="text-sm font-medium" x-text="fmt1(row.final_score)"></span>
-                              <span x-show="row.score_delta" :style="`color: ${flowColor(row.score_delta_pct)}`" class="ml-1 text-[10px]" x-text="`(${row.score_delta > 0 ? '+' : ''}${fmt1(row.score_delta)})`"></span>
+                              <span x-show="row.score_delta" :style="`color: ${flowColor(row.score_delta_pct)}` + ((row.score_delta) ? '' : ';display:none')" class="ml-1 text-[10px]" x-text="`(${row.score_delta > 0 ? '+' : ''}${fmt1(row.score_delta)})`"></span>
                             </div>
                           </div>
                           <div>
@@ -990,7 +991,7 @@
                               <div class="flex items-center gap-2 min-w-0">
                                 <a :href="`stock.html?t=${ticker}`" class="text-xs font-mono font-semibold tracking-wider hover:opacity-85 transition-opacity" style="color: var(--cyan); text-decoration: none;" x-text="ticker"></a>
                                 <span class="text-[10px] text-zinc-400 truncate max-w-[150px]" x-text="row.company || row.ticker"></span>
-                                <span class="text-[10px] font-medium font-mono px-1.5 py-0.5 rounded shrink-0" x-show="priceChange !== null" :style="`color: ${priceChange >= 0 ? 'var(--up)' : 'var(--down)'}; background-color: ${priceChange >= 0 ? 'rgba(16,185,129,0.06)' : 'rgba(239,68,68,0.06)'}`" x-text="priceChange !== null ? (priceChange >= 0 ? '+' : '') + priceChange.toFixed(2) + '%' : ''"></span>
+                                <span class="text-[10px] font-medium font-mono px-1.5 py-0.5 rounded shrink-0" x-show="priceChange !== null" :style="`color: ${priceChange >= 0 ? 'var(--up)' : 'var(--down)'}; background-color: ${priceChange >= 0 ? 'rgba(16,185,129,0.06)' : 'rgba(239,68,68,0.06)'}` + ((priceChange !== null) ? '' : ';display:none')" x-text="priceChange !== null ? (priceChange >= 0 ? '+' : '') + priceChange.toFixed(2) + '%' : ''"></span>
                               </div>
                               <!-- Range buttons -->
                               <div class="segment-control shrink-0">
@@ -1097,10 +1098,10 @@
                                 <!-- Crosshair line -->
                                 <line x-show="hoverIdx !== null" class="detail-crosshair-line" :x1="hoverX" y1="0" :x2="hoverX" y2="130"/>
                                 <!-- Crosshair dot -->
-                                <circle x-show="hoverIdx !== null" class="detail-crosshair-dot" :style="`fill: ${priceChange >= 0 ? 'var(--cyan)' : '#fb7185'}`" :cx="hoverX" :cy="hoverY" r="4"/>
+                                <circle x-show="hoverIdx !== null" class="detail-crosshair-dot" :style="`fill: ${priceChange >= 0 ? 'var(--cyan)' : '#fb7185'}` + ((hoverIdx !== null) ? '' : ';display:none')" :cx="hoverX" :cy="hoverY" r="4"/>
                               </svg>
                               <!-- Hover tooltip -->
-                              <div x-show="hoverIdx !== null" class="detail-tooltip" :style="`top: 4px; left: ${Math.min(hoverXPx + 10, 340)}px`">
+                              <div x-show="hoverIdx !== null" class="detail-tooltip" :style="`top: 4px; left: ${Math.min(hoverXPx + 10, 340)}px` + ((hoverIdx !== null) ? '' : ';display:none')">
                                 <div class="font-mono text-[10px] mb-0.5" style="color: var(--text-3)" x-text="hoverDate"></div>
                                 <div class="font-mono text-xs font-medium" :style="`color: ${priceChange >= 0 ? 'var(--cyan)' : '#fb7185'}`" x-text="hoverPrice ? fmtMoney(hoverPrice, detailCurrency) : ''"></div>
                               </div>
@@ -1427,7 +1428,7 @@
                       </div>
                       <!-- Macro status - momentum regime -->
                       <div class="regime mt-1" x-show="regimeInfo(row)"
-                           :style="`color: ${regimeInfo(row)?.color || 'var(--text-3)'}`"
+                           :style="`color: ${regimeInfo(row)?.color || 'var(--text-3)'}` + ((regimeInfo(row)) ? '' : ';display:none')"
                            x-tooltip="regimeInfo(row) ? `Momentum regime: ${row.momentum_regime} - direction of structural support across holders` : ''"
                            x-text="regimeInfo(row)?.text || ''"></div>
                     </td>
@@ -1526,7 +1527,7 @@
                               <div class="label mb-1">Score breakdown</div>
                               <div class="num font-mono mt-0.5 flex items-baseline gap-1">
                                 <span class="text-sm font-bold" style="color: var(--text)" x-text="fmt1(row.final_score)"></span>
-                                <span x-show="row.score_delta" :style="`color: ${flowColor(row.score_delta_pct)}`" class="text-[10px] font-semibold" x-text="`(${row.score_delta > 0 ? '+' : ''}${fmt1(row.score_delta)})`"></span>
+                                <span x-show="row.score_delta" :style="`color: ${flowColor(row.score_delta_pct)}` + ((row.score_delta) ? '' : ';display:none')" class="text-[10px] font-semibold" x-text="`(${row.score_delta > 0 ? '+' : ''}${fmt1(row.score_delta)})`"></span>
                               </div>
                             </div>
                             <div class="xl:border-l xl:border-white/[0.04] xl:pl-4">
@@ -1594,7 +1595,7 @@
                                 <div class="flex items-center gap-2 min-w-0">
                                   <a :href="`stock.html?t=${ticker}`" class="text-xs font-mono font-semibold tracking-wider hover:opacity-85 transition-opacity" style="color: var(--cyan); text-decoration: none;" x-text="ticker"></a>
                                   <span class="text-[10px] text-zinc-400 truncate max-w-[150px]" x-text="row.company || row.ticker"></span>
-                                  <span class="text-[10px] font-medium font-mono px-1.5 py-0.5 rounded shrink-0" x-show="priceChange !== null" :style="`color: ${priceChange >= 0 ? 'var(--up)' : 'var(--down)'}; background-color: ${priceChange >= 0 ? 'rgba(16,185,129,0.06)' : 'rgba(239,68,68,0.06)'}`" x-text="priceChange !== null ? (priceChange >= 0 ? '+' : '') + priceChange.toFixed(2) + '%' : ''"></span>
+                                  <span class="text-[10px] font-medium font-mono px-1.5 py-0.5 rounded shrink-0" x-show="priceChange !== null" :style="`color: ${priceChange >= 0 ? 'var(--up)' : 'var(--down)'}; background-color: ${priceChange >= 0 ? 'rgba(16,185,129,0.06)' : 'rgba(239,68,68,0.06)'}` + ((priceChange !== null) ? '' : ';display:none')" x-text="priceChange !== null ? (priceChange >= 0 ? '+' : '') + priceChange.toFixed(2) + '%' : ''"></span>
                                 </div>
                                 <!-- Range buttons -->
                                 <div class="segment-control shrink-0">
@@ -1689,9 +1690,9 @@
                                   <path :d="areaPath" :fill="`url(#${gradId})`"/>
                                   <path :d="linePath" fill="none" :stroke="priceChange >= 0 ? 'var(--cyan)' : '#fb7185'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                                   <line x-show="hoverIdx !== null" class="detail-crosshair-line" :x1="hoverX" y1="0" :x2="hoverX" y2="130"/>
-                                  <circle x-show="hoverIdx !== null" class="detail-crosshair-dot" :style="`fill: ${priceChange >= 0 ? 'var(--cyan)' : '#fb7185'}`" :cx="hoverX" :cy="hoverY" r="4"/>
+                                  <circle x-show="hoverIdx !== null" class="detail-crosshair-dot" :style="`fill: ${priceChange >= 0 ? 'var(--cyan)' : '#fb7185'}` + ((hoverIdx !== null) ? '' : ';display:none')" :cx="hoverX" :cy="hoverY" r="4"/>
                                 </svg>
-                                <div x-show="hoverIdx !== null" class="detail-tooltip" :style="`top: 4px; left: ${Math.min(hoverXPx + 10, 340)}px`">
+                                <div x-show="hoverIdx !== null" class="detail-tooltip" :style="`top: 4px; left: ${Math.min(hoverXPx + 10, 340)}px` + ((hoverIdx !== null) ? '' : ';display:none')">
                                   <div class="font-mono text-[10px] mb-0.5" style="color: var(--text-3)" x-text="hoverDate"></div>
                                   <div class="font-mono text-xs font-medium" :style="`color: ${priceChange >= 0 ? 'var(--cyan)' : '#fb7185'}`" x-text="hoverPrice ? fmtMoney(hoverPrice, detailCurrency) : ''"></div>
                                 </div>
@@ -1956,7 +1957,7 @@
                             style="background: rgba(96, 165, 250, 0.10); color: var(--blue); border: 1px solid rgba(96, 165, 250, 0.25)">NEW</span>
                       <span x-show="getHoldingsDelta(slice.holding, holdingsPeriod) !== null"
                             class="font-mono text-[9px]"
-                            :style="`color: ${rankDeltaColor(getHoldingsDelta(slice.holding, holdingsPeriod))}`"
+                            :style="`color: ${rankDeltaColor(getHoldingsDelta(slice.holding, holdingsPeriod))}` + ((getHoldingsDelta(slice.holding, holdingsPeriod) !== null) ? '' : ';display:none')"
                             x-text="fmtRankDelta(getHoldingsDelta(slice.holding, holdingsPeriod))"></span>
                     </div>
                     <!-- Weight bar -->
@@ -2297,7 +2298,7 @@
                  x-cloak
                  class="absolute pointer-events-none rounded-lg border p-2.5 text-xs font-mono select-none transition-all duration-75"
                  style="background: rgba(13, 17, 23, 0.95); border-color: rgba(34, 211, 238, 0.35); backdrop-filter: blur(12px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.7), 0 0 15px rgba(34,211,238,0.15); z-index: 40; width: 230px;"
-                 :style="`top: 14px; left: ${dynfTooltipLeft};`">
+                 :style="`top: 14px; left: ${dynfTooltipLeft};` + ((dynfHoverIdx !== null && dynfFilteredTimeline[dynfHoverIdx]) ? '' : ';display:none')">
               <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-white/[0.08]">
                 <div class="flex items-center gap-1.5">
                   <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
@@ -2872,6 +2873,8 @@
         · <a class="hover:underline" href="backtest.html" style="color: var(--text-2)">Backtest</a>
         · <a class="hover:underline" href="markets.html" style="color: var(--text-2)">Markets</a>
         · <a class="hover:underline" href="markets.html?tab=flows" style="color: var(--cyan)">Fund Flows</a>
+        · <a class="hover:underline" href="sim.html" style="color: var(--text-2)">Portfolio Lab</a>
+        · <a class="hover:underline" href="13f.html" style="color: var(--text-2)">13F Funds</a>
       </div>
       <div>Click any row for per-ETF breakdown · Sort columns by header click</div>
     </div>

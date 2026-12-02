@@ -40,6 +40,7 @@ EXPECTED_TABS = {
     "yields": "Yield History",
     "periodic": "Periodic Table",
     "drawdown": "Drawdowns",
+    "events": "Event Study",
     "holdingperiod": "Hold Lab",
     "seasonality": "Seasonality",
     "correlation": "Correlation",

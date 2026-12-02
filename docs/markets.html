@@ -533,7 +533,7 @@
                       <div class="matrix-cell"
                            x-show="getCellData(asset.key, yr) !== null"
                            :class="matrixCellClass(asset.key, yr)"
-                           :style="`background: ${activeCellColor(asset.key, yr)}; color: ${activeCellTextColor(asset.key, yr)};`"
+                           :style="`background: ${activeCellColor(asset.key, yr)}; color: ${activeCellTextColor(asset.key, yr)};` + ((getCellData(asset.key, yr) !== null) ? '' : ';display:none')"
                            @click="toggleDrilldown(asset.key, yr)"
                            @mouseenter="showCellTt($event, asset, yr, getCellData(asset.key, yr))"
                            @mouseleave="hideTt()"
@@ -3799,9 +3799,10 @@
   <footer class="mt-8 pt-4 text-xs flex gap-4 flex-wrap items-center" style="border-top: 1px solid var(--border); color: var(--text-3)">
     <span>Conviction Labs · yieldchaser/etf-data</span>
     <a href="index.html" style="color: var(--cyan); text-decoration: none;">Dashboard</a>
-    <a href="markets.html?tab=flows" style="color: var(--cyan); text-decoration: none;">Fund Flows</a>
-    <a href="stock.html" style="color: var(--text-3); text-decoration: none;">Stock Finder</a>
+    <a href="markets.html" style="color: var(--text-3); text-decoration: none;">Markets</a>
+    <a href="markets.html?tab=flows" style="color: var(--text-3); text-decoration: none;">Fund Flows</a>
     <a href="sim.html" style="color: var(--text-3); text-decoration: none;">Portfolio Lab</a>
+    <a href="13f.html" style="color: var(--text-3); text-decoration: none;">13F Funds</a>
     <a href="backtest.html" style="color: var(--text-3); text-decoration: none;">Backtest</a>
     <a href="methodology.html" style="color: var(--text-3); text-decoration: none;">How it works</a>
     <span class="ml-auto flex items-center gap-3 flex-wrap" style="opacity: 0.8">

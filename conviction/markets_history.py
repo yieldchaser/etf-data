@@ -1082,8 +1082,11 @@ def repair_index_splices(monthly: list[list[Any]], key: str = "") -> list[list[A
         if 0.2 <= ratio <= 5.0:
             continue
         nxt = out[i + 1][1] if i + 1 < len(out) else None
-        if nxt is not None and nxt > 0 and not (0.5 <= nxt / p <= 2.0):
-            continue                       # a one-point glitch, not a change of base
+        if nxt is None or nxt <= 0 or not (0.5 <= nxt / p <= 2.0):
+            continue                       # the new level must be confirmed by the next month
+        before = out[i - 2][1] if i >= 2 else None
+        if before is not None and before > 0 and not (0.5 <= prev_p / before <= 2.0):
+            continue                       # the old level must be stable too (else prev is a glitch)
         for j in range(i):
             if out[j][1] is not None:
                 out[j][1] = round(out[j][1] * ratio, 4)
