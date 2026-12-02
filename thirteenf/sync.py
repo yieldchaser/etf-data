@@ -22,6 +22,16 @@ from .parse import TotalsMismatch, xml_filing
 from .resolve import load_config
 
 FORMS_13F = ("13F-HR", "13F-HR/A")
+FIRST_PERIOD = "2017-12-31"     # history starts here (the bulk backfill); older filings are never fetched
+MAX_NEW = 400                   # per run; the newest filings first, the rest on later runs
+
+
+def wanted(r: dict, known: set[str]) -> bool:
+    """A 13F filing not yet stored whose report period is inside the tracked history."""
+    if r["accessionNumber"] in known:
+        return False
+    period = r.get("reportDate") or ""
+    return period >= FIRST_PERIOD if period else (r.get("filingDate") or "") >= "2018-01-01"
 
 
 def _filing_docs(cik: int, acc: str) -> tuple[bytes | None, bytes | None]:
@@ -62,20 +72,25 @@ def run() -> dict:
         sub = edgar.submissions(f["cik"])
         if not sub:
             continue
-        for r in edgar.filing_rows(sub, FORMS_13F):
-            if r["accessionNumber"] not in known:
-                new_filings.append((f, r))
+        new_filings += [(f, r) for r in edgar.filing_rows(sub, FORMS_13F) if wanted(r, known)]
     if not new_filings:
         print("13F sync: no new filings")
+    new_filings.sort(key=lambda fr: fr[1].get("filingDate") or "", reverse=True)
+    if len(new_filings) > MAX_NEW:
+        print(f"  {len(new_filings)} new filings; reading the newest {MAX_NEW} now, the rest on later runs")
+        new_filings = new_filings[:MAX_NEW]
     for f, r in new_filings:
-        prim, info = _filing_docs(f["cik"], r["accessionNumber"])
-        if prim is None:
-            print(f"  skip {f['name']} {r['accessionNumber']}: no XML documents")
-            continue
-        try:
+        try:        # one unreadable filing must not stop the run
+            prim, info = _filing_docs(f["cik"], r["accessionNumber"])
+            if prim is None:
+                print(f"  skip {f['name']} {r['accessionNumber']}: no XML documents")
+                continue
             filing, rows = xml_filing(f["cik"], r["accessionNumber"], r["filingDate"], r["form"], prim, info)
         except TotalsMismatch as exc:
             print(f"  WARNING {f['name']}: {exc}")
+            continue
+        except Exception as exc:  # noqa: BLE001 - network or format problem with this one filing
+            print(f"  skip {f['name']} {r['accessionNumber']}: {exc}")
             continue
         filing["manager"] = filing["manager"] or f.get("sec_name", "")
         filers = pd.concat([filers, pd.DataFrame([filing])], ignore_index=True)
@@ -91,12 +106,13 @@ def run() -> dict:
             for acc, filed, form in zip(accs["accession"], accs["filed"], accs["form"]):
                 cache = OUT / "rows_cache" / f"{acc}.parquet"
                 if not cache.exists():
-                    prim, info = _filing_docs(cik, acc)
-                    if prim is None:
-                        continue
                     try:
+                        prim, info = _filing_docs(cik, acc)
+                        if prim is None:
+                            continue
                         _, rows = xml_filing(cik, acc, filed, form, prim, info)
-                    except TotalsMismatch:
+                    except Exception as exc:  # noqa: BLE001
+                        print(f"  skip {acc}: {exc}")
                         continue
                     rows.to_parquet(cache, index=False)
                 parts.append(pd.read_parquet(cache))

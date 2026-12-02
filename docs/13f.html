@@ -21,7 +21,9 @@
     .label { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
     .tab-active { background: rgba(34,211,238,0.08); color: var(--cyan); border-color: rgba(34,211,238,0.3); }
     .tab-inactive { color: var(--text-2); border-color: var(--border); background: transparent; }
-    .tab-inactive:hover { color: #fff; border-color: var(--border-2); background: rgba(255,255,255,0.02); }
+    .tab-inactive:focus, .tab-active:focus { outline: none; }
+    .tab-inactive:focus-visible, .tab-active:focus-visible { outline: 1px solid rgba(34,211,238,0.5); outline-offset: 1px; }
+    @media (hover: hover) { .tab-inactive:hover { color: #fff; border-color: var(--border-2); background: rgba(255,255,255,0.02); } }
     .seg { display: inline-flex; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; overflow: hidden; background: rgba(0,0,0,0.25); }
     .seg button { padding: 5px 10px; font-size: 10.5px; font-family: ui-monospace, monospace; color: rgba(255,255,255,0.5); white-space: nowrap; }
     .seg button:hover { color: #e4e4e7; }
@@ -59,6 +61,20 @@
     .scrollbar::-webkit-scrollbar { height: 8px; width: 8px; } .scrollbar::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
     .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 60; backdrop-filter: blur(2px); }
     .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(1100px, 100vw); background: #050505; border-left: 1px solid var(--border-2); z-index: 61; overflow-y: auto; }
+    /* horizontal scroll cue: a soft edge shadow appears on the side that has more columns (background-attachment trick) */
+    .xs { background:
+        linear-gradient(to right, var(--surface) 30%, rgba(10,10,10,0)) left center / 32px 100% no-repeat local,
+        linear-gradient(to left, var(--surface) 30%, rgba(10,10,10,0)) right center / 32px 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, rgba(34,211,238,0.22), rgba(0,0,0,0)) left center / 12px 100% no-repeat scroll,
+        radial-gradient(farthest-side at 100% 50%, rgba(34,211,238,0.22), rgba(0,0,0,0)) right center / 12px 100% no-repeat scroll; }
+    /* long tables scroll inside the panel so their header row stays visible */
+    .tall { max-height: min(72vh, 760px); overflow: auto; }
+    .heat.stick td:first-child, .heat.stick th:first-child { position: sticky; left: 0; background: #0a0a0a; z-index: 1; }
+    .heat.stick th:first-child { z-index: 2; background: #050505; }
+    .legend { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+    .seg.wrap { flex-wrap: wrap; }
+    @media (max-width: 639px) { .navfade { -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); } }
     .heat td.c { text-align: center; font-family: ui-monospace, monospace; font-size: 11px; padding: 6px 4px; min-width: 46px; }
     .mini { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     .mini > div { padding: 9px 12px; border-left: 1px solid var(--border); min-width: 0; } .mini > div:first-child { border-left: 0; }
@@ -88,10 +104,10 @@
   </header>
 
   <!-- Tabs -->
-  <nav class="flex flex-nowrap overflow-x-auto scrollbar gap-1.5 mb-3 text-xs items-center whitespace-nowrap -mx-3 px-3 sm:mx-0 sm:px-0 pb-1">
+  <nav class="navfade flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible scrollbar gap-1.5 mb-3 text-xs items-center whitespace-nowrap -mx-3 px-3 sm:mx-0 sm:px-0 pb-1">
     <a href="index.html" class="tab-inactive px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase no-underline shrink-0">← Dashboard</a>
     <template x-for="t in tabs" :key="t.id">
-      <button @click="tab = t.id" :class="tab === t.id ? 'tab-active' : 'tab-inactive'" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition shrink-0" x-text="t.label"></button>
+      <button @click="pickTab(t.id, $event)" :class="tab === t.id ? 'tab-active' : 'tab-inactive'" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition shrink-0" x-text="t.label"></button>
     </template>
   </nav>
 
@@ -100,18 +116,19 @@
 
   <template x-if="!loading && !error">
   <div>
-    <!-- Controls: fund group + quarter (shared by every view except Funds / Systematic) -->
-    <div class="sticky top-0 z-30 flex flex-col lg:flex-row lg:items-center justify-between gap-2 px-3 py-2.5 mb-3 border rounded-lg backdrop-blur-sm" style="background: rgba(12,12,12,0.92); border-color: var(--border)">
-      <div class="flex items-center gap-2 min-w-0 overflow-x-auto scrollbar">
+    <!-- Controls: fund group + quarter, shown only on the views they change -->
+    <div x-show="showQuarter" class="sticky top-0 z-30 flex flex-col lg:flex-row lg:items-center justify-between gap-2 px-3 py-2.5 mb-3 border rounded-lg backdrop-blur-sm" style="background: rgba(12,12,12,0.92); border-color: var(--border)">
+      <div class="flex items-center gap-2 min-w-0 flex-wrap">
         <span class="label shrink-0">Funds</span>
-        <div class="seg shrink-0" x-show="tab !== 'systematic'">
+        <div class="seg wrap" x-show="showGroups">
           <template x-for="s in selections" :key="s">
-            <button :class="sel === s ? 'on' : ''" @click="sel = s" x-text="selLabel(s)"></button>
+            <button :class="sel === s ? 'on' : ''" @click="pickSel(s)" x-text="pendingSel === s ? `${selLabel(s)} · loading…` : selLabel(s)"></button>
           </template>
         </div>
         <span x-show="tab === 'systematic'" class="text-[11px]" style="color: var(--text-2)">Multi-strat pods · quants · market makers</span>
+        <span x-show="selError" class="text-[11px]" style="color: var(--down)" x-text="selError"></span>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-2 shrink-0 overflow-x-auto scrollbar">
         <span class="label">Quarter</span>
         <div class="seg">
           <template x-for="p in (meta.periods || []).slice(-6)" :key="p">
@@ -145,7 +162,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <div class="panel cy">
           <div class="p-head"><span class="p-dot"></span><span class="p-title">Top consensus</span><span class="p-count" x-text="rows.filter(r => r[1] >= 2).length"></span><span class="p-hint">Score = 40% breadth · 30% size · 30% net buying</span></div>
-          <div class="overflow-x-auto scrollbar"><table class="t">
+          <div class="overflow-x-auto scrollbar xs"><table class="t">
             <thead><tr><th class="pl-3">Ticker</th><th>Company</th><th class="text-right">Holders</th><th class="text-right">Avg wt</th><th class="text-right">Net</th><th class="text-right pr-3">Score</th></tr></thead>
             <tbody><template x-for="r in rows.filter(r => r[1] >= 2).slice(0, 15)" :key="r[0]">
               <tr class="r" @click="openStock(r[0])">
@@ -155,7 +172,8 @@
                 <td class="text-right font-mono" x-text="fmtPct(r[7])"></td>
                 <td class="text-right font-mono" :style="`color:${toneColor(r[3] + r[4] - r[5] - r[6])}`" x-text="(r[3] + r[4] - r[5] - r[6] > 0 ? '+' : '') + (r[3] + r[4] - r[5] - r[6])"></td>
                 <td class="text-right font-mono pr-3" style="color: var(--cyan)" x-text="r[18].toFixed(0)"></td>
-              </tr></template></tbody>
+              </tr></template>
+              <tr x-show="!rows.filter(r => r[1] >= 2).length"><td colspan="6" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)">No security is held by two or more of these funds this quarter.</td></tr></tbody>
           </table></div>
         </div>
         <div class="panel">
@@ -187,7 +205,7 @@
         <div class="panel am">
           <div class="p-head"><span class="p-dot"></span><span class="p-title">Large concentrated portfolios</span><span class="p-count" x-text="giantList.length"></span><span class="p-hint">Long books of $5B+ with 70%+ in the ten largest positions</span></div>
           <div class="overflow-y-auto scrollbar" style="max-height: 340px"><table class="t">
-            <thead><tr><th class="pl-3">Fund</th><th class="text-right">Long book</th><th class="text-right">Top-10</th><th class="text-right">Eff. N</th><th>Top holdings</th></tr></thead>
+            <thead><tr><th class="pl-3">Fund</th><th class="text-right">Long book</th><th class="text-right">Top-10</th><th class="text-right" title="Effective number of positions = 1 / Σ weight²: how many equal-sized positions the book behaves like">Eff. N</th><th>Top holdings</th></tr></thead>
             <tbody><template x-for="f in giantList" :key="f.id">
               <tr class="r" @click="openFund(f.id)"><td class="pl-3 text-zinc-200" x-text="f.name"></td><td class="text-right font-mono" x-text="fmtMoney(f.latest.value)"></td>
                 <td class="text-right font-mono" x-text="fmtPct(f.latest.top10, 0)"></td><td class="text-right font-mono" x-text="f.latest.eff_n ? f.latest.eff_n.toFixed(0) : '—'"></td>
@@ -205,28 +223,31 @@
           <span class="p-dot"></span><span class="p-title">Consensus</span><span class="p-count" x-text="consRows.length"></span>
           <input x-model="q" placeholder="Ticker or name" class="ml-2 bg-transparent border rounded px-2 py-1 text-[11px] w-36" style="border-color: var(--border-2)">
           <div class="seg ml-1"><template x-for="m in [1,2,3,5]" :key="m"><button :class="minHolders === m ? 'on' : ''" @click="minHolders = m" x-text="`${m}+ funds`"></button></template></div>
+          <span class="text-[10.5px] ml-1 flex items-center gap-2 flex-wrap" style="color: var(--text-3)">Score = 40% breadth + 30% size + 30% net buying, each a percentile within these funds:
+            <span class="legend"><i style="background: var(--cyan)"></i>breadth</span><span class="legend"><i style="background: var(--amber)"></i>size</span><span class="legend"><i style="background: var(--up)"></i>net buying</span></span>
           <button class="ml-auto text-[10.5px] font-mono px-2 py-1 rounded border" style="color: var(--cyan); border-color: rgba(34,211,238,0.3)" @click="exportCsv()">CSV</button>
         </div>
-        <div class="overflow-x-auto scrollbar"><table class="t">
+        <div class="overflow-x-auto scrollbar xs tall"><table class="t">
           <thead><tr>
-            <th class="pl-3 s" @click="sortBy('score')" :class="sortCls('score')">Score</th><th>Ticker</th><th>Company</th>
+            <th class="pl-3 s" @click="sortBy('score')" :class="sortCls('score')" title="Score = 40% breadth (holders) + 30% size (average weight) + 30% net buying (funds opening or adding minus those trimming or selling), each as a percentile rank">Score</th><th>Ticker</th><th>Company</th>
             <th class="text-right s" @click="sortBy('holders')" :class="sortCls('holders')">Holders</th>
             <th class="text-right s" @click="sortBy('new')" :class="sortCls('new')">New</th>
             <th class="text-right s" @click="sortBy('added')" :class="sortCls('added')">Added</th>
             <th class="text-right s" @click="sortBy('trimmed')" :class="sortCls('trimmed')">Trimmed</th>
             <th class="text-right s" @click="sortBy('exited')" :class="sortCls('exited')">Sold out</th>
+            <th class="text-right s" @click="sortBy('net')" :class="sortCls('net')" title="Opened + added − trimmed − sold out">Net</th>
             <th class="text-right s" @click="sortBy('avg')" :class="sortCls('avg')">Avg wt</th>
             <th class="text-right s" @click="sortBy('max')" :class="sortCls('max')">Max wt</th>
             <th class="text-right s" @click="sortBy('top10')" :class="sortCls('top10')">Top-10</th>
             <th class="text-right s" @click="sortBy('calls')" :class="sortCls('calls')">Calls</th>
             <th class="text-right s" @click="sortBy('puts')" :class="sortCls('puts')">Puts</th>
-            <th class="text-right s pr-3" @click="sortBy('since')" :class="sortCls('since')">Since report</th>
+            <th class="text-right s pr-3" @click="sortBy('since')" :class="sortCls('since')" title="Quarter-end price (split-adjusted) to the latest close">Since qtr end</th>
           </tr></thead>
           <tbody>
             <template x-for="r in consRows.slice(0, consLimit)" :key="r[0]">
               <tr class="r" @click="openStock(r[0])">
                 <td class="pl-3"><div class="flex items-center gap-2"><span class="font-mono w-7 text-right" style="color: var(--cyan)" x-text="r[18].toFixed(0)"></span>
-                  <div class="flex gap-px" :title="`breadth ${Math.round(r[19]*100)} · size ${Math.round(r[20]*100)} · buying ${Math.round(r[21]*100)} (percentiles)`">
+                  <div class="flex gap-px" :title="`Breadth ${ordinal(r[19]*100)} · size ${ordinal(r[20]*100)} · net buying ${ordinal(r[21]*100)} percentile`">
                     <div class="bar w-5"><i :style="`width:${r[19]*100}%;background:var(--cyan)`"></i></div><div class="bar w-5"><i :style="`width:${r[20]*100}%;background:var(--amber)`"></i></div><div class="bar w-5"><i :style="`width:${r[21]*100}%;background:var(--up)`"></i></div>
                   </div></div></td>
                 <td class="tk" x-text="tickerLabel(r[0])"></td>
@@ -236,19 +257,20 @@
                 <td class="text-right font-mono" :style="r[4] ? 'color:var(--up)' : 'color:var(--text-3)'" x-text="r[4] || '·'"></td>
                 <td class="text-right font-mono" :style="r[5] ? 'color:var(--down)' : 'color:var(--text-3)'" x-text="r[5] || '·'"></td>
                 <td class="text-right font-mono" :style="r[6] ? 'color:var(--down)' : 'color:var(--text-3)'" x-text="r[6] || '·'"></td>
+                <td class="text-right font-mono" :style="`color:${toneColor(net(r))}`" x-text="net(r) ? (net(r) > 0 ? '+' : '−') + Math.abs(net(r)) : '·'"></td>
                 <td class="text-right font-mono" x-text="fmtPct(r[7])"></td>
                 <td class="text-right font-mono" :title="r[10] ? fundName(r[10]) : ''" x-text="fmtPct(r[9])"></td>
                 <td class="text-right font-mono" x-text="r[11] || '·'"></td>
                 <td class="text-right font-mono" :style="r[12] ? 'color:var(--up)' : 'color:var(--text-3)'" x-text="r[12] ? fmtMoney(r[12]) : '·'"></td>
                 <td class="text-right font-mono" :style="r[13] ? 'color:var(--down)' : 'color:var(--text-3)'" x-text="r[13] ? fmtMoney(r[13]) : '·'"></td>
-                <td class="text-right font-mono pr-3" :style="`color:${toneColor(sinceReport(r))}`" :title="r[17] ? `reported $${r[17].toFixed(2)} → now $${(priceNow(r[0])||0).toFixed(2)}` : ''" x-text="fmtSignedPct(sinceReport(r))"></td>
+                <td class="text-right font-mono pr-3" :style="`color:${toneColor(sinceReport(r))}`" :title="r[17] ? `quarter end $${r[17].toFixed(2)} (split-adjusted) → latest $${(priceNow(r[0])||0).toFixed(2)}` : ''" x-text="fmtSignedPct(sinceReport(r))"></td>
               </tr>
             </template>
-            <tr x-show="!consRows.length"><td colspan="14" class="px-3 py-10 text-center text-[11px]" style="color: var(--text-3)">No security matches.</td></tr>
+            <tr x-show="!consRows.length"><td colspan="15" class="px-3 py-10 text-center text-[11px]" style="color: var(--text-3)">No security matches.</td></tr>
           </tbody>
         </table></div>
         <div class="flex items-center justify-between px-3 py-2 border-t text-[10.5px]" style="border-color: var(--border); color: var(--text-3)">
-          <span>Holders counts funds with a long position; calls and puts are notional (value of the underlying shares) and never count as holding. Since report = price at quarter end → latest close.</span>
+          <span>Holders counts funds with a long position; calls and puts are notional (value of the underlying shares) and never count as holding. Since qtr end = quarter-end price, adjusted for later splits, to the latest close.</span>
           <button x-show="consRows.length > consLimit" class="font-mono px-2 py-0.5 rounded border shrink-0 ml-3" style="color: var(--cyan); border-color: rgba(34,211,238,0.3)" @click="consLimit += 100" x-text="`Show more (${consRows.length - consLimit})`"></button>
         </div>
       </div>
@@ -257,22 +279,24 @@
     <!-- ═════ CHANGES ═════ -->
     <section x-show="tab === 'changes'" class="space-y-3">
       <template x-for="pair in [
-          [{id:'buys', t:'Net buying', tone:'up', hint:'Funds opening or adding, net of those reducing'}, {id:'sells', t:'Net selling', tone:'down', hint:'Funds reducing or selling out, net of those adding'}],
+          [{id:'buys', t:'Net buying', tone:'up', hint:'Funds opening or adding minus funds trimming or selling out, across every holding'}, {id:'sells', t:'Net selling', tone:'down', hint:'Funds trimming or selling out minus funds opening or adding, across every holding'}],
           [{id:'new', t:'Largest new positions', tone:'up', hint:'Weight in the fund that opened it'}, {id:'exit', t:'Largest exits', tone:'down', hint:'Weight the position had last quarter'}],
           [{id:'add', t:'Largest additions', tone:'up', hint:'Rise in portfolio weight'}, {id:'trim', t:'Largest reductions', tone:'down', hint:'Fall in portfolio weight'}]]" :key="pair[0].id">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <template x-for="P in pair" :key="P.id">
             <div class="panel" :class="P.tone">
               <div class="p-head"><span class="p-dot"></span><span class="p-title" x-text="P.t"></span><span class="p-hint" x-text="P.hint"></span></div>
-              <div class="overflow-x-auto scrollbar flex-1"><table class="t">
+              <div class="overflow-x-auto scrollbar xs flex-1"><table class="t">
                 <template x-if="P.id === 'buys' || P.id === 'sells'"><tbody>
-                  <tr><th class="pl-3">Ticker</th><th>Company</th><th class="text-right">Opened</th><th class="text-right">Added</th><th class="text-right">Trimmed</th><th class="text-right">Sold out</th><th class="text-right pr-3">Holders</th></tr>
+                  <tr><th class="pl-3">Ticker</th><th>Company</th><th class="text-right">Opened</th><th class="text-right">Added</th><th class="text-right">Trimmed</th><th class="text-right">Sold out</th><th class="text-right" title="Opened + added − trimmed − sold out">Net</th><th class="text-right pr-3">Holders</th></tr>
                   <template x-for="r in (P.id === 'buys' ? netBuys : netSells)" :key="r[0]">
                     <tr class="r" @click="openStock(r[0])"><td class="pl-3 tk" x-text="tickerLabel(r[0])"></td><td class="truncate max-w-[180px]" style="color: var(--text-2)" x-text="nameOf(r[0])"></td>
                       <td class="text-right font-mono" :style="r[3] ? 'color:var(--up)' : 'color:var(--text-3)'" x-text="r[3] || '·'"></td><td class="text-right font-mono" :style="r[4] ? 'color:var(--up)' : 'color:var(--text-3)'" x-text="r[4] || '·'"></td>
                       <td class="text-right font-mono" :style="r[5] ? 'color:var(--down)' : 'color:var(--text-3)'" x-text="r[5] || '·'"></td><td class="text-right font-mono" :style="r[6] ? 'color:var(--down)' : 'color:var(--text-3)'" x-text="r[6] || '·'"></td>
+                      <td class="text-right font-mono font-semibold" :style="`color:${toneColor(net(r))}`" x-text="(net(r) > 0 ? '+' : '−') + Math.abs(net(r))"></td>
                       <td class="text-right font-mono pr-3" x-text="r[1]"></td></tr>
-                  </template></tbody></template>
+                  </template>
+                  <tr x-show="!(P.id === 'buys' ? netBuys : netSells).length"><td colspan="8" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)">No net activity reported by these funds this quarter.</td></tr></tbody></template>
                 <template x-if="P.id !== 'buys' && P.id !== 'sells'"><tbody>
                   <tr><th class="pl-3">Ticker</th><th>Company</th><th>Fund</th><th class="text-right">Weight</th><th class="text-right pr-3" x-text="P.id === 'new' || P.id === 'exit' ? 'Was' : 'Change'"></th></tr>
                   <template x-for="(x, i) in (changes[P.id] || []).slice(0, 15)" :key="i">
@@ -280,7 +304,8 @@
                       <td class="truncate max-w-[140px] text-[11px]" style="color: var(--text-2)" x-text="fundName(x[0])"></td>
                       <td class="text-right font-mono" x-text="fmtPct(x[2])"></td>
                       <td class="text-right font-mono pr-3" :style="`color:${P.tone === 'up' ? 'var(--up)' : 'var(--down)'}`" x-text="P.id === 'new' ? 'new' : P.id === 'exit' ? fmtPct(x[3]) : fmtPp(x[2] - x[3])"></td></tr>
-                  </template></tbody></template>
+                  </template>
+                  <tr x-show="!(changes[P.id] || []).length"><td colspan="5" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)">None reported by these funds this quarter.</td></tr></tbody></template>
               </table></div>
             </div>
           </template>
@@ -290,7 +315,7 @@
         <template x-for="P in [{id:'rising', t:'Rising steadily', tone:'up'}, {id:'falling', t:'Falling steadily', tone:'down'}]" :key="P.id">
           <div class="panel" :class="P.tone">
             <div class="p-head"><span class="p-dot"></span><span class="p-title" x-text="P.t"></span><span class="p-count" x-text="(steady[P.id] || []).length"></span><span class="p-hint" x-text="`Consensus rank, last ${steadyPeriods.length} quarters: ${P.tone === 'up' ? 'better' : 'worse'} in all but one step`"></span></div>
-            <div class="overflow-x-auto scrollbar flex-1"><table class="t">
+            <div class="overflow-x-auto scrollbar xs flex-1"><table class="t">
               <thead><tr><th class="pl-3">Ticker</th><th>Company</th><template x-for="p in steadyPeriods" :key="p"><th class="text-right" x-text="label(p).replace(' ', ' ')"></th></template></tr></thead>
               <tbody>
                 <template x-for="s in (steady[P.id] || []).slice(0, 15)" :key="s[0]">
@@ -308,17 +333,22 @@
     <!-- ═════ HEATMAP ═════ -->
     <section x-show="tab === 'heatmap'">
       <div class="panel cy">
-        <div class="p-head"><span class="p-dot"></span><span class="p-title">Top consensus over time</span>
-          <div class="seg ml-2"><button :class="heatMetric === 'holders' ? 'on' : ''" @click="heatMetric = 'holders'">Holders</button><button :class="heatMetric === 'weight' ? 'on' : ''" @click="heatMetric = 'weight'">Avg weight %</button></div>
-          <span class="p-hint">Green: up vs the quarter before · red: down · darker = higher</span></div>
-        <div class="overflow-x-auto scrollbar"><table class="t heat">
-          <thead><tr><th class="pl-3">Ticker</th><th>Company</th><th>Sector</th><template x-for="p in heat.periods" :key="p"><th class="text-center" x-text="label(p)"></th></template></tr></thead>
-          <tbody><template x-for="(k, i) in heat.keys" :key="k">
-            <tr class="r" @click="openStock(k)"><td class="pl-3 tk" x-text="tickerLabel(k)"></td><td class="truncate max-w-[200px]" style="color: var(--text-2)" x-text="nameOf(k)"></td>
-              <td class="text-[11px] truncate max-w-[140px]" style="color: var(--text-3)" x-text="sectorOf(k) || '—'"></td>
+        <div class="p-head flex-wrap gap-y-2"><span class="p-dot"></span><span class="p-title">Top consensus over time</span><span class="p-count" x-text="heatRows.length"></span>
+          <div class="seg ml-1"><button :class="heatMetric === 'holders' ? 'on' : ''" @click="heatMetric = 'holders'">Holders</button><button :class="heatMetric === 'weight' ? 'on' : ''" @click="heatMetric = 'weight'">Avg weight %</button></div>
+          <input x-model="heatQ" placeholder="Ticker or name" class="bg-transparent border rounded px-2 py-1 text-[11px] w-36" style="border-color: var(--border-2)">
+          <span class="text-[10.5px] flex items-center gap-3 flex-wrap" style="color: var(--text-3)">
+            <span class="legend"><i style="background: rgba(52,211,153,0.5)"></i>up vs prior quarter</span><span class="legend"><i style="background: rgba(251,113,133,0.5)"></i>down</span><span class="legend"><i style="background: rgba(34,211,238,0.5)"></i>unchanged</span><span>brighter = higher</span></span>
+          <button class="ml-auto text-[10.5px] font-mono px-2 py-1 rounded border" style="color: var(--cyan); border-color: rgba(34,211,238,0.3)" @click="exportHeatCsv()">CSV</button></div>
+        <div class="overflow-x-auto scrollbar xs tall"><table class="t heat stick">
+          <thead><tr><th class="pl-3 s" @click="heatSortBy('ticker')" :class="heatSortCls('ticker')">Ticker</th><th>Company</th><th>Sector</th><template x-for="(p, j) in heat.periods" :key="p"><th class="text-center s" @click="heatSortBy(j)" :class="heatSortCls(j)" x-text="label(p)"></th></template></tr></thead>
+          <tbody><template x-for="i in heatRows" :key="heat.keys[i]">
+            <tr class="r" @click="openStock(heat.keys[i])"><td class="pl-3 tk" x-text="tickerLabel(heat.keys[i])"></td><td class="truncate max-w-[200px]" style="color: var(--text-2)" x-text="nameOf(heat.keys[i])"></td>
+              <td class="text-[11px] truncate max-w-[140px]" style="color: var(--text-3)" x-text="sectorOf(heat.keys[i]) || '—'"></td>
               <template x-for="(p, j) in heat.periods" :key="p"><td class="c" :style="heatCell(i, j).style" x-text="heatCell(i, j).txt"></td></template></tr>
-          </template></tbody>
+          </template>
+          <tr x-show="!heatRows.length"><td :colspan="3 + heat.periods.length" class="px-3 py-10 text-center text-[11px]" style="color: var(--text-3)" x-text="heat.keys.length ? 'No security matches.' : 'No consensus history for these funds yet.'"></td></tr></tbody>
         </table></div>
+        <div class="px-3 py-2 border-t text-[10.5px]" style="border-color: var(--border); color: var(--text-3)">The 40 names with the highest score in the selected quarter. Holders = funds with a long position; Avg weight = mean portfolio weight among those holders. Click a column header to sort.</div>
       </div>
     </section>
 
@@ -327,16 +357,17 @@
       <div class="panel cy">
         <div class="p-head flex-wrap"><span class="p-dot"></span><span class="p-title">Funds</span><span class="p-count" x-text="fundRows.length"></span>
           <input x-model="fundQ" placeholder="Fund or manager" class="ml-2 bg-transparent border rounded px-2 py-1 text-[11px] w-36" style="border-color: var(--border-2)">
-          <div class="seg ml-1 overflow-x-auto scrollbar"><template x-for="g in fundGroups" :key="g"><button :class="fundGroup === g ? 'on' : ''" @click="fundGroup = g" x-text="g === 'all' ? 'All' : groupLabel(g)"></button></template></div>
+          <div class="seg wrap"><template x-for="g in fundGroups" :key="g"><button :class="fundGroup === g ? 'on' : ''" @click="fundGroup = g" x-text="g === 'all' ? 'All' : groupLabel(g)"></button></template></div>
+          <button class="ml-auto text-[10.5px] font-mono px-2 py-1 rounded border" style="color: var(--cyan); border-color: rgba(34,211,238,0.3)" @click="exportFundsCsv()">CSV</button>
         </div>
-        <div class="overflow-x-auto scrollbar"><table class="t">
+        <div class="overflow-x-auto scrollbar xs tall"><table class="t">
           <thead><tr>
             <th class="pl-3 s" @click="fundSortBy('name')" :class="fundSortCls('name')">Fund</th><th>Group</th>
             <th class="text-right s" @click="fundSortBy('value')" :class="fundSortCls('value')">Long book</th>
             <th class="text-right s" @click="fundSortBy('value_all')" :class="fundSortCls('value_all')">Incl. options</th>
             <th class="text-right s" @click="fundSortBy('positions')" :class="fundSortCls('positions')">Positions</th>
             <th class="text-right s" @click="fundSortBy('top10')" :class="fundSortCls('top10')">Top-10</th>
-            <th class="text-right s" @click="fundSortBy('eff_n')" :class="fundSortCls('eff_n')">Eff. N</th>
+            <th class="text-right s" @click="fundSortBy('eff_n')" :class="fundSortCls('eff_n')" title="Effective number of positions = 1 / Σ weight²: how many equal-sized positions the book behaves like">Eff. N</th>
             <th class="text-right s" @click="fundSortBy('turnover')" :class="fundSortCls('turnover')">Turnover/qtr</th>
             <th class="text-right s" @click="fundSortBy('copy')" :class="fundSortCls('copy')">Kept 4 qtrs</th>
             <th class="text-right s" @click="fundSortBy('options')" :class="fundSortCls('options')">Options</th>
@@ -357,7 +388,8 @@
               <td class="text-right font-mono" :style="f.latest.options_share > 0.25 ? 'color:var(--amber)' : ''" x-text="fmtPct(f.latest.options_share, 0)"></td>
               <td class="text-right font-mono text-[11px]" style="color: var(--text-2)" x-text="f.latest.filed"></td>
               <td class="text-right font-mono text-[11px] pr-3" style="color: var(--text-3)" x-text="`${f.quarters} qtrs`"></td>
-            </tr></template></tbody>
+            </tr></template>
+            <tr x-show="!fundRows.length"><td colspan="12" class="px-3 py-10 text-center text-[11px]" style="color: var(--text-3)">No fund matches.</td></tr></tbody>
         </table></div>
         <div class="px-3 py-2 border-t text-[10.5px]" style="border-color: var(--border); color: var(--text-3)">Long book excludes options. Eff. N = 1/Σw² (how many equal positions the book behaves like). Turnover = half the summed weight changes per quarter, 8-quarter average. Kept 4 qtrs = share of new positions still held four quarters later.</div>
       </div>
@@ -367,19 +399,19 @@
     <section x-show="tab === 'overlap'">
       <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
         <div class="panel cy xl:col-span-2">
-          <div class="p-head"><span class="p-dot"></span><span class="p-title">Portfolio overlap</span><span class="p-hint" x-text="overlap ? `${label(overlap.p)} · shared weight = Σ min(wᵃ, wᵇ) over common names` : ''"></span></div>
-          <div class="overflow-auto scrollbar" style="max-height: 720px"><table class="t heat">
+          <div class="p-head"><span class="p-dot"></span><span class="p-title">Portfolio overlap</span><span class="p-hint" x-text="overlap ? `${label(overlap.p)} · shared weight = Σ min(wᵃ, wᵇ) over common names · click a cell for the shared holdings` : ''"></span></div>
+          <div class="overflow-auto scrollbar xs" style="max-height: 720px"><table class="t heat stick">
             <thead><tr><th class="pl-3">Fund</th><template x-for="id in overlapMatrix.ids" :key="id"><th class="text-center" style="writing-mode: vertical-rl; transform: rotate(180deg); height: 110px; padding: 6px 2px" x-text="fundShort(id)"></th></template></tr></thead>
             <tbody><template x-for="(id, i) in overlapMatrix.ids" :key="id">
               <tr><td class="pl-3 text-[11px] text-zinc-300 cursor-pointer" @click="openFund(id)" x-text="fundShort(id)"></td>
-                <template x-for="(v, j) in overlapMatrix.m[i]" :key="j"><td class="c" :style="i === j ? 'background:#111;color:#333' : `background: rgba(34,211,238,${(0.04 + v * 1.1).toFixed(3)}); color:${v > 0.4 ? '#fff' : 'var(--text-3)'}`" :title="`${fundShort(id)} × ${fundShort(overlapMatrix.ids[j])}: ${(v*100).toFixed(1)}%`" x-text="i === j ? '' : (v >= 0.005 ? Math.round(v * 100) : '·')"></td></template></tr>
+                <template x-for="(v, j) in overlapMatrix.m[i]" :key="j"><td class="c" :class="i === j ? '' : 'cursor-pointer'" @click="openPair(id, overlapMatrix.ids[j])" :style="i === j ? 'background:#111;color:#333' : `background: rgba(34,211,238,${(0.04 + v * 1.1).toFixed(3)}); color:${v > 0.4 ? '#fff' : 'var(--text-3)'}`" :title="`${fundShort(id)} × ${fundShort(overlapMatrix.ids[j])}: ${(v*100).toFixed(1)}%`" x-text="i === j ? '' : (v >= 0.005 ? Math.round(v * 100) : '·')"></td></template></tr>
             </template></tbody>
           </table></div>
         </div>
         <div class="panel">
-          <div class="p-head"><span class="p-dot" style="background: var(--cyan)"></span><span class="p-title">Most alike</span><span class="p-hint">shared weight</span></div>
+          <div class="p-head"><span class="p-dot" style="background: var(--cyan)"></span><span class="p-title">Most alike</span><span class="p-hint">shared weight · click a pair for the shared holdings</span></div>
           <div class="overflow-y-auto scrollbar" style="max-height: 720px"><table class="t"><tbody>
-            <template x-for="x in overlapPairs" :key="x.a + x.b"><tr><td class="pl-3 text-[12px]"><span class="cursor-pointer text-zinc-200" @click="openFund(x.a)" x-text="fundShort(x.a)"></span><span style="color: var(--text-3)"> × </span><span class="cursor-pointer text-zinc-200" @click="openFund(x.b)" x-text="fundShort(x.b)"></span></td><td class="text-right font-mono pr-3" style="color: var(--cyan)" x-text="fmtPct(x.v, 0)"></td></tr></template>
+            <template x-for="x in overlapPairs" :key="x.a + x.b"><tr class="r" @click="openPair(x.a, x.b)"><td class="pl-3 text-[12px]"><span class="text-zinc-200" x-text="fundShort(x.a)"></span><span style="color: var(--text-3)"> × </span><span class="text-zinc-200" x-text="fundShort(x.b)"></span></td><td class="text-right font-mono pr-3" style="color: var(--cyan)" x-text="fmtPct(x.v, 0)"></td></tr></template>
           </tbody></table></div>
         </div>
       </div>
@@ -390,7 +422,7 @@
       <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
         <div class="panel cy xl:col-span-2">
           <div class="p-head"><span class="p-dot"></span><span class="p-title">Systematic flow</span><span class="p-hint">Net funds opening or adding · kept apart from fundamental consensus (hedges and market-making inventory)</span></div>
-          <div class="overflow-x-auto scrollbar"><table class="t">
+          <div class="overflow-x-auto scrollbar xs"><table class="t">
             <thead><tr><th class="pl-3">Ticker</th><th>Company</th><th class="text-right">Holders</th><th class="text-right">Opened</th><th class="text-right">Added</th><th class="text-right">Trimmed</th><th class="text-right">Sold out</th><th class="text-right pr-3">Long value</th></tr></thead>
             <tbody><template x-for="r in sysRows" :key="r[0]">
               <tr class="r" @click="openStock(r[0])"><td class="pl-3 tk" x-text="tickerLabel(r[0])"></td><td class="truncate max-w-[200px]" style="color: var(--text-2)" x-text="nameOf(r[0])"></td>
@@ -401,7 +433,7 @@
         </div>
         <div class="panel am">
           <div class="p-head"><span class="p-dot"></span><span class="p-title">Largest option positions</span><span class="p-hint">call / put notional</span></div>
-          <div class="overflow-x-auto scrollbar"><table class="t">
+          <div class="overflow-x-auto scrollbar xs"><table class="t">
             <thead><tr><th class="pl-3">Ticker</th><th class="text-right">Calls</th><th class="text-right">Puts</th><th class="text-right pr-3">Put/call</th></tr></thead>
             <tbody><template x-for="r in sysOptions" :key="r[0]">
               <tr class="r" @click="openStock(r[0])"><td class="pl-3 tk" x-text="tickerLabel(r[0])"></td><td class="text-right font-mono" style="color: var(--up)" x-text="fmtMoney(r[12])"></td><td class="text-right font-mono" style="color: var(--down)" x-text="fmtMoney(r[13])"></td>
@@ -416,8 +448,8 @@
     <!-- ═════ OPTIONS ═════ -->
     <section x-show="tab === 'options'" class="space-y-3">
       <div class="kpis">
-        <div class="kpi"><div class="label">Hedge ratio</div><div class="v" style="color: var(--amber)" x-text="optNow ? fmtPct(optNow.hr, 2) : '—'"></div><div class="n" x-text="optPctile('hr') != null ? `index puts ÷ long books · ${Math.round(optPctile('hr') * 100)}th pct since 2018` : 'index puts ÷ long books'"></div></div>
-        <div class="kpi"><div class="label">Directional put / call</div><div class="v" x-text="optNow && optNow.pc != null ? optNow.pc.toFixed(2) : '—'"></div><div class="n" x-text="optPctile('pc') != null ? `bearish puts ÷ bullish calls · ${Math.round(optPctile('pc') * 100)}th pct` : 'bearish puts ÷ bullish calls'"></div></div>
+        <div class="kpi"><div class="label">Hedge ratio</div><div class="v" style="color: var(--amber)" x-text="optNow ? fmtPct(optNow.hr, 2) : '—'"></div><div class="n" :title="optPctLabel('hr', true)" x-text="optPctile('hr') != null ? `index puts ÷ long books · ${optPctLabel('hr')}` : 'index puts ÷ long books'"></div></div>
+        <div class="kpi"><div class="label">Directional put / call</div><div class="v" x-text="optNow && optNow.pc != null ? optNow.pc.toFixed(2) : '—'"></div><div class="n" :title="optPctLabel('pc', true)" x-text="optPctile('pc') != null ? `bearish puts ÷ bullish calls · ${optPctLabel('pc')}` : 'bearish puts ÷ bullish calls'"></div></div>
         <div class="kpi"><div class="label">Funds hedging</div><div class="v" x-text="optNow ? optNow.n : '—'"></div><div class="n">holding index or ETF puts</div></div>
         <div class="kpi"><div class="label">Bearish puts</div><div class="v" style="color: var(--down)" x-text="optNow ? fmtMoney(optNow.bear) : '—'"></div><div class="n">puts on stocks not owned</div></div>
         <div class="kpi"><div class="label">Bullish calls</div><div class="v" style="color: var(--up)" x-text="optNow ? fmtMoney(optNow.bull) : '—'"></div><div class="n">calls without the shares</div></div>
@@ -428,22 +460,26 @@
             <div class="p-head"><span class="p-dot" :style="`background: rgb(${c.c})`"></span><span class="p-title" x-text="c.t"></span><span class="p-hint" x-text="selLabel(sel)"></span></div>
             <div class="px-3 pt-3 pb-2">
               <div x-html="optSvg(c)"></div>
-              <div class="flex justify-between text-[10px] font-mono mt-1" style="color: var(--text-3)"><span x-text="label((optSeries[0] || {}).p)"></span><span x-text="label((optSeries[optSeries.length - 1] || {}).p)"></span></div>
+              <div class="flex justify-between text-[10px] font-mono mt-1" style="color: var(--text-3); margin-left: 52px"><span x-text="label((optSeries[0] || {}).p)"></span><span x-text="label((optSeries[optSeries.length - 1] || {}).p)"></span></div>
             </div>
           </div>
         </template>
       </div>
+      <div class="flex items-center gap-2 flex-wrap text-[11px]" style="color: var(--text-3)">
+        <div class="seg"><button :class="!optEtfs ? 'on' : ''" @click="optEtfs = false">Single stocks only</button><button :class="optEtfs ? 'on' : ''" @click="optEtfs = true">Include ETFs</button></div>
+        <span>Notional is the value of the underlying shares: a deep in-the-money call and a cheap out-of-the-money call on the same shares look identical in a 13F.</span>
+      </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <template x-for="P in [{id:'bearish', t:'Bearish via puts', tone:'down', hint:'Puts on stocks the fund does not own'}, {id:'bullish', t:'Bullish via calls', tone:'up', hint:'Calls on stocks the fund does not own'}]" :key="P.id">
+        <template x-for="P in [{id:'bearish', t:'Bearish via puts', tone:'down', hint:'Puts on stocks the fund does not own'}, {id:'bullish', t:'Bullish via calls', tone:'up', hint:'Calls on securities the fund does not own'}]" :key="P.id">
           <div class="panel" :class="P.tone">
-            <div class="p-head"><span class="p-dot"></span><span class="p-title" x-text="P.t"></span><span class="p-count" x-text="(optView[P.id] || []).length"></span><span class="p-hint" x-text="P.hint"></span></div>
-            <div class="overflow-x-auto scrollbar"><table class="t">
-              <thead><tr><th class="pl-3">Ticker</th><th>Company</th><th class="text-right">Funds</th><th class="text-right pr-3">Notional</th></tr></thead>
-              <tbody><template x-for="x in (optView[P.id] || []).slice(0, 15)" :key="x[0]">
+            <div class="p-head"><span class="p-dot"></span><span class="p-title" x-text="P.t"></span><span class="p-count" x-text="optList(P.id).length"></span><span class="p-hint" x-text="P.hint"></span></div>
+            <div class="overflow-x-auto scrollbar xs"><table class="t">
+              <thead><tr><th class="pl-3">Ticker</th><th>Company</th><th class="text-right">Funds</th><th class="text-right pr-3" title="Value of the underlying shares at quarter end, not the premium paid. 13Fs give no strike or expiry, so deep in-the-money and far out-of-the-money options cannot be told apart.">Notional ⓘ</th></tr></thead>
+              <tbody><template x-for="x in optList(P.id)" :key="x[0]">
                 <tr class="r" @click="openStock(x[0])"><td class="pl-3 tk" x-text="tickerLabel(x[0])"></td><td class="truncate max-w-[220px]" style="color: var(--text-2)" x-text="nameOf(x[0])"></td>
-                  <td class="text-right font-mono" x-text="x[1]"></td><td class="text-right font-mono pr-3" x-text="fmtMoney(x[2])"></td></tr>
+                  <td class="text-right font-mono" x-text="x[1]"></td><td class="text-right font-mono pr-3"><span x-text="fmtMoney(x[2])"></span><span x-show="x[3]" class="chip ml-1" style="color: var(--text-3)">ETF</span></td></tr>
               </template>
-              <tr x-show="!(optView[P.id] || []).length"><td colspan="4" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)">None reported by these funds this quarter.</td></tr></tbody>
+              <tr x-show="!optList(P.id).length"><td colspan="4" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)" x-text="(optView[P.id] || []).length ? 'Only ETFs this quarter; choose Include ETFs.' : 'None reported by these funds this quarter.'"></td></tr></tbody>
             </table></div>
           </div>
         </template>
@@ -451,7 +487,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <div class="panel am">
           <div class="p-head"><span class="p-dot"></span><span class="p-title">Largest hedgers</span><span class="p-hint">index puts + protective puts, as a share of the fund's long book</span></div>
-          <div class="overflow-x-auto scrollbar"><table class="t">
+          <div class="overflow-x-auto scrollbar xs"><table class="t">
             <thead><tr><th class="pl-3">Fund</th><th>Group</th><th class="text-right">Put notional</th><th class="text-right pr-3">vs long book</th></tr></thead>
             <tbody><template x-for="x in (optView.hedgers || []).slice(0, 15)" :key="x[0]">
               <tr class="r" @click="fundByCik(x[0]) && openFund(fundByCik(x[0]).id)"><td class="pl-3 text-zinc-200" x-text="fundName(x[0])"></td><td class="text-[11px]" style="color: var(--text-3)" x-text="groupLabel((fundByCik(x[0]) || {}).group)"></td>
@@ -476,7 +512,7 @@
       <div class="panel cy">
         <div class="p-head"><span class="p-dot"></span><span class="p-title">Factor tilt</span><span class="p-count" x-show="dominant" x-text="dominant ? `Most above its norm: ${factorNames[dominant]}` : ''"></span>
           <span class="p-hint">Share of the funds' Russell 1000 holdings in each factor ETF's stocks ÷ the index's share. Colour: above (green) or below (red) that factor's own average since 2020.</span></div>
-        <div class="overflow-x-auto scrollbar"><table class="t heat">
+        <div class="overflow-x-auto scrollbar xs"><table class="t heat">
           <thead><tr><th class="pl-3">Factor</th><template x-for="p in (fx ? fx.periods.slice(-12) : [])" :key="p"><th class="text-center" :style="p === period ? 'color: var(--cyan)' : ''" x-text="label(p)"></th></template></tr></thead>
           <tbody><template x-for="(nm, e) in factorNames" :key="e">
             <tr><td class="pl-3"><span class="text-zinc-200" x-text="nm"></span><span class="text-[10px] font-mono ml-2" style="color: var(--text-3)" x-text="e"></span></td>
@@ -490,7 +526,7 @@
           <div class="flex h-6 rounded overflow-hidden mb-3" x-show="sectorRows.length">
             <template x-for="(r, i) in sectorRows" :key="r.n"><div :style="`width:${r.cur * 100}%; background:${sectorColor(i)}`" :title="`${r.n}: ${fmtPct(r.cur)}`"></div></template>
           </div>
-          <div class="overflow-x-auto scrollbar"><table class="t">
+          <div class="overflow-x-auto scrollbar xs"><table class="t">
             <thead><tr><th class="pl-3">Sector</th><template x-for="p in sectorPeriods" :key="p"><th class="text-right" :style="p === period ? 'color: var(--cyan)' : ''" x-text="label(p)"></th></template><th class="text-right pr-3">Change</th></tr></thead>
             <tbody><template x-for="(r, i) in sectorRows" :key="r.n">
               <tr><td class="pl-3"><span class="inline-block w-2 h-2 rounded-sm mr-2" :style="`background:${sectorColor(i)}`"></span><span x-text="r.n"></span></td>
@@ -504,12 +540,16 @@
 
     <!-- ═════ FUND SCOUT ═════ -->
     <section x-show="tab === 'scout'" class="space-y-3">
+      <div class="px-3 py-2.5 rounded-lg border text-[11.5px] leading-relaxed" style="border-color: var(--border); background: var(--surface); color: var(--text-2)">
+        <span class="label mr-2">Method</span>Each quarter's reported long book is bought value-weighted at month-end closes and held until the next report. Benchmark: SPY (total return).
+        <span class="text-zinc-200">Excess/yr (qtr end)</span> starts on the quarter-end date the holdings describe; <span class="text-zinc-200">Copy/yr (after filing)</span> starts at the month-end after the 13F became public (up to 45 days later), which is what a follower could actually get. Beta is against QQQ.
+      </div>
       <div class="panel am">
-        <div class="p-head"><span class="p-dot"></span><span class="p-title">Large concentrated portfolios</span><span class="p-count" x-text="giantRows.length"></span>
+        <div class="p-head flex-wrap gap-y-2"><span class="p-dot"></span><span class="p-title">Large concentrated portfolios</span><span class="p-count" x-text="giantRows.length"></span>
           <div class="seg ml-2"><button :class="giantsMode === 'managers' ? 'on' : ''" @click="giantsMode = 'managers'">Investment managers</button><button :class="giantsMode === 'all' ? 'on' : ''" @click="giantsMode = 'all'">All filers</button></div>
           <span class="p-hint">Every 13F filer with a long book of $5B or more and at least 70% in its ten largest positions</span></div>
-        <div class="overflow-x-auto scrollbar"><table class="t heat">
-          <thead><tr><th class="pl-3">Manager</th><th class="text-right">Long book</th><th class="text-right">Top-10</th><th class="text-right">Top-1</th><th class="text-right">Excess/yr</th><th class="text-right">Max DD</th><th class="text-right">Beta</th>
+        <div class="overflow-x-auto scrollbar xs tall"><table class="t heat stick">
+          <thead><tr><th class="pl-3">Manager</th><th class="text-right">Long book</th><th class="text-right">Top-10</th><th class="text-right">Top-1</th><th class="text-right" title="Annualised return of each reported book held from quarter end, minus SPY">Excess/yr (qtr end)</th><th class="text-right">Max DD</th><th class="text-right" title="Sensitivity of quarterly book returns to QQQ (at least 8 quarters)">Beta (QQQ)</th>
             <template x-for="r in (scout?.regimes || [])" :key="r"><th class="text-center" x-text="r"></th></template><th class="text-right pr-3">Filing for</th></tr></thead>
           <tbody><template x-for="g in giantRows" :key="g.cik">
             <tr class="r" @click="g.tracked ? openFund(g.tracked) : (funds.find(f => f.cik === g.cik) ? openFund(funds.find(f => f.cik === g.cik).id) : null)">
@@ -525,12 +565,14 @@
       <div class="panel cy">
         <div class="p-head flex-wrap"><span class="p-dot"></span><span class="p-title">Manager screen</span><span class="p-count" x-text="scoutRows.length"></span>
           <div class="seg ml-2"><template x-for="o in [['all','All'],['steady','Consistent'],['sensitive','Cycle-dependent'],['tech','Tech-heavy'],['untracked','Not yet tracked']]" :key="o[0]"><button :class="scoutFilter === o[0] ? 'on' : ''" @click="scoutFilter = o[0]" x-text="o[1]"></button></template></div>
-          <span class="p-hint" x-text="scout ? `${scout.scored} of ${scout.eligible} concentrated 13F books scored since 2018` : ''"></span></div>
-        <div class="overflow-x-auto scrollbar"><table class="t heat">
-          <thead><tr><th class="pl-3">Manager</th><th class="text-right">Long book</th><th class="text-right">Top-10</th><th class="text-right">Tech</th>
-            <th class="text-right s" @click="scoutSortBy('ex')" :class="scoutSortCls('ex')">Excess/yr</th><th class="text-right s" @click="scoutSortBy('copy')" :class="scoutSortCls('copy')">Copy/yr</th>
+          <input x-model="scoutQ" placeholder="Manager" class="bg-transparent border rounded px-2 py-1 text-[11px] w-32" style="border-color: var(--border-2)">
+          <span class="p-hint" x-text="scout ? `${scout.scored} of ${scout.eligible} concentrated 13F books scored since 2018` : ''"></span>
+          <button class="text-[10.5px] font-mono px-2 py-1 rounded border shrink-0" style="color: var(--cyan); border-color: rgba(34,211,238,0.3)" @click="exportScoutCsv()">CSV</button></div>
+        <div class="overflow-x-auto scrollbar xs tall"><table class="t heat stick">
+          <thead><tr><th class="pl-3 s" @click="scoutSortBy('name')" :class="scoutSortCls('name')">Manager</th><th class="text-right">Long book</th><th class="text-right">Top-10</th><th class="text-right">Tech</th>
+            <th class="text-right s" @click="scoutSortBy('ex')" :class="scoutSortCls('ex')" title="Book held from quarter end, minus SPY, annualised">Excess/yr (qtr end)</th><th class="text-right s" @click="scoutSortBy('copy')" :class="scoutSortCls('copy')" title="Book bought at the month-end after the filing date, minus SPY, annualised">Copy/yr (after filing)</th>
             <th class="text-right s" @click="scoutSortBy('ir')" :class="scoutSortCls('ir')">IR</th><th class="text-right s" @click="scoutSortBy('hit')" :class="scoutSortCls('hit')">Hit</th>
-            <th class="text-right s" @click="scoutSortBy('dd')" :class="scoutSortCls('dd')">Max DD</th>
+            <th class="text-right s" @click="scoutSortBy('dd')" :class="scoutSortCls('dd')">Max DD</th><th class="text-right s" @click="scoutSortBy('beta')" :class="scoutSortCls('beta')" title="Against QQQ, quarterly">Beta</th>
             <template x-for="r in (scout?.regimes || [])" :key="r"><th class="text-center" x-text="r"></th></template><th class="text-right s pr-3" @click="scoutSortBy('years')" :class="scoutSortCls('years')">Filing for</th></tr></thead>
           <tbody><template x-for="x in scoutRows.slice(0, 120)" :key="x.cik">
             <tr :class="x.tracked ? 'r' : ''" @click="x.tracked && openFund(x.tracked)">
@@ -539,12 +581,13 @@
                 <span x-show="isPick(x.cik)" class="chip ml-2" style="color: var(--violet)">selected</span><span x-show="x.tracked" class="chip ml-2" style="color: var(--cyan)">tracked</span></td>
               <td class="text-right font-mono" x-text="fmtMoney(x.book)"></td><td class="text-right font-mono" x-text="fmtPct(x.top10, 0)"></td><td class="text-right font-mono" style="color: var(--text-2)" x-text="fmtPct(x.tech, 0)"></td>
               <td class="text-right font-mono" :style="`color:${toneColor(x.ex)}`" x-text="fmtSignedPct(x.ex)"></td><td class="text-right font-mono" :style="`color:${toneColor(x.copy)}`" x-text="fmtSignedPct(x.copy)"></td>
-              <td class="text-right font-mono" x-text="x.ir != null ? x.ir.toFixed(2) : '—'"></td><td class="text-right font-mono" x-text="fmtPct(x.hit, 0)"></td><td class="text-right font-mono" style="color: var(--down)" x-text="fmtPct(x.dd, 0)"></td>
+              <td class="text-right font-mono" x-text="x.ir != null ? x.ir.toFixed(2) : '—'"></td><td class="text-right font-mono" x-text="fmtPct(x.hit, 0)"></td><td class="text-right font-mono" style="color: var(--down)" x-text="fmtPct(x.dd, 0)"></td><td class="text-right font-mono" x-text="x.beta != null ? x.beta.toFixed(2) : '—'"></td>
               <template x-for="(v, j) in x.reg" :key="j"><td class="c" :style="regCell(v).style" x-text="regCell(v).txt"></td></template>
               <td class="text-right font-mono text-[11px] pr-3" style="color: var(--text-3)" x-text="x.years != null ? `${x.years} yrs` : '—'"></td></tr>
-          </template></tbody>
+          </template>
+          <tr x-show="!scoutRows.length"><td :colspan="11 + (scout?.regimes || []).length" class="px-3 py-10 text-center text-[11px]" style="color: var(--text-3)">No manager matches.</td></tr></tbody>
         </table></div>
-        <div class="px-3 py-2 border-t text-[10.5px] leading-relaxed" style="border-color: var(--border); color: var(--text-3)">Returns replicate each quarter's reported long book (value-weighted, monthly closes) against SPY. Excess/yr holds the book from quarter end; Copy/yr buys it the month the filing became public, which is what a follower could actually get. Shorts, trading within the quarter, cash and fees are invisible, and names without price history are skipped, so these rank what managers hold, not their fund returns. Regime cells show excess return over each period. Consistent = beat SPY in 4+ of 6 periods with a drawdown no worse than SPY's. Cycle-dependent = top fifth in the 2020-21 rally and bottom fifth in the 2022 bear market. Selected managers are added to tracking as "Screen selections".</div>
+        <div class="px-3 py-2 border-t text-[10.5px] leading-relaxed" style="border-color: var(--border); color: var(--text-3)">Shorts, trading within the quarter, cash and fees are invisible, and names without price history are skipped, so these rank what managers hold, not their fund returns. Regime cells show excess return over each period. Consistent = beat SPY in 4+ of 6 periods with a drawdown no worse than SPY's. Cycle-dependent = top fifth in the 2020-21 rally and bottom fifth in the 2022 bear market. Selected managers are added to tracking as "Screen selections".</div>
       </div>
     </section>
 
@@ -604,7 +647,7 @@
         <div class="p-5 space-y-4">
           <div class="mini">
             <div><div class="label">Long book</div><div class="font-mono text-[16px] mt-1" x-text="fmtMoney(fund.latest.value)"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="`incl. options ${fmtMoney(fund.latest.value_all)}`"></div></div>
-            <div><div class="label">Positions</div><div class="font-mono text-[16px] mt-1" x-text="fmtInt(fund.latest.positions)"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="`top-10 ${fmtPct(fund.latest.top10, 0)} · eff. N ${fund.latest.eff_n ? fund.latest.eff_n.toFixed(0) : '—'}`"></div></div>
+            <div><div class="label">Positions</div><div class="font-mono text-[16px] mt-1" x-text="fmtInt(fund.latest.positions)"></div><div class="text-[10px]" style="color: var(--text-3)" title="Eff. N = 1 / Σ weight²: how many equal-sized positions the book behaves like" x-text="`top-10 ${fmtPct(fund.latest.top10, 0)} · eff. N ${fund.latest.eff_n ? fund.latest.eff_n.toFixed(0) : '—'}`"></div></div>
             <div><div class="label">Turnover / qtr</div><div class="font-mono text-[16px] mt-1" x-text="fmtPct(fund.turnover_avg, 0)"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="`kept 4 qtrs ${fmtPct(fund.copy, 0)}`"></div></div>
             <div><div class="label">Last filed</div><div class="font-mono text-[16px] mt-1" x-text="fund.latest.filed"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="`${label(fund.latest.p)} · since ${label(fund.first)}`"></div></div>
           </div>
@@ -612,7 +655,7 @@
             <div class="p-head"><span class="p-dot"></span><span class="p-title">13F value by quarter</span><span class="p-hint">solid = long book · outline = incl. options</span></div>
             <div class="px-3 pt-3 pb-1">
               <div x-html="histSvg(fund)"></div>
-              <div class="flex justify-between text-[10px] font-mono mt-1" style="color: var(--text-3)"><span x-text="label((fund.hist.slice(-24)[0] || [])[0])"></span><span x-text="label(fund.latest.p)"></span></div>
+              <div class="flex justify-between text-[10px] font-mono mt-1" style="color: var(--text-3); margin-left: 52px"><span x-text="label((fund.hist.slice(-24)[0] || [])[0])"></span><span x-text="label(fund.latest.p)"></span></div>
             </div>
           </div>
           <template x-if="fundData && fq">
@@ -698,24 +741,31 @@
         </div>
         <div class="p-5 space-y-4">
           <template x-if="stockRow">
+            <div>
+            <div class="label mb-1.5" x-text="`${stockRowSel === sel ? 'Active filter' : 'All fundamental funds'}: ${selLabel(stockRowSel)} · ${label(period)}`"></div>
             <div class="mini">
-              <div><div class="label">Score</div><div class="font-mono text-[16px] mt-1" style="color: var(--cyan)" x-text="stockRow[18].toFixed(0)"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="`${selLabel(sel)} · ${label(period)}`"></div></div>
+              <div><div class="label" title="40% breadth + 30% size + 30% net buying, percentile ranks">Score</div><div class="font-mono text-[16px] mt-1" style="color: var(--cyan)" x-text="stockRow[18].toFixed(0)"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="`breadth ${ordinal(stockRow[19]*100)} · size ${ordinal(stockRow[20]*100)} · buying ${ordinal(stockRow[21]*100)} pct`"></div></div>
               <div><div class="label">Holders</div><div class="font-mono text-[16px] mt-1" x-text="stockRow[1]"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="`${stockRow[3]} new · ${stockRow[4]} added · ${stockRow[5]} trimmed · ${stockRow[6]} sold`"></div></div>
               <div><div class="label">Avg / max weight</div><div class="font-mono text-[16px] mt-1" x-text="`${fmtPct(stockRow[7])} / ${fmtPct(stockRow[9])}`"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="stockRow[10] ? `max: ${fundName(stockRow[10])}` : ''"></div></div>
-              <div><div class="label">Since report</div><div class="font-mono text-[16px] mt-1" :style="`color:${toneColor(sinceReport(stockRow))}`" x-text="fmtSignedPct(sinceReport(stockRow))"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="stockRow[17] ? `$${stockRow[17].toFixed(2)} → $${(priceNow(stock) || 0).toFixed(2)}` : ''"></div></div>
+              <div><div class="label">Since qtr end</div><div class="font-mono text-[16px] mt-1" :style="`color:${toneColor(sinceReport(stockRow))}`" x-text="fmtSignedPct(sinceReport(stockRow))"></div><div class="text-[10px]" style="color: var(--text-3)" x-text="stockRow[17] ? `$${stockRow[17].toFixed(2)} → $${(priceNow(stock) || 0).toFixed(2)} (split-adjusted)` : ''"></div></div>
+            </div>
             </div>
           </template>
           <div class="panel cy">
-            <div class="p-head"><span class="p-dot"></span><span class="p-title">Tracked holders by quarter</span><span class="p-hint">all groups · long positions</span></div>
-            <div class="px-3 py-3 grid gap-2" :style="`grid-template-columns: repeat(${Math.max(1, stockPeriods.length)}, minmax(0, 1fr))`">
-              <template x-for="p in stockPeriods" :key="p"><div class="text-center">
-                <div class="mx-auto rounded-sm" :style="`height:${8 + stockCount(p) * 4}px; max-height: 90px; width: 70%; background: rgba(34,211,238,${p === period ? 0.7 : 0.3})`"></div>
-                <div class="font-mono text-[12px] mt-1" x-text="stockCount(p)"></div><div class="text-[9.5px] font-mono" style="color: var(--text-3)" x-text="label(p)"></div></div></template>
+            <div class="p-head"><span class="p-dot"></span><span class="p-title">Holders by quarter</span><span class="p-hint" x-text="`scope: all tracked funds (${funds.length}) · long positions`"></span></div>
+            <div class="px-3 py-3 flex gap-2">
+              <div class="flex flex-col justify-between text-[10px] font-mono text-right shrink-0" style="color: var(--text-3); height: 90px; width: 22px"><span x-text="stockMax"></span><span x-text="Math.round(stockMax / 2)"></span><span>0</span></div>
+              <div class="flex-1 min-w-0 grid gap-2" :style="`grid-template-columns: repeat(${Math.max(1, stockPeriods.length)}, minmax(0, 1fr))`">
+                <template x-for="p in stockPeriods" :key="p"><div class="text-center">
+                  <div class="relative" style="height: 90px; background: linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px) 0 0 / 100% 45px; border-bottom: 1px solid rgba(255,255,255,0.18)">
+                    <div class="absolute bottom-0 rounded-t-sm" :style="`left:15%; width:70%; height:${stockCount(p) / stockMax * 100}%; background: rgba(34,211,238,${p === period ? 0.75 : 0.32})`" :title="`${label(p)}: ${stockCount(p)} funds`"></div></div>
+                  <div class="font-mono text-[12px] mt-1" x-text="stockCount(p)"></div><div class="text-[9.5px] font-mono" style="color: var(--text-3)" x-text="label(p)"></div></div></template>
+              </div>
             </div>
           </div>
           <div class="panel">
-            <div class="p-head"><span class="p-dot" style="background: var(--cyan)"></span><span class="p-title" x-text="`Holders · ${label(period)}`"></span><span class="p-count" x-text="stockHolders.length"></span></div>
-            <div class="overflow-x-auto scrollbar"><table class="t">
+            <div class="p-head"><span class="p-dot" style="background: var(--cyan)"></span><span class="p-title" x-text="`Holders · ${label(period)}`"></span><span class="p-count" x-text="stockHolders.length"></span><span class="p-hint">scope: all tracked funds</span></div>
+            <div class="overflow-x-auto scrollbar xs"><table class="t">
               <thead><tr><th class="pl-3">Fund</th><th>Group</th><th class="text-right">Weight</th><th class="text-right">Action</th><th class="text-right">Calls</th><th class="text-right pr-3">Puts</th></tr></thead>
               <tbody><template x-for="x in stockHolders" :key="x.h[0]">
                 <tr class="r" @click="closeStock(); openFund(x.f.id)"><td class="pl-3 text-zinc-200" x-text="x.f.name"></td><td class="text-[11px]" style="color: var(--text-3)" x-text="groupLabel(x.f.group)"></td>
@@ -723,6 +773,35 @@
                   <td class="text-right font-mono" style="color: var(--up)" x-text="x.h[3] ? fmtMoney(x.h[3]) : ''"></td><td class="text-right font-mono pr-3" style="color: var(--down)" x-text="x.h[4] ? fmtMoney(x.h[4]) : ''"></td></tr>
               </template>
               <tr x-show="!stockHolders.length"><td colspan="6" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)">Holder detail is kept for the top consensus names; open a fund to see its full book.</td></tr></tbody>
+            </table></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- ═════ OVERLAP PAIR DRAWER ═════ -->
+  <template x-if="pair">
+    <div>
+      <div class="drawer-bg" style="z-index: 65" @click="closePair()"></div>
+      <div class="drawer scrollbar" style="z-index: 66; width: min(760px, 100vw)" @keydown.escape.window="!stock && closePair()">
+        <div class="sticky top-0 z-10 flex items-start justify-between gap-3 px-5 py-4 border-b" style="background: #050505; border-color: var(--border)">
+          <div class="min-w-0">
+            <div class="text-[15px] font-semibold text-zinc-100"><span class="cursor-pointer hover:underline" @click="const a = pair.a; closePair(); openFund(a)" x-text="fundShort(pair.a)"></span><span style="color: var(--text-3)"> × </span><span class="cursor-pointer hover:underline" @click="const b = pair.b; closePair(); openFund(b)" x-text="fundShort(pair.b)"></span></div>
+            <div class="text-[11px] mt-1" style="color: var(--text-3)" x-text="pair.rows ? `${pair.rows.length} shared holdings · overlap ${fmtPct(pair.total)} = Σ min(weight A, weight B) · ${label(pair.pa)}${pair.pb !== pair.pa ? ' vs ' + label(pair.pb) : ''}` : 'Loading both books…'"></div>
+          </div>
+          <button class="text-xs px-2.5 py-1 rounded border shrink-0" style="border-color: var(--border-2); color: var(--text-2)" @click="closePair()">Close ✕</button>
+        </div>
+        <div class="p-5">
+          <div class="panel cy">
+            <div class="overflow-x-auto scrollbar xs"><table class="t">
+              <thead><tr><th class="pl-3">Ticker</th><th class="hidden sm:table-cell">Company</th><th class="text-right" x-text="`Weight · ${fundShort(pair.a).split(' ')[0]}`"></th><th class="text-right" x-text="`Weight · ${fundShort(pair.b).split(' ')[0]}`"></th><th class="text-right pr-3" title="min(weight A, weight B): this holding's contribution to the overlap">Overlap</th></tr></thead>
+              <tbody><template x-for="r in (pair.rows || [])" :key="r.k">
+                <tr class="r" @click="openStock(r.k)"><td class="pl-3 tk" x-text="tickerLabel(r.k)"></td><td class="truncate max-w-[220px] hidden sm:table-cell" style="color: var(--text-2)" x-text="nameOf(r.k)"></td>
+                  <td class="text-right font-mono" x-text="fmtPct(r.a)"></td><td class="text-right font-mono" x-text="fmtPct(r.b)"></td>
+                  <td class="text-right font-mono pr-3"><div class="flex items-center justify-end gap-2"><div class="bar w-16"><i :style="`width:${Math.min(100, r.m / Math.max(1e-9, (pair.rows[0] || {}).m || 1) * 100)}%;background:var(--cyan)`"></i></div><span style="color: var(--cyan)" x-text="fmtPct(r.m)"></span></div></td></tr>
+              </template>
+              <tr x-show="pair.rows && !pair.rows.length"><td colspan="5" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)">These two books share no long positions.</td></tr></tbody>
             </table></div>
           </div>
         </div>

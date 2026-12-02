@@ -24,6 +24,7 @@ DATA = ROOT / "data" / "13f"
 OUT = ROOT / "docs" / "data" / "13f"
 PUBLISH_QUARTERS = 12
 CONSENSUS_ROWS = 250
+NET_ROWS = 25           # net buyers / sellers per quarter, ranked over every security
 SYSTEMATIC_FUND_ROWS = 300
 LEADERBOARD_URL = "https://yieldchaser.github.io/etf-data/data/leaderboard.json"
 
@@ -103,31 +104,61 @@ def fetch_splits(tickers: list[str], cache_path: Path, network: bool) -> dict[st
     return {t: [tuple(x) for x in cache.get(t, [])] for t in tickers}
 
 
-def fetch_prices(tickers: list[str], cache_path: Path, network: bool) -> dict[str, list]:
-    """{ticker: [last_close, date]} (refreshed every build when online)."""
+def fetch_prices(tickers: list[str], cache_path: Path, network: bool, since: str | None = None,
+                 splits_path: Path | None = None) -> dict[str, list]:
+    """{ticker: [last_close, date]} (refreshed every build when online). With `since` and `splits_path`
+    the same download also records stock splits after `since` ({ticker: [[date, ratio], ..]}), so
+    prices reported at a quarter end can be put on today's share basis."""
     cache = _load_json(cache_path, {})
+    recent = _load_json(splits_path, {}) if splits_path else {}
     if network and tickers:
         import yfinance as yf
         uniq = sorted({t for t in tickers if t and " " not in t})
+        kw = {"start": since} if since else {"period": "7d"}
         for i in range(0, len(uniq), 150):
             chunk = uniq[i:i + 150]
             try:
-                df = yf.download(chunk, period="7d", interval="1d", auto_adjust=False, progress=False,
-                                 group_by="ticker", threads=True)
+                df = yf.download(chunk, interval="1d", auto_adjust=False, progress=False, actions=bool(since),
+                                 group_by="ticker", threads=True, **kw)
             except Exception:  # noqa: BLE001
                 continue
             for t in chunk:
                 try:
-                    s = (df[t]["Close"] if len(chunk) > 1 else df["Close"]).dropna()
+                    d = df[t] if len(chunk) > 1 else df
+                    s = d["Close"].dropna()
                     if len(s):
                         cache[t] = [round(float(s.iloc[-1]), 4), s.index[-1].strftime("%Y-%m-%d")]
+                        if since and "Stock Splits" in d:
+                            sp = d["Stock Splits"].fillna(0)
+                            recent[t] = [[ix.strftime("%Y-%m-%d"), float(v)] for ix, v in sp[sp > 0].items()]
                 except Exception:  # noqa: BLE001
                     pass
         cache_path.write_text(json.dumps(cache, separators=(",", ":")), encoding="utf-8")
+        if splits_path:
+            splits_path.write_text(json.dumps({t: v for t, v in recent.items() if v}, separators=(",", ":")), encoding="utf-8")
     return cache
 
 
-def fetch_sectors(tickers: list[str], cache_path: Path, network: bool, budget: int = 600) -> dict[str, str]:
+def split_after(events: list, period: str) -> float:
+    """How many of today's shares one share at `period` became (product of split ratios after it)."""
+    f = 1.0
+    for d, ratio in events or []:
+        if d > period and ratio and ratio > 0:
+            f *= float(ratio)
+    return f
+
+
+def _merge_splits(base: dict[str, list], extra: dict[str, list]) -> dict[str, list]:
+    out = dict(base)
+    for t, ev in extra.items():
+        seen = {tuple(x) for x in out.get(t, [])}
+        out[t] = sorted(seen | {tuple(x) for x in ev})
+    return out
+
+
+def fetch_sectors(tickers: list[str], cache_path: Path, network: bool, budget_s: float = 240) -> dict[str, str]:
+    """Yahoo sector per ticker, cached. Tickers come most important first; earlier misses (rate limits)
+    are retried within the time budget, so coverage fills in over a few builds."""
     cache = _load_json(cache_path, {})
     if network:
         if not cache.get("__lb_seeded__"):
@@ -141,14 +172,31 @@ def fetch_sectors(tickers: list[str], cache_path: Path, network: bool, budget: i
             except Exception:  # noqa: BLE001
                 pass
         import yfinance as yf
-        todo = [t for t in tickers if t and t not in cache][:budget]
-        for t in todo:
+        t_end = time.time() + budget_s
+        for t in [t for t in tickers if t and not cache.get(t)]:
+            if time.time() > t_end:
+                break
             try:
                 cache[t] = yf.Ticker(t).info.get("sector") or ""
             except Exception:  # noqa: BLE001
                 cache[t] = ""
         cache_path.write_text(json.dumps(cache, separators=(",", ":")), encoding="utf-8")
     return {t: cache.get(t, "") for t in tickers}
+
+
+def classify_sectors(tickers: list[str], network: bool, every: bool = False) -> dict[str, str]:
+    """GICS sector per ticker: factor ETF holdings first (exact, no network), then the leaderboard and
+    Yahoo for the rest. `every` returns every ticker known to any source."""
+    from . import factors as factor_mod
+    seed = factor_mod.sector_seed()
+    missing = [t for t in tickers if factor_mod._norm(t) not in seed]
+    fetched = fetch_sectors(missing, DATA / "sectors.json", network) if missing or every else {}
+    if every:
+        fetched = {k: v for k, v in _load_json(DATA / "sectors.json", {}).items() if not k.startswith("__")}
+        out = {t: factor_mod.norm_sector(v) for t, v in fetched.items()}
+        out.update({t: v for t, v in seed.items()})
+        return {t: v for t, v in out.items() if v}
+    return {t: seed.get(factor_mod._norm(t)) or factor_mod.norm_sector(fetched.get(t)) for t in tickers}
 
 
 # ── build ─────────────────────────────────────────────────────────────────────
@@ -193,6 +241,8 @@ def build(network: bool = True) -> dict:
     sus = raw_acts[(raw_acts["share_chg"].notna()) & ((raw_acts["share_chg"] >= 0.9) | (raw_acts["share_chg"] <= -0.45))]
     split_tickers = sorted({ticker_of.get(k, "") for k in sus["key"]} - {""})
     splits = fetch_splits(split_tickers, DATA / "splits.json", network)
+    # splits seen by the last build's price download cover tickers whose cached history is stale
+    splits = _merge_splits(splits, {t: v for t, v in _load_json(DATA / "splits_recent.json", {}).items() if t in splits})
     acts = signals.fund_actions(kp, splits, ticker_of) if splits else raw_acts
 
     all_periods = sorted(kp["period"].unique())
@@ -229,10 +279,10 @@ def build(network: bool = True) -> dict:
     selections["systematic"] = systematic_groups
 
     prices_needed = set()
-    cons_out, changes_out, ranks, heat_out, totals_out = {}, {}, {}, {}, {}
+    cons_out, changes_out, ranks, heat_out, totals_out, net_out = {}, {}, {}, {}, {}, {}
     for sel, gs in selections.items():
         ciks = giant_ciks if sel == "giants" else {f["cik"] for f in funds if f["group"] in gs}
-        cons_out[sel], changes_out[sel] = {}, {}
+        cons_out[sel], changes_out[sel], net_out[sel] = {}, {}, {}
         rank_hist, frames = {}, {}
         totals_out[sel] = {}
         for q in periods:
@@ -248,13 +298,13 @@ def build(network: bool = True) -> dict:
             c = c[(c["holders"] > 0) | (c["exited"] > 0)]
             rank_hist[q] = c.reset_index(drop=True).reset_index().set_index("key")["index"] + 1
             top = c.head(CONSENSUS_ROWS)
-            prices_needed |= {ticker_of.get(k, "") for k in top["key"]}
-            cons_out[sel][q] = [[r.key, int(r.holders), int(r.holders_prev), int(r.new), int(r.added), int(r.trimmed),
-                                 int(r.exited), _r(r.avg_weight), _r(r.avg_weight_chg), _r(r.max_weight),
-                                 int(r.max_cik) if not pd.isna(r.max_cik) else None, int(r.top10),
-                                 _r(r.call_value, 0), _r(r.put_value, 0), int(r.call_funds), int(r.put_funds),
-                                 _r(r.value, 0), _r(r.reported_price), _r(r.score, 1),
-                                 _r(r.s_breadth, 3), _r(r.s_size, 3), _r(r.s_buying, 3)] for r in top.itertuples()]
+            cons_out[sel][q] = [cons_row(r) for r in top.itertuples()]
+            # net buying / selling ranks the whole quarter, not just the top rows by score
+            net = c.assign(net=c["new"] + c["added"] - c["trimmed"] - c["exited"])
+            buy = net[net["net"] > 0].sort_values(["net", "holders"], ascending=False).head(NET_ROWS)
+            sell = net[net["net"] < 0].sort_values(["net", "holders_prev"], ascending=[True, False]).head(NET_ROWS)
+            net_out[sel][q] = {"buy": [cons_row(r) for r in buy.itertuples()], "sell": [cons_row(r) for r in sell.itertuples()]}
+            prices_needed |= {ticker_of.get(k, "") for k in set(top["key"]) | set(buy["key"]) | set(sell["key"])}
             a = acts[(acts["period"] == q) & acts["cik"].isin(ciks)]
             def _lst(df, col, asc=False, n=40):
                 d = df.sort_values(col, ascending=asc).head(n)
@@ -347,7 +397,7 @@ def build(network: bool = True) -> dict:
         ciks = giant_ciks if sel == "giants" else {f["cik"] for f in funds if f["group"] in selections[sel]}
         views = {}
         for q in periods:
-            v = opt_mod.stock_views(opts, ciks, q)
+            v = opt_mod.stock_views(opts, ciks, q, is_fund=is_fund_key)
             v["hedgers"] = [[c, n, _r(n / book_by.get((c, q), float("nan")), 4)] for c, n in v["hedgers"]]
             views[q] = v
             used_opt = {x[0] for lst in (v["bearish"], v["bullish"], v["protective"]) for x in lst}
@@ -363,6 +413,9 @@ def build(network: bool = True) -> dict:
             used |= {x[0] for lst in (v["bearish"], v["bullish"], v["protective"]) for x in lst}
     for sel in heat_out.values():
         used |= set(sel["keys"])
+    for sel in net_out.values():
+        for v in sel.values():
+            used |= {r[0] for lst in v.values() for r in lst}
     for sel in changes_out.values():
         for q in sel.values():
             for lst in q.values():
@@ -371,17 +424,30 @@ def build(network: bool = True) -> dict:
         for q in _load_json(OUT / f"funds/{f['id']}.json", {}).get("quarters", []):
             used |= {h[0] for h in q["h"]}
     tick = sorted({ticker_of.get(k, "") for k in used} - {""})
-    prices = fetch_prices(sorted(prices_needed - {""}), DATA / "prices_now.json", network)
+    prices = fetch_prices(sorted(prices_needed - {""}), DATA / "prices_now.json", network,
+                          since=periods[0], splits_path=DATA / "splits_recent.json")
+    # quarter-end prices on today's share basis, so "since quarter end" is not distorted by a later split
+    recent_splits = _load_json(DATA / "splits_recent.json", {})
+    for sel in cons_out:
+        for q, rows_q in list(cons_out[sel].items()) + [(q, r) for q, v in net_out[sel].items() for r in v.values()]:
+            for row in rows_q:
+                f = split_after(recent_splits.get(ticker_of.get(row[0], ""), []), q)
+                if f != 1.0 and row[17]:
+                    row[17] = _r(row[17] / f)
     # sectors for every ticker held in published quarters (feeds fund sector bars and group sector mix)
-    held_ticks = sorted({ticker_of.get(k, "") for k in kp.loc[kp["period"].isin(periods) & (kp["long_value"] > 0), "key"]} - {""})
-    sectors = fetch_sectors(sorted(set(tick) | set(held_ticks)), DATA / "sectors.json", network)
+    held = kp[kp["period"].isin(periods) & (kp["long_value"] > 0)]
+    held = held.assign(t=held["key"].map(lambda k: "" if key_info.get(k, {}).get("f") else ticker_of.get(k, "")))
+    held_ticks = [t for t in held.groupby("t")["weight"].sum().sort_values(ascending=False).index if t]   # biggest first
     from . import factors as factor_mod
+    sectors = classify_sectors(list(dict.fromkeys(held_ticks + tick)), network)
+    fund_ticks = {ticker_of.get(k, "") for k, v in key_info.items() if v.get("f")} - {""}
+    sectors.update({t: "ETFs & funds" for t in fund_ticks})
     fsel = {s: {f["cik"] for f in funds if f["group"] in gs} for s, gs in selections.items()}
     _write("factors.json", factor_mod.build(kp, fsel, all_periods[-24:], ticker_of, sectors))
     if (DATA / "scout_rows.parquet").exists() and (DATA / "filers.parquet").exists():
         from . import scout as scout_mod
         sc = scout_mod.run(pd.read_parquet(DATA / "scout_rows.parquet"), pd.read_parquet(DATA / "filers.parquet"), cmap,
-                           _load_json(DATA / "sectors.json", {}), {f["cik"]: f["id"] for f in funds},
+                           classify_sectors([], False, every=True), {f["cik"]: f["id"] for f in funds},
                            DATA / "prices_monthly.parquet", network)
         _write("scout.json", sc)
         picks = [{"cik": x["cik"], "name": x["name"], "group": "scout"} for x in sc["picks"]]
@@ -395,6 +461,8 @@ def build(network: bool = True) -> dict:
     stock_keys = set()
     for rows in cons_out["all"].values():
         stock_keys |= {r[0] for r in rows[:150]}
+    for v in net_out["all"].values():
+        stock_keys |= {r[0] for lst in v.values() for r in lst}
     sp = kp[kp["key"].isin(stock_keys) & kp["period"].isin(periods[-8:])]
     stocks = {}
     for (k, q), d in sp.groupby(["key", "period"]):
@@ -414,7 +482,8 @@ def build(network: bool = True) -> dict:
     _write("prices.json", {t: prices[t] for t in tick if t in prices})
     for sel in selections:
         _write(f"consensus_{sel}.json", {"rows": cons_out[sel], "changes": changes_out[sel], "steady": ranks[sel],
-                                         "heat": heat_out[sel], "totals": totals_out[sel]})
+                                         "heat": heat_out[sel], "totals": totals_out[sel],
+                                         "net": net_out[sel]})
     _write("overlap.json", overlap_out)
     # filings feed: latest 13Fs of tracked funds and their 13D / 13G stakes
     feed_13f = []
@@ -431,6 +500,16 @@ def build(network: bool = True) -> dict:
     print(f"13F build: {len(fund_rows)} funds, {len(periods)} quarters, {len(used)} securities, "
           f"default {default_period}, {time.time() - t0:.0f}s")
     return meta
+
+
+def cons_row(r) -> list:
+    """One consensus row (index layout documented in docs/13f.js)."""
+    return [r.key, int(r.holders), int(r.holders_prev), int(r.new), int(r.added), int(r.trimmed),
+            int(r.exited), _r(r.avg_weight), _r(r.avg_weight_chg), _r(r.max_weight),
+            int(r.max_cik) if not pd.isna(r.max_cik) else None, int(r.top10),
+            _r(r.call_value, 0), _r(r.put_value, 0), int(r.call_funds), int(r.put_funds),
+            _r(r.value, 0), _r(r.reported_price), _r(r.score, 1),
+            _r(r.s_breadth, 3), _r(r.s_size, 3), _r(r.s_buying, 3)]
 
 
 def W(x):

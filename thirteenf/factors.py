@@ -76,6 +76,36 @@ def tilts(book: pd.Series, prox: pd.DataFrame, period: str) -> dict[str, float |
     return out
 
 
+# one sector vocabulary (GICS names) whatever the source: iShares holdings, Yahoo, older Russell files
+SECTOR_ALIASES = {
+    "technology": "Information Technology", "information technology": "Information Technology",
+    "healthcare": "Health Care", "health care": "Health Care",
+    "consumer cyclical": "Consumer Discretionary", "consumer discretionary": "Consumer Discretionary", "retailing": "Consumer Discretionary",
+    "consumer defensive": "Consumer Staples", "consumer staples": "Consumer Staples",
+    "financial services": "Financials", "financials": "Financials", "financial": "Financials",
+    "basic materials": "Materials", "materials": "Materials", "materials & processing": "Materials",
+    "communication": "Communication Services", "communication services": "Communication Services",
+    "telecommunications": "Communication Services", "telecommunication services": "Communication Services",
+    "industrials": "Industrials", "producer durables": "Industrials",
+    "energy": "Energy", "other energy": "Energy", "utilities": "Utilities", "real estate": "Real Estate",
+}
+
+
+def norm_sector(s: str | None) -> str:
+    return SECTOR_ALIASES.get(str(s or "").strip().lower(), "")
+
+
+def sector_seed(path: Path = PROXIES) -> dict[str, str]:
+    """{ticker: GICS sector} from the factor ETF holdings (Russell 1000 and the five factor ETFs),
+    each ticker's most recent classification."""
+    if not path.exists():
+        return {}
+    d = pd.read_parquet(path, columns=["ticker", "sector", "Holdings_As_Of"])
+    d = d.assign(t=d["ticker"].map(_norm), s=d["sector"].map(norm_sector))
+    d = d[(d["t"] != "") & (d["s"] != "")].sort_values("Holdings_As_Of")
+    return dict(zip(d["t"], d["s"]))       # later rows overwrite earlier ones
+
+
 def sector_weights(book: pd.Series, sector_of: dict[str, str]) -> list[list]:
     if book.empty:
         return []

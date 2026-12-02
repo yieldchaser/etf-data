@@ -199,3 +199,20 @@ def test_map_cusips_keeps_priority_order(tmp_path, monkeypatch):
     monkeypatch.setattr(securities, "PAUSE", 0)
     securities.map_cusips(["ZZZ999999", "AAA111111", "MMM555555"], tmp_path / "m.json")
     assert seen[:3] == ["ZZZ999999", "AAA111111", "MMM555555"]
+
+
+def test_ftd_files_apply_oldest_to_newest():
+    """Fails-to-deliver files live under different paths by era; order must follow the date stamp."""
+    from thirteenf import securities
+    urls = ["/files/data/fails-deliver-data/cnsfails202605a.zip", "/files/node/add/data_distribution/cnsfails202001b.zip",
+            "/files/data/fails-deliver-data/cnsfails202604b.zip"]
+    assert [securities.ftd_stamp(u) for u in sorted(urls, key=securities.ftd_stamp)] == ["202001b", "202604b", "202605a"]
+
+
+def test_sync_skips_old_and_unreadable_filings(monkeypatch):
+    from thirteenf import sync
+    known = {"0001-26-000001"}
+    assert not sync.wanted({"accessionNumber": "0001-26-000001", "reportDate": "2026-06-30"}, known)
+    assert not sync.wanted({"accessionNumber": "0001-13-000002", "reportDate": "2013-09-30"}, known)
+    assert sync.wanted({"accessionNumber": "0001-26-000003", "reportDate": "2026-09-30"}, known)
+    assert not sync.wanted({"accessionNumber": "0001-03-000004", "reportDate": "", "filingDate": "2003-11-14"}, known)
