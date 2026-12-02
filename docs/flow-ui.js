@@ -296,6 +296,17 @@
     return percentileAgainstSorted(sorted, value);
   }
 
+  // Minimum daily-flow standard deviation for dollar series. A fund whose recent flows are a few
+  // thousand dollars a day (or exactly zero) has a near-zero sigma, so a $30k creation would read as
+  // a ±2σ "shock". Below $250k a day, flows are noise for these funds, so sigma is floored there.
+  // Unit-less inputs (normalised % of AUM, tests) are left alone.
+  const FLOW_SIGMA_FLOOR_USD = 250000;
+  function dollarSigmaFloor(values, current) {
+    let m = Math.abs(current || 0);
+    for (const v of values) { const a = Math.abs(v); if (a > m) m = a; }
+    return m >= 1000 ? FLOW_SIGMA_FLOOR_USD : 0;
+  }
+
   function priorOnlyZScore(records, index, windowSize, bessel) {
     const size = Math.max(5, Math.trunc(windowSize || 30));
     const current = finiteNumber(records[index] && records[index].flow);
@@ -311,7 +322,7 @@
     const mean = prior.reduce((sum, value) => sum + value, 0) / n;
     const denom = bessel === false ? n : (n - 1);
     const variance = prior.reduce((sum, value) => sum + ((value - mean) ** 2), 0) / denom;
-    const standardDeviation = Math.sqrt(variance);
+    const standardDeviation = Math.max(Math.sqrt(variance), dollarSigmaFloor(prior, current));
     if (!Number.isFinite(standardDeviation) || standardDeviation <= 1e-9) return null;
     return (current - mean) / standardDeviation;
   }
@@ -366,7 +377,7 @@
     const scaleProbe = maxAbs > 0 ? maxAbs : Math.abs(current);
     const isNormalized = typeof isNormalizedOverride === 'boolean' ? isNormalizedOverride : (scaleProbe < 0.20);
     const tau_dust = isNormalized ? 1e-4 : Math.max(1e-4, scaleProbe * 1e-4);
-    const sigma_floor = isNormalized ? 5e-4 : Math.max(1e-4, scaleProbe * 5e-4);
+    const sigma_floor = isNormalized ? 5e-4 : Math.max(1e-4, scaleProbe * 5e-4, dollarSigmaFloor(prior, current));
 
     const active = prior.filter(x => Math.abs(x) > tau_dust);
     const pAct = active.length / prior.length;
@@ -425,7 +436,8 @@
     const n = prior.length;
     const mean = prior.reduce((sum, value) => sum + value, 0) / n;
     const variance = prior.reduce((sum, value) => sum + ((value - mean) ** 2), 0) / (n - 1);
-    const sd = Math.sqrt(variance);
+    // flow as a share of dollar volume: below 0.5% of turnover the variation is noise
+    const sd = Math.max(Math.sqrt(variance), 0.005);
     return (Number.isFinite(sd) && sd > 1e-12) ? (curInt - mean) / sd : null;
   }
 
@@ -450,7 +462,7 @@
     const K = blocks.length;
     const mean = blocks.reduce((a, b) => a + b, 0) / K;
     const variance = blocks.reduce((sum, b) => sum + ((b - mean) ** 2), 0) / (K - 1);
-    const sB = Math.sqrt(variance);
+    const sB = Math.max(Math.sqrt(variance), dollarSigmaFloor(blocks, cur5) * Math.sqrt(5));
     if (!Number.isFinite(sB) || sB <= 1e-9) return null;
 
     const se = sB * Math.sqrt(1 + 1 / K);
@@ -510,7 +522,8 @@
     }
 
     const varS5 = 5 * gammas[0] + 8 * gammas[1] + 6 * gammas[2] + 4 * gammas[3] + 2 * gammas[4];
-    const floorVar = Math.max(1e-6, 2.5 * Math.max(0, gammas[0]));
+    const usdFloor = dollarSigmaFloor(raw.filter(v => v !== null), cur5 / 5);
+    const floorVar = Math.max(1e-6, 2.5 * Math.max(0, gammas[0]), 5 * usdFloor * usdFloor);
     const se = Math.sqrt(Math.max(varS5, floorVar));
     if (!Number.isFinite(se) || se <= 1e-9) return null;
     return (cur5 - 5 * meanF) / se;
@@ -840,7 +853,7 @@
     const w = width || 88;
     const h = height || 22;
     const series = Array.isArray(values) ? values.map(finiteNumber).filter(v => v !== null) : [];
-    if (!series.length) return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"></svg>`;
+    if (!series.length) return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="max-width:100%;height:auto" aria-hidden="true"></svg>`;
     const maxAbs = Math.max(0.01, ...series.map(v => Math.abs(v)));
     const midY = h / 2;
     const slot = w / series.length;
@@ -855,7 +868,7 @@
     });
     const dollarMax = maxAbs < 1e5 ? maxAbs * 1e6 : maxAbs;
     const peakStr = dollarMax >= 1e9 ? `$${(dollarMax / 1e9).toFixed(2)}B` : dollarMax >= 1e6 ? `$${(dollarMax / 1e6).toFixed(1)}M` : dollarMax >= 1e3 ? `$${(dollarMax / 1e3).toFixed(0)}K` : `$${dollarMax.toFixed(0)}`;
-    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="20D net flow pulse" style="display:block;margin:0 auto"><title>20D daily flow pulse (peak ±${peakStr})</title>${rects}</svg>`;
+    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="20D net flow pulse" style="display:block;margin:0 auto;max-width:100%;height:auto"><title>20D daily flow pulse (peak ±${peakStr})</title>${rects}</svg>`;
   }
 
   function axisNumber(value) {
@@ -1319,6 +1332,8 @@
         let accumulationCount = 0;
         let distributionCount = 0;
         let balancedCount = 0;
+        let accumulationAumM = 0;     // AUM in each regime: a count treats a $50M fund like a $20B one
+        let distributionAumM = 0;
         let shockInflows = 0;
         let shockOutflows = 0;
         let extremeOutlierCount = 0;
@@ -1355,8 +1370,8 @@
             topOutflowVal = f1;
             topOutflowTicker = item.ticker;
           }
-          if (item.regime === 'ACCUMULATION') accumulationCount += 1;
-          else if (item.regime === 'DISTRIBUTION') distributionCount += 1;
+          if (item.regime === 'ACCUMULATION') { accumulationCount += 1; accumulationAumM += aum; }
+          else if (item.regime === 'DISTRIBUTION') { distributionCount += 1; distributionAumM += aum; }
           else balancedCount += 1;
 
           // Material flow shock: |Z| >= 1.8 AND (|flow| >= $500K or % AUM >= 1.0%)
@@ -1387,6 +1402,8 @@
           accumulationCount,
           distributionCount,
           balancedCount,
+          accumulationAumShare: totalAumM > 0 ? accumulationAumM / totalAumM : null,
+          distributionAumShare: totalAumM > 0 ? distributionAumM / totalAumM : null,
           shockInflows,
           shockOutflows,
           extremeOutlierCount,

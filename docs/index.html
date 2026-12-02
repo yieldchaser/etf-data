@@ -16,6 +16,7 @@
   <meta name="twitter:title" content="Conviction Labs — ETF holdings intelligence">
   <meta name="twitter:description" content="See institutional conviction before consensus: 30 smart-beta ETFs, one conviction scoreboard.">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { future: { hoverOnlyWhenSupported: true } };   // no sticky hover after a tap</script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
   <noscript>
     <div style="padding:16px;font-family:system-ui;color:#e4e4e7;background:#000">
@@ -99,8 +100,8 @@
     .range-inputs input[type=range]::-webkit-slider-runnable-track { background: none !important; border: none !important; }
     .range-inputs input[type=range]::-moz-range-track { background: none !important; border: none !important; }
 
-    @media (max-width: 640px) {
-      /* Phone: keep the ticker visible while the wide leaderboard scrolls sideways. */
+    @media (max-width: 1280px) {
+      /* Phones and laptops: keep the ticker visible while the wide leaderboard scrolls sideways. */
       .lb-table th:nth-child(3), .lb-table td:nth-child(3) { position: sticky; left: 0; z-index: 2; background: var(--surface); box-shadow: 1px 0 0 var(--border); }
       .lb-table thead th:nth-child(3) { background: #050505; z-index: 3; }
     }
@@ -141,11 +142,11 @@
     .chg-panel.tone-down { --tone: var(--down); }
     .chg-panel.tone-burst { --tone: var(--burst); }
     .chg-panel.tone-crater { --tone: var(--crater); }
-    .chg-head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--border); min-width: 0; }
+    .chg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--border); min-width: 0; }
     .chg-dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--tone); flex-shrink: 0; }
     .chg-title { font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; }
     .chg-count { font-size: 10.5px; color: var(--tone); padding: 0 6px; border-radius: 4px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); }
-    .chg-hint { margin-left: auto; font-size: 10.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .chg-hint { margin-left: auto; font-size: 10.5px; color: var(--text-3); min-width: 0; text-align: right; line-height: 1.3; }   /* wraps; never cut mid-word */
     .chg-table thead tr { border-bottom: 1px solid var(--border); }
     .chg-table th { padding: 6px 8px; font-size: 9.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); user-select: none; white-space: nowrap; }
     .chg-table th.cursor-pointer:hover { color: var(--text-2); }
@@ -294,6 +295,9 @@
       .overlap-detail-grid { grid-template-columns: 1fr; }
       .overlap-matrix-inner { justify-content: flex-start; }
     }
+      /* a clicked button keeps focus; only keyboard focus gets an outline, so the last-clicked
+       button never looks selected next to the real active one */
+    button:focus:not(:focus-visible), a:focus:not(:focus-visible), [role="tab"]:focus:not(:focus-visible) { outline: none; box-shadow: none; }
   </style>
 </head>
 <body>
@@ -424,7 +428,7 @@
         <div class="label" x-text="kpi.label"></div>
         <div class="flex items-baseline gap-2 mt-0.5">
           <div class="text-xl sm:text-2xl font-medium num font-mono" :style="`color: ${kpi.color || 'var(--text)'}`" x-text="kpi.value"></div>
-          <div class="text-xs num font-mono" :style="`color: ${kpi.deltaColor}`" x-show="kpi.delta !== undefined && kpi.delta !== null" x-text="formatDelta(kpi.delta)"></div>
+          <div class="text-xs num font-mono" :style="`color: ${kpi.deltaColor}` + ((kpi.delta !== undefined && kpi.delta !== null) ? '' : ';display:none')" x-show="kpi.delta !== undefined && kpi.delta !== null" x-text="formatDelta(kpi.delta)"></div>
         </div>
         <div class="text-[10.5px] mt-0.5 truncate" style="color: var(--text-3)" x-text="kpi.sub || '\u00a0'"></div>
       </div>
@@ -456,6 +460,7 @@
     <a href="markets.html?tab=flows" class="tab-inactive px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition no-underline flex items-center gap-1.5 shrink-0" title="Fund Flows Studio - source-reported ETF estimated net-flow histories for 160 curated ETFs"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>Fund Flows</a>
     <a href="sim.html" class="tab-inactive px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition no-underline shrink-0">Portfolio Lab</a>
     <a href="13f.html" class="tab-inactive px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition no-underline shrink-0" title="13F Funds - holdings and quarterly activity of tracked investment managers from SEC Form 13F">13F Funds</a>
+    <a href="backtest.html" class="tab-inactive px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition no-underline shrink-0" title="Backtest of the conviction signals">Backtest</a>
     <a href="methodology.html" class="tab-inactive px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition no-underline shrink-0"
        title="How Conviction Labs works - scoring, motion signals, methodology, and limitations">How it works</a>
   </nav>
@@ -555,11 +560,11 @@
       <div class="text-xs num font-mono self-center whitespace-nowrap pr-1" style="color: var(--text-3)">
         <span x-text="filtered.length"></span> / <span x-text="leaderboard.length"></span>
       </div>
-      <button @click="sortDialog = true" class="chip border px-2 py-1 hover:border-cyan-500/30 whitespace-nowrap"
+      <button @click="openSortDialog()" class="chip border px-2 py-1 hover:border-cyan-500/30 whitespace-nowrap"
               style="border-color: var(--border-2); color: var(--text-2)"
               x-tooltip="'Open multi-level sort & quantitative filter dialog'"
-              :class="(sortLevels.length > 1 || minScore > 0 || minEtfCount > 0 || minWeight > 0) ? 'border-cyan-500/50 text-cyan-300 bg-cyan-500/10' : ''">
-        ⇅ Sort <span x-show="sortLevels.length > 1 || minScore > 0 || minEtfCount > 0 || minWeight > 0" class="num font-mono text-cyan-400" x-text="`(${sortLevels.length + (minScore>0?1:0) + (minEtfCount>0?1:0) + (minWeight>0?1:0)})`"></span>
+              :class="sortActiveCount ? 'border-cyan-500/50 text-cyan-300 bg-cyan-500/10' : ''">
+        ⇅ Sort <span x-show="sortActiveCount" class="num font-mono text-cyan-400" x-text="`(${sortActiveCount})`"></span>
       </button>
       <button @click="exportLeaderboardCSV()" class="chip border px-2 py-1 hover:border-cyan-500/30 whitespace-nowrap"
               style="border-color: var(--border-2); color: var(--text-2)"
@@ -569,8 +574,8 @@
     </div>
 
     <!-- Multi-sort & Filter dialog -->
-    <div x-show="sortDialog" x-cloak @click.self="sortDialog = false"
-         @keydown.escape.window="sortDialog = false"
+    <div x-show="sortDialog" x-cloak @click.self="closeSortDialog()"
+         @keydown.escape.window="closeSortDialog()"
          role="dialog" aria-modal="true" aria-label="Multi-level sort and filters"
          class="fixed inset-0 z-50 flex items-center justify-center p-3"
          style="background: rgba(0,0,0,0.78); backdrop-filter: blur(4px);">
@@ -579,7 +584,7 @@
           <div class="flex items-center gap-2">
             <span class="font-semibold text-sm tracking-wide" style="color: var(--cyan)">Multi-Level Sort & Quantitative Filters</span>
           </div>
-          <button @click="sortDialog = false" style="color: var(--text-3)" class="hover:text-white p-1 text-base">✕</button>
+          <button @click="closeSortDialog()" style="color: var(--text-3)" class="hover:text-white p-1 text-base">✕</button>
         </div>
 
         <!-- Quick Presets -->
@@ -605,10 +610,10 @@
         <div class="mb-4">
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-[10px] uppercase font-mono tracking-wider" style="color: var(--text-3)">Sort Hierarchy (1st → 2nd → 3rd)</span>
-            <span class="text-[10px] font-mono" style="color: var(--text-3)" x-text="`${sortLevels.length} level${sortLevels.length === 1 ? '' : 's'} active`"></span>
+            <span class="text-[10px] font-mono" style="color: var(--text-3)" x-text="draftSortActiveCount ? `${draftSortActiveCount} change${draftSortActiveCount === 1 ? '' : 's'} from default` : 'default order'"></span>
           </div>
           <div class="space-y-2">
-            <template x-for="(lvl, i) in sortLevels" :key="i">
+            <template x-for="(lvl, i) in draftSort.levels" :key="i">
               <div class="flex items-center gap-2">
                 <span class="text-xs num font-mono w-7 text-center font-bold px-1 py-0.5 rounded shrink-0"
                       :style="i === 0 ? 'background: rgba(34,211,238,0.15); color: var(--cyan);' : 'background: rgba(255,255,255,0.05); color: var(--text-3);'"
@@ -622,12 +627,12 @@
                         class="chip border px-2 py-1 font-mono text-xs w-16 text-center shrink-0" style="border-color: var(--border-2)"
                         :class="lvl.dir === 'desc' ? 'text-amber-300' : 'text-cyan-300'"
                         x-text="lvl.dir === 'asc' ? '▲ asc' : '▼ desc'"></button>
-                <button x-show="sortLevels.length > 1" @click="sortLevels.splice(i, 1)"
+                <button x-show="draftSort.levels.length > 1" @click="draftSort.levels.splice(i, 1)"
                         class="text-xs hover:text-red-400 p-1 shrink-0" style="color: var(--text-3)" title="Remove level">✕</button>
               </div>
             </template>
           </div>
-          <button x-show="sortLevels.length < 3" @click="sortLevels.push({ key: sortLevels.length === 1 ? 'final_score' : 'total_weight', dir: 'desc' })"
+          <button x-show="draftSort.levels.length < 3" @click="draftSort.levels.push({ key: draftSort.levels.length === 1 ? 'final_score' : 'total_weight', dir: 'desc' })"
                   class="mt-2 text-xs text-cyan-400 hover:text-cyan-300 font-mono transition flex items-center gap-1">
             + Add tie-breaker level
           </button>
@@ -639,17 +644,17 @@
           <div class="grid grid-cols-3 gap-2">
             <div>
               <label class="text-[10px] font-mono block text-zinc-400 mb-1">Min Score</label>
-              <input type="number" x-model.number="minScore" placeholder="Any" min="0" max="300" step="10"
+              <input type="number" x-model.number="draftSort.minScore" placeholder="Any" min="0" max="300" step="10"
                      class="w-full bg-transparent border rounded px-2 py-1 text-xs font-mono focus:border-cyan-500/50" style="border-color: var(--border-2); color: var(--text)">
             </div>
             <div>
               <label class="text-[10px] font-mono block text-zinc-400 mb-1">Min ETF Count</label>
-              <input type="number" x-model.number="minEtfCount" placeholder="Any" min="0" max="30" step="1"
+              <input type="number" x-model.number="draftSort.minEtfCount" placeholder="Any" min="0" max="30" step="1"
                      class="w-full bg-transparent border rounded px-2 py-1 text-xs font-mono focus:border-cyan-500/50" style="border-color: var(--border-2); color: var(--text)">
             </div>
             <div>
               <label class="text-[10px] font-mono block text-zinc-400 mb-1">Min Weight %</label>
-              <input type="number" x-model.number="minWeight" placeholder="Any %" min="0" max="100" step="5"
+              <input type="number" x-model.number="draftSort.minWeight" placeholder="Any %" min="0" max="100" step="5"
                      class="w-full bg-transparent border rounded px-2 py-1 text-xs font-mono focus:border-cyan-500/50" style="border-color: var(--border-2); color: var(--text)">
             </div>
           </div>
@@ -662,11 +667,11 @@
             Reset
           </button>
           <div class="flex gap-2">
-            <button @click="sortDialog = false"
+            <button @click="closeSortDialog()"
                     class="chip border px-3 py-1 text-xs hover:border-zinc-500 transition" style="border-color: var(--border-2); color: var(--text-2)">
               Cancel
             </button>
-            <button @click="sortDialog = false; page = 1"
+            <button @click="applySortDialog()"
                     class="chip border px-4 py-1 text-xs font-semibold hover:border-cyan-400 transition" style="border-color: rgba(34,211,238,0.4); color: var(--cyan); background: rgba(34,211,238,0.1)">
               Apply
             </button>
@@ -688,7 +693,8 @@
           <div class="sig-side-head">
             <span class="chg-dot" :style="`background: ${side.tone}`"></span>
             <span class="text-[11px] font-semibold text-zinc-200" x-text="side.title"></span>
-            <span class="text-[10px] font-mono" style="color: var(--text-3)" x-text="todaySignals[side.k].length ? `${todaySignals[side.k].length} name${todaySignals[side.k].length === 1 ? '' : 's'}` : ''"></span>
+            <span class="text-[10px] font-mono" style="color: var(--text-3)" x-text="todaySignals[side.k].length ? `${todaySignals[side.k].length} name${todaySignals[side.k].length === 1 ? '' : 's'} · top 200` : ''"
+                  x-tooltip="side.k === 'warn' ? 'Names in the top 200 with a fund-backed CRATER or a fund exit today. The CRATER chip above counts every fund-backed CRATER in the whole universe, so the two numbers can differ.' : 'Names in the top 200 with a BURST, HC entry, Pre-HC or Stealth signal today.'"></span>
             <button x-show="side.k === 'build'" @click="hideSignalStrip = true; try { sessionStorage.setItem('conviction.hideSignalStrip', '1') } catch {}"
                     class="ml-auto text-[10px] hover:text-zinc-300 transition" style="color: var(--text-3)"
                     x-tooltip="'Hide this strip for the session'">Hide</button>
@@ -713,7 +719,7 @@
 
     <!-- Main table -->
     <div class="rounded-lg border overflow-hidden" style="background: var(--surface); border-color: var(--border)">
-      <div class="overflow-x-auto scrollbar">
+      <div class="overflow-x-auto scrollbar" x-ref="lbScroll" @resize.window.debounce.150ms="lbViewportW = $refs.lbScroll ? $refs.lbScroll.clientWidth : 0">
         <table class="w-full text-sm lb-table">
           <thead class="text-[10px] uppercase tracking-wider" style="background: #050505; color: var(--text-3)">
             <tr style="border-bottom: 1px solid var(--border)">
@@ -742,13 +748,13 @@
               </th>
               <th @click="sort('etf_count_delta_30d')" :class="sortClass('etf_count_delta_30d')"
                   class="text-right px-2 py-2 cursor-pointer hover:text-zinc-300 whitespace-nowrap"
-                  x-tooltip="'Net ETF positions added or lost over the last 30 days - breadth of conviction flow.'">Δ Funds</th>
+                  x-tooltip="'Net ETF positions added or lost over the last 30 days - breadth of conviction flow.'">Δ Funds <span class="opacity-60">30d</span></th>
               <th @click="sort('burst_score')" :class="sortClass('burst_score')"
                   class="text-right px-2 py-2 cursor-pointer hover:text-zinc-300 whitespace-nowrap"
-                  x-tooltip="'Burst - rank positions gained in the climb (smoothed). ✓ and bright = a fund bought in; dim = price-driven. Blank when not bursting.'">Burst</th>
+                  x-tooltip="'Burst - rank positions gained in the climb (smoothed). ✓ and bright = a fund bought in; dim = price-driven. Blank when not bursting. Measured over about 2 weeks.'">Burst <span class="opacity-60">~2w</span></th>
               <th @click="sort('crater_score')" :class="sortClass('crater_score')"
                   class="text-right px-2 py-2 cursor-pointer hover:text-zinc-300 whitespace-nowrap"
-                  x-tooltip="'Crater - rank positions lost in the fall (smoothed). ✓ and bright = a fund sold out; dim = price-driven. Blank when not cratering.'">Crater</th>
+                  x-tooltip="'Crater - rank positions lost in the fall (smoothed). ✓ and bright = a fund sold out; dim = price-driven. Blank when not cratering. Measured over about 4 weeks.'">Crater <span class="opacity-60">~4w</span></th>
               <th class="text-right px-2 py-2 cursor-pointer hover:text-zinc-300" @click="sort('etf_count')" :class="sortClass('etf_count')" x-tooltip="'Count of ETFs holding this ticker. Suffix shows net ETFs added/lost in 30d.'">ETFs</th>
               <th class="text-right px-2 py-2 cursor-pointer hover:text-zinc-300" @click="sort('total_weight')" :class="sortClass('total_weight')" x-tooltip="'Sum of position weights across all ETFs holding this name.'">Weight</th>
               <th @click="sort('tier_count')" :class="sortClass('tier_count')" class="cursor-pointer hover:text-zinc-300 text-left px-2 py-2" x-tooltip="{html:'Tiers represented. <b>Scout</b>=spinoffs/IPOs · <b>Quant</b>=factor momentum · <b>Quality</b>=FCF/profit · <b>Trend</b>=momentum · <b>Core</b>=mega-cap'}">Strategies</th>
@@ -826,7 +832,7 @@
                     </div>
                     <!-- Macro status - momentum regime -->
                     <div class="regime mt-1" x-show="regimeInfo(row)"
-                         :style="`color: ${regimeInfo(row)?.color || 'var(--text-3)'}`"
+                         :style="`color: ${regimeInfo(row)?.color || 'var(--text-3)'}` + ((regimeInfo(row)) ? '' : ';display:none')"
                          x-tooltip="regimeInfo(row) ? `Momentum regime: ${row.momentum_regime} - direction of structural support across holders` : ''"
                          x-text="regimeInfo(row)?.text || ''"></div>
                   </td>
@@ -849,7 +855,12 @@
                 <!-- Expanded row -->
                 <template x-if="open === row.ticker">
                 <tr x-transition.opacity style="background: #050505; border-bottom: 1px solid var(--border)">
-                  <td colspan="100" class="px-4 py-4">
+                  <td colspan="100" class="p-0">
+                    <!-- pinned to the visible width so scrolling the wide table sideways never clips the detail -->
+                    <div class="px-4 py-4" :style="lbViewportW ? `position: sticky; left: 0; width: ${lbViewportW}px; box-sizing: border-box` : ''">
+                    <div class="flex justify-end mb-2">
+                      <a :href="`stock.html?t=${encodeURIComponent(row.ticker)}`" class="text-[11px] px-2.5 py-1 rounded border no-underline hover:text-cyan-300" style="color: var(--cyan); border-color: rgba(34,211,238,0.3)" @click.stop>Open full page →</a>
+                    </div>
                     <!-- Verdict Banner -->
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 mb-3 rounded-lg border text-xs"
                          style="background: linear-gradient(135deg, rgba(34,211,238,0.03) 0%, rgba(0,0,0,0) 100%); border-color: rgba(34,211,238,0.15)">
@@ -924,8 +935,11 @@
                             <div class="label mb-1">Score breakdown</div>
                             <div class="num font-mono mt-0.5" style="color: var(--text)">
                               <span class="text-sm font-medium" x-text="fmt1(row.final_score)"></span>
-                              <span x-show="row.score_delta" :style="`color: ${flowColor(row.score_delta_pct)}`" class="ml-1 text-[10px]" x-text="`(${row.score_delta > 0 ? '+' : ''}${fmt1(row.score_delta)})`"></span>
+                              <span x-show="row.score_delta" :style="`color: ${flowColor(row.score_delta_pct)}` + ((row.score_delta) ? '' : ';display:none')" class="ml-1 text-[10px]" x-text="`(${row.score_delta > 0 ? '+' : ''}${fmt1(row.score_delta)})`"></span>
                             </div>
+                            <div class="text-[10px] font-mono mt-0.5" style="color: var(--text-3)" x-show="row.m_conc != null"
+                                 x-tooltip="'Final score = the funds\' summed points (after the overlap discount) × concentration, breadth and universe multipliers. The per-ETF scores in the table below are before these multipliers, so they add up to the raw figure, not the final one.'"
+                                 x-text="scoreFormula(row)"></div>
                           </div>
                           <div>
                             <div class="label mb-1">HC streak</div>
@@ -990,7 +1004,7 @@
                               <div class="flex items-center gap-2 min-w-0">
                                 <a :href="`stock.html?t=${ticker}`" class="text-xs font-mono font-semibold tracking-wider hover:opacity-85 transition-opacity" style="color: var(--cyan); text-decoration: none;" x-text="ticker"></a>
                                 <span class="text-[10px] text-zinc-400 truncate max-w-[150px]" x-text="row.company || row.ticker"></span>
-                                <span class="text-[10px] font-medium font-mono px-1.5 py-0.5 rounded shrink-0" x-show="priceChange !== null" :style="`color: ${priceChange >= 0 ? 'var(--up)' : 'var(--down)'}; background-color: ${priceChange >= 0 ? 'rgba(16,185,129,0.06)' : 'rgba(239,68,68,0.06)'}`" x-text="priceChange !== null ? (priceChange >= 0 ? '+' : '') + priceChange.toFixed(2) + '%' : ''"></span>
+                                <span class="text-[10px] font-medium font-mono px-1.5 py-0.5 rounded shrink-0" x-show="priceChange !== null" :style="`color: ${priceChange >= 0 ? 'var(--up)' : 'var(--down)'}; background-color: ${priceChange >= 0 ? 'rgba(16,185,129,0.06)' : 'rgba(239,68,68,0.06)'}` + ((priceChange !== null) ? '' : ';display:none')" x-text="priceChange !== null ? (priceChange >= 0 ? '+' : '') + priceChange.toFixed(2) + '%' : ''"></span>
                               </div>
                               <!-- Range buttons -->
                               <div class="segment-control shrink-0">
@@ -1097,10 +1111,10 @@
                                 <!-- Crosshair line -->
                                 <line x-show="hoverIdx !== null" class="detail-crosshair-line" :x1="hoverX" y1="0" :x2="hoverX" y2="130"/>
                                 <!-- Crosshair dot -->
-                                <circle x-show="hoverIdx !== null" class="detail-crosshair-dot" :style="`fill: ${priceChange >= 0 ? 'var(--cyan)' : '#fb7185'}`" :cx="hoverX" :cy="hoverY" r="4"/>
+                                <circle x-show="hoverIdx !== null" class="detail-crosshair-dot" :style="`fill: ${priceChange >= 0 ? 'var(--cyan)' : '#fb7185'}` + ((hoverIdx !== null) ? '' : ';display:none')" :cx="hoverX" :cy="hoverY" r="4"/>
                               </svg>
                               <!-- Hover tooltip -->
-                              <div x-show="hoverIdx !== null" class="detail-tooltip" :style="`top: 4px; left: ${Math.min(hoverXPx + 10, 340)}px`">
+                              <div x-show="hoverIdx !== null" class="detail-tooltip" :style="`top: 4px; left: ${Math.min(hoverXPx + 10, 340)}px` + ((hoverIdx !== null) ? '' : ';display:none')">
                                 <div class="font-mono text-[10px] mb-0.5" style="color: var(--text-3)" x-text="hoverDate"></div>
                                 <div class="font-mono text-xs font-medium" :style="`color: ${priceChange >= 0 ? 'var(--cyan)' : '#fb7185'}`" x-text="hoverPrice ? fmtMoney(hoverPrice, detailCurrency) : ''"></div>
                               </div>
@@ -1116,6 +1130,7 @@
                       </div>
 
                     </div><!-- /two-panel -->
+                    </div><!-- /sticky detail -->
                   </td>
                 </tr>
                 </template>
@@ -1133,8 +1148,7 @@
       <!-- Pagination -->
       <div class="px-3 py-2 flex items-center justify-between text-xs" style="border-top: 1px solid var(--border); color: var(--text-3)">
         <div>
-          <span class="num font-mono" x-text="filtered.length === 0 ? '0' : (page-1)*pageSize + 1"></span>–<span class="num font-mono" x-text="Math.min(page*pageSize, filtered.length)"></span>
-          of <span class="num font-mono" x-text="filtered.length"></span>
+          <span class="num font-mono" x-text="filtered.length === 0 ? '0 of 0' : `${(page-1)*pageSize + 1}–${Math.min(page*pageSize, filtered.length)} of ${filtered.length}`"></span>
         </div>
         <div class="flex gap-1">
           <button @click="page = Math.max(1, page-1)" :disabled="page === 1" class="px-2 py-1 border rounded disabled:opacity-30 hover:border-zinc-500" style="border-color: var(--border-2)">‹ prev</button>
@@ -1233,62 +1247,62 @@
                 class="chip border px-2 py-1 transition hover:border-emerald-500/40"
                 style="border-color: var(--border-2)"
                 x-tooltip="'HIGH CONVICTION - held by 4+ ETFs, with 2+ non-benchmark funds holding it overweight (about 2x equal weight, high in the book) across 2+ strategy tiers. Broad, convinced and independent; holders stay (15% lose one within 30 days vs 27% for a plain 4-fund count).'"
-                x-text="`HC ${counts.HIGH_CONVICTION || 0}`"></button>
+                x-text="`HC ${chipCounts.HIGH_CONVICTION || 0}`"></button>
         <button @click="toggleFlag('CONCENTRATED')"
                 :class="(selectedFlags && selectedFlags.includes('CONCENTRATED')) || flag === 'CONCENTRATED' ? 'border-orange-400/50 text-orange-300 bg-orange-400/10' : ''"
                 class="chip border px-2 py-1 transition hover:border-orange-400/40"
                 style="border-color: var(--border-2)"
                 x-tooltip="'Concentrated - one fund supplies 85%+ of the score, or a lone fund holds it at 4x+ equal weight. A risk note: the whole score rests on one fund\'s view.'"
-                x-text="`CONC ${counts.CONCENTRATED || 0}`"></button>
+                x-text="`CONC ${chipCounts.CONCENTRATED || 0}`"></button>
         <button @click="newOnly = !newOnly"
                 :class="newOnly ? 'border-blue-500/50 text-blue-300' : ''"
                 class="chip border px-2 py-1 transition hover:border-blue-500/40"
                 style="border-color: var(--border-2)"
                 x-tooltip="'New - a fund bought this name for the first time in the last 14 days. A fresh position, not a verdict: new buys do well when momentum is working and poorly when it reverses.'"
-                x-text="`NEW ${counts.NEW || 0}`"></button>
+                x-text="`NEW ${chipCounts.NEW || 0}`"></button>
         <span class="chip-group-label">Signals</span>
         <button @click="burstOnly = !burstOnly"
                 :class="burstOnly ? 'border-purple-500/50 text-purple-300' : ''"
                 class="chip border px-2 py-1 transition hover:border-purple-500/40"
                 style="border-color: var(--border-2)"
                 x-tooltip="'Burst - climbing fast up the rankings: smoothed rank 1.4x+ better in about two weeks (e.g. #210 to #150), now in the top 300. Bright = a fund also bought in on a 1.65x+ move: the stronger signal, usually seen around fund rebalances. Dim = price-driven: the stock is running and the funds\' weights are rising with it. That confirms the move; it does not promise the next one.'"
-                x-text="`BURST ${counts.BURST_ALL || 0}`"></button>
+                x-text="`BURST ${chipCounts.BURST_ALL || 0}`"></button>
         <button @click="craterOnly = !craterOnly"
                 :class="craterOnly ? 'border-rose-500/50 text-rose-300' : ''"
                 class="chip border px-2 py-1 transition hover:border-rose-500/40"
                 style="border-color: var(--border-2)"
                 x-tooltip="'Crater - falling fast down the rankings from inside the top 300. Bright = a fund sold out of it as the smoothed rank fell 1.35x+ over about four weeks: the get-out signal. Dim = price-driven: rank 1.4x+ worse in about two weeks with no fund selling yet. Watch it; if a fund exits it turns bright.'"
-                x-text="`CRATER ${counts.CRATER_ALL || 0}`"></button>
+                x-text="`CRATER ${chipCounts.CRATER_ALL || 0}`"></button>
         <button @click="fundsDownOnly = !fundsDownOnly; fundsUpOnly = false"
                 :class="fundsDownOnly ? 'border-rose-400/50 text-rose-300' : ''"
                 class="chip border px-2 py-1 transition hover:border-rose-400/40"
                 style="border-color: var(--border-2)"
                 x-tooltip="'Funds down - a top-200 name lost a holding fund in the last 14 days. Funds leaving has been the most reliable warning in this data.'"
-                x-text="`Funds ↓ ${counts.FUNDS_DOWN || 0}`"></button>
+                x-text="`Funds ↓ ${chipCounts.FUNDS_DOWN || 0}`"></button>
         <button @click="fundsUpOnly = !fundsUpOnly; fundsDownOnly = false"
                 :class="fundsUpOnly ? 'border-emerald-400/50 text-emerald-300' : ''"
                 class="chip border px-2 py-1 transition hover:border-emerald-400/40"
                 style="border-color: var(--border-2)"
                 x-tooltip="'Funds up - a top-200 name gained a holding fund in the last 30 days. More funds choosing it is a positive.'"
-                x-text="`Funds ↑ ${counts.FUNDS_UP || 0}`"></button>
+                x-text="`Funds ↑ ${chipCounts.FUNDS_UP || 0}`"></button>
         <button @click="preHcOnly = !preHcOnly"
                 :class="preHcOnly ? 'border-emerald-400/50 text-emerald-300' : ''"
                 class="chip border px-2 py-1 transition hover:border-emerald-400/40"
                 style="border-color: var(--border-2)"
                 x-tooltip="'Pre-HC - one step from High Conviction and improving: 3+ holders, at least one holding it with conviction, 2+ strategy tiers, ranks and score rising. Strongest when momentum is working.'"
-                x-text="`Pre-HC ${counts.PRE_HC || 0}`"></button>
+                x-text="`Pre-HC ${chipCounts.PRE_HC || 0}`"></button>
         <button @click="stealthBuyOnly = !stealthBuyOnly"
                 :class="stealthBuyOnly ? 'border-fuchsia-400/50 text-fuchsia-300' : ''"
                 class="chip border px-2 py-1 transition hover:border-fuchsia-400/40"
                 style="border-color: var(--border-2)"
                 x-tooltip="'Stealth - a second independent fund bought into the name in the last 14 days (top 500): agreement starting to form.'"
-                x-text="`Stealth ${counts.STEALTH_BUY || 0}`"></button>
+                x-text="`Stealth ${chipCounts.STEALTH_BUY || 0}`"></button>
         <button @click="qualityAdoptedOnly = !qualityAdoptedOnly"
                 :class="qualityAdoptedOnly ? 'border-teal-400/50 text-teal-300' : ''"
                 class="chip border px-2 py-1 transition hover:border-teal-400/40"
                 style="border-color: var(--border-2)"
                 x-tooltip="'Quality+ - a Quality-tier fund (free cash flow / value / profitability) added the name in the last 30 days. A small but steady positive.'"
-                x-text="`Quality+ ${counts.QADD || 0}`"></button>
+                x-text="`Quality+ ${chipCounts.QADD || 0}`"></button>
         <select x-model="selectedTier" class="chip border px-2 py-1 bg-transparent" style="border-color: var(--border-2)">
           <option value="" style="background: #000">all tiers</option>
           <template x-for="t in ['Scout','Quant','Quality','Trend','Core']" :key="t">
@@ -1296,19 +1310,21 @@
           </template>
         </select>
       <button @click="reset()" class="chip border px-2 py-1 hover:border-zinc-500" style="border-color: var(--border-2); color: var(--text-2)">clear</button>
-      <a href="methodology.html#signal-flags" class="chip border px-2 py-1 hover:border-cyan-500/30" style="border-color: var(--border-2); color: var(--text-2)"
-         x-tooltip="'What do HC, BURST, CRATER, Q+ and the other signals mean?'">? Legend</a>
+      <a href="methodology.html#signal-flags" target="_blank" rel="noopener" class="chip border px-2 py-1 hover:border-cyan-500/30" style="border-color: var(--border-2); color: var(--text-2)"
+         x-tooltip="'What do HC, BURST, CRATER, Q+ and the other signals mean? (opens in a new tab)'">? Legend ↗</a>
+      <button @click="exportLeaderboardCSV()" class="chip border px-2 py-1 hover:border-cyan-500/30 whitespace-nowrap"
+              style="border-color: var(--border-2); color: var(--text-2)" x-tooltip="'Download the watchlist as CSV (keeps filters and sort order)'">↓ CSV</button>
         <input x-model.debounce.300ms="q" type="search" placeholder="search ticker or company…"
                class="w-full sm:w-48 bg-transparent border rounded px-2 py-1 text-xs focus:outline-none focus:border-cyan-500/40"
                style="border-color: var(--border-2); color: var(--text)">
         <div class="text-xs num font-mono self-center whitespace-nowrap pr-1" style="color: var(--text-3)">
           <span x-text="filtered.length"></span> / <span x-text="pins.length"></span>
         </div>
-        <button @click="sortDialog = true" class="chip border px-2 py-1 hover:border-cyan-500/30 whitespace-nowrap"
+        <button @click="openSortDialog()" class="chip border px-2 py-1 hover:border-cyan-500/30 whitespace-nowrap"
                 style="border-color: var(--border-2); color: var(--text-2)"
                 x-tooltip="'Open multi-level sort dialog'"
-                :class="sortLevels.length > 1 ? 'border-cyan-500/40 text-cyan-300' : ''">
-          ⇅ Sort <span x-show="sortLevels.length > 1" class="num font-mono" x-text="`(${sortLevels.length})`"></span>
+                :class="sortActiveCount ? 'border-cyan-500/40 text-cyan-300' : ''">
+          ⇅ Sort <span x-show="sortActiveCount" class="num font-mono" x-text="`(${sortActiveCount})`"></span>
         </button>
       </div>
 
@@ -1343,13 +1359,13 @@
                 </th>
                 <th @click="sort('etf_count_delta_30d')" :class="sortClass('etf_count_delta_30d')"
                     class="text-right px-2 py-2 cursor-pointer hover:text-zinc-300 whitespace-nowrap"
-                    x-tooltip="'Net ETF positions added or lost over the last 30 days - breadth of conviction flow.'">Δ Funds</th>
+                    x-tooltip="'Net ETF positions added or lost over the last 30 days - breadth of conviction flow.'">Δ Funds <span class="opacity-60">30d</span></th>
                 <th @click="sort('burst_score')" :class="sortClass('burst_score')"
                     class="text-right px-2 py-2 cursor-pointer hover:text-zinc-300 whitespace-nowrap"
-                    x-tooltip="'Burst - rank positions gained in the climb (smoothed). ✓ and bright = a fund bought in; dim = price-driven. Blank when not bursting.'">Burst</th>
+                    x-tooltip="'Burst - rank positions gained in the climb (smoothed). ✓ and bright = a fund bought in; dim = price-driven. Blank when not bursting. Measured over about 2 weeks.'">Burst <span class="opacity-60">~2w</span></th>
                 <th @click="sort('crater_score')" :class="sortClass('crater_score')"
                     class="text-right px-2 py-2 cursor-pointer hover:text-zinc-300 whitespace-nowrap"
-                    x-tooltip="'Crater - rank positions lost in the fall (smoothed). ✓ and bright = a fund sold out; dim = price-driven. Blank when not cratering.'">Crater</th>
+                    x-tooltip="'Crater - rank positions lost in the fall (smoothed). ✓ and bright = a fund sold out; dim = price-driven. Blank when not cratering. Measured over about 4 weeks.'">Crater <span class="opacity-60">~4w</span></th>
                 <th class="text-right px-2 py-2 cursor-pointer hover:text-zinc-300" @click="sort('etf_count')" :class="sortClass('etf_count')" x-tooltip="'Count of ETFs holding this ticker. Suffix shows net ETFs added/lost in 30d.'">ETFs</th>
                 <th class="text-right px-2 py-2 cursor-pointer hover:text-zinc-300" @click="sort('total_weight')" :class="sortClass('total_weight')" x-tooltip="'Sum of position weights across all ETFs holding this name.'">Weight</th>
                 <th @click="sort('tier_count')" :class="sortClass('tier_count')" class="cursor-pointer hover:text-zinc-300 text-left px-2 py-2" x-tooltip="{html:'Tiers represented. <b>Scout</b>=spinoffs/IPOs · <b>Quant</b>=factor momentum · <b>Quality</b>=FCF/profit · <b>Trend</b>=momentum · <b>Core</b>=mega-cap'}">Strategies</th>
@@ -1427,7 +1443,7 @@
                       </div>
                       <!-- Macro status - momentum regime -->
                       <div class="regime mt-1" x-show="regimeInfo(row)"
-                           :style="`color: ${regimeInfo(row)?.color || 'var(--text-3)'}`"
+                           :style="`color: ${regimeInfo(row)?.color || 'var(--text-3)'}` + ((regimeInfo(row)) ? '' : ';display:none')"
                            x-tooltip="regimeInfo(row) ? `Momentum regime: ${row.momentum_regime} - direction of structural support across holders` : ''"
                            x-text="regimeInfo(row)?.text || ''"></div>
                     </td>
@@ -1450,7 +1466,11 @@
                   <!-- Expanded row -->
                   <template x-if="open === row.ticker">
                   <tr x-transition.opacity style="background: #050505; border-bottom: 1px solid var(--border)">
-                    <td colspan="100" class="px-4 py-4">
+                    <td colspan="100" class="p-0">
+                    <div class="px-4 py-4" :style="(() => { const w = $el.closest('.overflow-x-auto')?.clientWidth; return w ? `position: sticky; left: 0; width: ${w}px; box-sizing: border-box` : ''; })()">
+                    <div class="flex justify-end mb-2">
+                      <a :href="`stock.html?t=${encodeURIComponent(row.ticker)}`" class="text-[11px] px-2.5 py-1 rounded border no-underline hover:text-cyan-300" style="color: var(--cyan); border-color: rgba(34,211,238,0.3)" @click.stop>Open full page →</a>
+                    </div>
                     <!-- Verdict Banner -->
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 mb-3 rounded-lg border text-xs"
                          style="background: linear-gradient(135deg, rgba(34,211,238,0.03) 0%, rgba(0,0,0,0) 100%); border-color: rgba(34,211,238,0.15)">
@@ -1526,8 +1546,11 @@
                               <div class="label mb-1">Score breakdown</div>
                               <div class="num font-mono mt-0.5 flex items-baseline gap-1">
                                 <span class="text-sm font-bold" style="color: var(--text)" x-text="fmt1(row.final_score)"></span>
-                                <span x-show="row.score_delta" :style="`color: ${flowColor(row.score_delta_pct)}`" class="text-[10px] font-semibold" x-text="`(${row.score_delta > 0 ? '+' : ''}${fmt1(row.score_delta)})`"></span>
+                                <span x-show="row.score_delta" :style="`color: ${flowColor(row.score_delta_pct)}` + ((row.score_delta) ? '' : ';display:none')" class="text-[10px] font-semibold" x-text="`(${row.score_delta > 0 ? '+' : ''}${fmt1(row.score_delta)})`"></span>
                               </div>
+                              <div class="text-[10px] font-mono mt-0.5" style="color: var(--text-3)" x-show="row.m_conc != null"
+                                   x-tooltip="'Final score = the funds\' summed points (after the overlap discount) × concentration, breadth and universe multipliers. The per-ETF scores below are before these multipliers.'"
+                                   x-text="scoreFormula(row)"></div>
                             </div>
                             <div class="xl:border-l xl:border-white/[0.04] xl:pl-4">
                               <div class="label mb-1">HC streak</div>
@@ -1594,7 +1617,7 @@
                                 <div class="flex items-center gap-2 min-w-0">
                                   <a :href="`stock.html?t=${ticker}`" class="text-xs font-mono font-semibold tracking-wider hover:opacity-85 transition-opacity" style="color: var(--cyan); text-decoration: none;" x-text="ticker"></a>
                                   <span class="text-[10px] text-zinc-400 truncate max-w-[150px]" x-text="row.company || row.ticker"></span>
-                                  <span class="text-[10px] font-medium font-mono px-1.5 py-0.5 rounded shrink-0" x-show="priceChange !== null" :style="`color: ${priceChange >= 0 ? 'var(--up)' : 'var(--down)'}; background-color: ${priceChange >= 0 ? 'rgba(16,185,129,0.06)' : 'rgba(239,68,68,0.06)'}`" x-text="priceChange !== null ? (priceChange >= 0 ? '+' : '') + priceChange.toFixed(2) + '%' : ''"></span>
+                                  <span class="text-[10px] font-medium font-mono px-1.5 py-0.5 rounded shrink-0" x-show="priceChange !== null" :style="`color: ${priceChange >= 0 ? 'var(--up)' : 'var(--down)'}; background-color: ${priceChange >= 0 ? 'rgba(16,185,129,0.06)' : 'rgba(239,68,68,0.06)'}` + ((priceChange !== null) ? '' : ';display:none')" x-text="priceChange !== null ? (priceChange >= 0 ? '+' : '') + priceChange.toFixed(2) + '%' : ''"></span>
                                 </div>
                                 <!-- Range buttons -->
                                 <div class="segment-control shrink-0">
@@ -1689,9 +1712,9 @@
                                   <path :d="areaPath" :fill="`url(#${gradId})`"/>
                                   <path :d="linePath" fill="none" :stroke="priceChange >= 0 ? 'var(--cyan)' : '#fb7185'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                                   <line x-show="hoverIdx !== null" class="detail-crosshair-line" :x1="hoverX" y1="0" :x2="hoverX" y2="130"/>
-                                  <circle x-show="hoverIdx !== null" class="detail-crosshair-dot" :style="`fill: ${priceChange >= 0 ? 'var(--cyan)' : '#fb7185'}`" :cx="hoverX" :cy="hoverY" r="4"/>
+                                  <circle x-show="hoverIdx !== null" class="detail-crosshair-dot" :style="`fill: ${priceChange >= 0 ? 'var(--cyan)' : '#fb7185'}` + ((hoverIdx !== null) ? '' : ';display:none')" :cx="hoverX" :cy="hoverY" r="4"/>
                                 </svg>
-                                <div x-show="hoverIdx !== null" class="detail-tooltip" :style="`top: 4px; left: ${Math.min(hoverXPx + 10, 340)}px`">
+                                <div x-show="hoverIdx !== null" class="detail-tooltip" :style="`top: 4px; left: ${Math.min(hoverXPx + 10, 340)}px` + ((hoverIdx !== null) ? '' : ';display:none')">
                                   <div class="font-mono text-[10px] mb-0.5" style="color: var(--text-3)" x-text="hoverDate"></div>
                                   <div class="font-mono text-xs font-medium" :style="`color: ${priceChange >= 0 ? 'var(--cyan)' : '#fb7185'}`" x-text="hoverPrice ? fmtMoney(hoverPrice, detailCurrency) : ''"></div>
                                 </div>
@@ -1706,6 +1729,7 @@
                         </div>
 
                       </div><!-- /two-panel -->
+                    </div><!-- /sticky detail -->
                     </td>
                   </tr>
                   </template>
@@ -1724,8 +1748,7 @@
         <!-- Pagination -->
         <div class="px-3 py-2 flex items-center justify-between text-xs" style="border-top: 1px solid var(--border); color: var(--text-3)">
           <div>
-            <span class="num font-mono" x-text="(page-1)*pageSize + 1"></span>–<span class="num font-mono" x-text="Math.min(page*pageSize, filtered.length)"></span>
-            of <span class="num font-mono" x-text="filtered.length"></span>
+            <span class="num font-mono" x-text="filtered.length === 0 ? '0 of 0' : `${(page-1)*pageSize + 1}–${Math.min(page*pageSize, filtered.length)} of ${filtered.length}`"></span>
           </div>
           <div class="flex gap-1">
             <button @click="page = Math.max(1, page-1)" :disabled="page === 1" class="px-2 py-1 border rounded disabled:opacity-30 hover:border-zinc-500" style="border-color: var(--border-2)">‹ prev</button>
@@ -1956,7 +1979,7 @@
                             style="background: rgba(96, 165, 250, 0.10); color: var(--blue); border: 1px solid rgba(96, 165, 250, 0.25)">NEW</span>
                       <span x-show="getHoldingsDelta(slice.holding, holdingsPeriod) !== null"
                             class="font-mono text-[9px]"
-                            :style="`color: ${rankDeltaColor(getHoldingsDelta(slice.holding, holdingsPeriod))}`"
+                            :style="`color: ${rankDeltaColor(getHoldingsDelta(slice.holding, holdingsPeriod))}` + ((getHoldingsDelta(slice.holding, holdingsPeriod) !== null) ? '' : ';display:none')"
                             x-text="fmtRankDelta(getHoldingsDelta(slice.holding, holdingsPeriod))"></span>
                     </div>
                     <!-- Weight bar -->
@@ -1968,8 +1991,8 @@
                 </template>
               </div>
               <div class="flex items-center justify-between mt-3 pt-2 text-[10px]" style="border-top: 1px solid var(--border); color: var(--text-3)"
-                   x-show="donutSlices.length > 15">
-                <span x-text="`+ ${donutSlices.length - 15} more holdings`"></span>
+                   x-show="etfHoldings.filter(h => (h.weight || 0) > 0).length > 15">
+                <span x-text="`+ ${etfHoldings.filter(h => (h.weight || 0) > 0).length - 15} more holdings`"></span>
                 <span class="num font-mono" x-text="`Remaining: ${(remainingWeight*100).toFixed(1)}%`"></span>
               </div>
             </div>
@@ -2054,7 +2077,7 @@
                               @click="window.open(`stock.html?t=${h.ticker}`, '_self')" x-text="h.ticker"></span>
                         <span class="text-[8px] px-1 py-0.2 rounded-sm border uppercase font-semibold bg-emerald-500/10 border-emerald-500/20 text-emerald-400 leading-none">NEW</span>
                       </div>
-                      <div class="text-[9px] truncate text-zinc-400 mt-0.5" x-text="h.company || '–'"></div>
+                      <div class="text-[9px] truncate text-zinc-400 mt-0.5" x-text="holdingName(h) || '–'"></div>
                     </div>
                     <div class="text-right shrink-0 pl-2">
                       <div class="text-[8px] text-zinc-500 uppercase tracking-wider font-semibold">Weight</div>
@@ -2085,7 +2108,7 @@
                               @click="window.open(`stock.html?t=${ex.ticker}`, '_self')" x-text="ex.ticker"></span>
                         <span class="text-[8px] px-1 py-0.2 rounded-sm border uppercase font-semibold bg-rose-500/10 border-rose-500/20 text-rose-400 leading-none">EXIT</span>
                       </div>
-                      <div class="text-[9px] truncate text-zinc-400 mt-0.5" x-text="ex.name || '–'"></div>
+                      <div class="text-[9px] truncate text-zinc-400 mt-0.5" x-text="holdingName(ex) || '–'"></div>
                     </div>
                     <div class="text-right shrink-0 pl-2">
                       <div class="text-[8px] text-zinc-500 uppercase tracking-wider font-semibold">Weight was</div>
@@ -2104,8 +2127,8 @@
             <div class="flex flex-col h-full">
               <div class="flex items-center gap-1.5 mb-2 px-1 select-none">
                 <span class="w-1.5 h-1.5 rounded-full flex-shrink-0 bg-teal-400"></span>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Weight Increased</span>
-                <span class="num font-mono text-[9px] text-zinc-500 ml-auto">Top 5 additions</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 whitespace-nowrap">Weight Increased</span>
+                <span class="num font-mono text-[9px] text-zinc-500 ml-auto whitespace-nowrap">Top 5</span>
               </div>
               <div class="flex-1 space-y-2">
                 <template x-for="h in topAdditionsForActivePeriod" :key="h.ticker">
@@ -2116,7 +2139,7 @@
                               @click="window.open(`stock.html?t=${h.ticker}`, '_self')" x-text="h.ticker"></span>
                         <span class="num font-mono text-[9px] text-emerald-400 font-bold" x-text="fmtFlow(getHoldingsFlow(h, holdingsPeriod))"></span>
                       </div>
-                      <div class="text-[9px] truncate text-zinc-400 mt-0.5" x-text="h.company || '–'"></div>
+                      <div class="text-[9px] truncate text-zinc-400 mt-0.5" x-text="holdingName(h) || '–'"></div>
                     </div>
                     <div class="text-right shrink-0 pl-2">
                       <div class="text-[8px] text-zinc-500 uppercase tracking-wider font-semibold">Weight</div>
@@ -2135,8 +2158,8 @@
             <div class="flex flex-col h-full">
               <div class="flex items-center gap-1.5 mb-2 px-1 select-none">
                 <span class="w-1.5 h-1.5 rounded-full flex-shrink-0 bg-orange-400"></span>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Weight Decreased</span>
-                <span class="num font-mono text-[9px] text-zinc-500 ml-auto">Top 5 trims</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 whitespace-nowrap">Weight Decreased</span>
+                <span class="num font-mono text-[9px] text-zinc-500 ml-auto whitespace-nowrap">Top 5</span>
               </div>
               <div class="flex-1 space-y-2">
                 <template x-for="h in topTrimsForActivePeriod" :key="h.ticker">
@@ -2147,7 +2170,7 @@
                               @click="window.open(`stock.html?t=${h.ticker}`, '_self')" x-text="h.ticker"></span>
                         <span class="num font-mono text-[9px] text-rose-400 font-bold" x-text="fmtFlow(getHoldingsFlow(h, holdingsPeriod))"></span>
                       </div>
-                      <div class="text-[9px] truncate text-zinc-400 mt-0.5" x-text="h.company || '–'"></div>
+                      <div class="text-[9px] truncate text-zinc-400 mt-0.5" x-text="holdingName(h) || '–'"></div>
                     </div>
                     <div class="text-right shrink-0 pl-2">
                       <div class="text-[8px] text-zinc-500 uppercase tracking-wider font-semibold">Weight</div>
@@ -2297,7 +2320,7 @@
                  x-cloak
                  class="absolute pointer-events-none rounded-lg border p-2.5 text-xs font-mono select-none transition-all duration-75"
                  style="background: rgba(13, 17, 23, 0.95); border-color: rgba(34, 211, 238, 0.35); backdrop-filter: blur(12px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.7), 0 0 15px rgba(34,211,238,0.15); z-index: 40; width: 230px;"
-                 :style="`top: 14px; left: ${dynfTooltipLeft};`">
+                 :style="`top: 14px; left: ${dynfTooltipLeft};` + ((dynfHoverIdx !== null && dynfFilteredTimeline[dynfHoverIdx]) ? '' : ';display:none')">
               <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-white/[0.08]">
                 <div class="flex items-center gap-1.5">
                   <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
@@ -2763,7 +2786,7 @@
             <div class="chg-foot flex items-center justify-end gap-3" x-show="pair.some(Q => Q.total > 15)">
               <span x-show="P.count > P.rows.length" x-text="`Top ${P.rows.length} of ${P.count}`"></span>
               <span x-show="P.expanded && P.count <= P.rows.length" x-text="`All ${P.count}`"></span>
-              <button type="button" class="chg-more" x-show="pair.some(Q => Q.total > 15)" @click.stop="toggleChangesPair(P.pairKey)"
+              <button type="button" class="chg-more" x-show="P.total > 15" @click.stop="toggleChangesPair(P.id)"
                       x-text="P.expanded ? 'Show top 15' : 'Show all'"></button>
             </div>
           </div>
@@ -2872,6 +2895,8 @@
         · <a class="hover:underline" href="backtest.html" style="color: var(--text-2)">Backtest</a>
         · <a class="hover:underline" href="markets.html" style="color: var(--text-2)">Markets</a>
         · <a class="hover:underline" href="markets.html?tab=flows" style="color: var(--cyan)">Fund Flows</a>
+        · <a class="hover:underline" href="sim.html" style="color: var(--text-2)">Portfolio Lab</a>
+        · <a class="hover:underline" href="13f.html" style="color: var(--text-2)">13F Funds</a>
       </div>
       <div>Click any row for per-ETF breakdown · Sort columns by header click</div>
     </div>
@@ -3128,21 +3153,26 @@ function app() {
       await this.load();
     },
 
-    get counts() {
+    _countsFor(rows) {
       return {
-        HIGH_CONVICTION: this.leaderboard.filter(r => r.flag === 'HIGH_CONVICTION').length,
-        NEW: this.leaderboard.filter(r => r.any_new).length,
-        BURST: this.leaderboard.filter(r => r.burst_30d).length,
-        CRATER: this.leaderboard.filter(r => r.crater_30d).length,
-        BURST_ALL: this.leaderboard.filter(r => r.burst_30d || r.surge_10d).length,
-        CRATER_ALL: this.leaderboard.filter(r => r.crater_30d || r.slide_10d).length,
-        QADD: this.leaderboard.filter(r => r.quality_adopted_30d).length,
-        PRE_HC: this.leaderboard.filter(r => this._isPreHc(r)).length,
-        STEALTH_BUY: this.leaderboard.filter(r => this._isStealthBuy(r)).length,
-        FUNDS_UP: this.leaderboard.filter(r => r.funds_up).length,
-        FUNDS_DOWN: this.leaderboard.filter(r => r.funds_down).length,
-        CONCENTRATED: this.leaderboard.filter(r => r.flag === 'CONCENTRATED').length,
+        HIGH_CONVICTION: rows.filter(r => r.flag === 'HIGH_CONVICTION').length,
+        NEW: rows.filter(r => r.any_new).length,
+        BURST: rows.filter(r => r.burst_30d).length,
+        CRATER: rows.filter(r => r.crater_30d).length,
+        BURST_ALL: rows.filter(r => r.burst_30d || r.surge_10d).length,
+        CRATER_ALL: rows.filter(r => r.crater_30d || r.slide_10d).length,
+        QADD: rows.filter(r => r.quality_adopted_30d).length,
+        PRE_HC: rows.filter(r => this._isPreHc(r)).length,
+        STEALTH_BUY: rows.filter(r => this._isStealthBuy(r)).length,
+        FUNDS_UP: rows.filter(r => r.funds_up).length,
+        FUNDS_DOWN: rows.filter(r => r.funds_down).length,
+        CONCENTRATED: rows.filter(r => r.flag === 'CONCENTRATED').length,
       };
+    },
+    get counts() { return this._countsFor(this.leaderboard); },
+    // filter-chip counts: on the Watchlist they count the watchlist, not all tracked names
+    get chipCounts() {
+      return this.activeTab === 'watchlist' ? this._countsFor(this.leaderboard.filter(r => this.pins.includes(r.ticker))) : this.counts;
     },
 
     // ── Screening signals — computed in the build (history.screening_signals),
@@ -3265,43 +3295,61 @@ function app() {
       this.q = '';
       this.page = 1;
     },
-    applySortPreset(p) {
-      if (p === 'conviction') {
-        this.sortLevels = [
-          { key: 'flag_rank',    dir: 'desc' },
-          { key: 'final_score',  dir: 'desc' },
-          { key: 'total_weight', dir: 'desc' }
-        ];
-      } else if (p === 'momentum') {
-        this.sortLevels = [
-          { key: 'burst_score',      dir: 'desc' },
-          { key: 'score_delta_pct',  dir: 'desc' },
-          { key: 'leaderboard_rank', dir: 'asc' }
-        ];
-      } else if (p === 'institutional') {
-        this.sortLevels = [
-          { key: 'etf_count',    dir: 'desc' },
-          { key: 'total_weight', dir: 'desc' },
-          { key: 'final_score',  dir: 'desc' }
-        ];
-      } else {
-        this.sortLevels = [
-          { key: 'leaderboard_rank', dir: 'asc' },
-          { key: 'final_score',      dir: 'desc' },
-          { key: 'total_weight',     dir: 'desc' }
-        ];
+    // ── Sort dialog: edits go to a draft and reach the table only on Apply ──
+    draftSort: { levels: [{ key: 'leaderboard_rank', dir: 'asc' }, { key: 'final_score', dir: 'desc' }, { key: 'total_weight', dir: 'desc' }], minScore: 0, minEtfCount: 0, minWeight: 0 },
+    _defaultSortLevels() {
+      return [{ key: 'leaderboard_rank', dir: 'asc' }, { key: 'final_score', dir: 'desc' }, { key: 'total_weight', dir: 'desc' }];
+    },
+    _countSortChanges(levels, f) {
+      const d = this._defaultSortLevels();
+      let n = 0;
+      for (let i = 0; i < Math.max(levels.length, d.length); i++) {
+        const a = levels[i], b = d[i];
+        if (!a || !b || a.key !== b.key || a.dir !== b.dir) n += 1;
+      }
+      return n + (f.minScore > 0 ? 1 : 0) + (f.minEtfCount > 0 ? 1 : 0) + (f.minWeight > 0 ? 1 : 0);
+    },
+    // levels or filters that differ from the default view (also counts a column-header sort)
+    get sortActiveCount() { return this._countSortChanges(this.sortLevels, this); },
+    get draftSortActiveCount() { return this._countSortChanges(this.draftSort.levels, this.draftSort); },
+    openSortDialog() {
+      this.draftSort = { levels: this.sortLevels.map(l => ({ ...l })), minScore: this.minScore, minEtfCount: this.minEtfCount, minWeight: this.minWeight };
+      this.sortDialog = true;
+    },
+    closeSortDialog() { this.sortDialog = false; },
+    applySortDialog() {
+      const d = this.draftSort;
+      if (this.sortDialog && d) {
+        this.sortLevels = d.levels.map(l => ({ ...l }));
+        this.minScore = Number(d.minScore) || 0;
+        this.minEtfCount = Number(d.minEtfCount) || 0;
+        this.minWeight = Number(d.minWeight) || 0;
+        this.sortKey = this.sortLevels[0].key;
+        this.sortDir = this.sortLevels[0].dir;
       }
       this.page = 1;
+      this.closeSortDialog();
     },
+    applySortPreset(p) {
+      const presets = {
+        conviction:    [{ key: 'flag_rank', dir: 'desc' }, { key: 'final_score', dir: 'desc' }, { key: 'total_weight', dir: 'desc' }],
+        momentum:      [{ key: 'burst_score', dir: 'desc' }, { key: 'score_delta_pct', dir: 'desc' }, { key: 'leaderboard_rank', dir: 'asc' }],
+        institutional: [{ key: 'etf_count', dir: 'desc' }, { key: 'total_weight', dir: 'desc' }, { key: 'final_score', dir: 'desc' }],
+      };
+      const levels = (presets[p] || this._defaultSortLevels()).map(l => ({ ...l }));
+      if (this.sortDialog) { this.draftSort.levels = levels; return; }   // inside the dialog: draft only
+      this.sortLevels = levels;
+      this.page = 1;
+    },
+    // Reset: every level and filter back to the default, in the dialog and in the table
     resetSortsAndFilters() {
-      this.sortLevels = [
-        { key: 'leaderboard_rank', dir: 'asc' },
-        { key: 'final_score',      dir: 'desc' },
-        { key: 'total_weight',     dir: 'desc' }
-      ];
+      this.sortLevels = this._defaultSortLevels();
+      this.sortKey = this.sortLevels[0].key;
+      this.sortDir = this.sortLevels[0].dir;
       this.minScore = 0;
       this.minEtfCount = 0;
       this.minWeight = 0;
+      this.draftSort = { levels: this._defaultSortLevels(), minScore: 0, minEtfCount: 0, minWeight: 0 };
       this.page = 1;
     },
 
@@ -3420,7 +3468,7 @@ function app() {
             return st.dir === 'asc' ? c : -c;
           });
         }
-        const expanded = !!this.changesExpanded[pairKey];
+        const expanded = !!this.changesExpanded[id];      // each panel expands on its own
         return { id, ...def, empty, rows: expanded ? rows : rows.slice(0, 15), count, total: rows.length, pairKey, expanded };
       };
       const value = this._changesPairs.map(pair => pair.map(id => panel(id, pair[0])));
@@ -3710,12 +3758,23 @@ function app() {
       if (this.countrySortKey !== key) return '';
       return this.countrySortDir === 'asc' ? 'sort-asc' : 'sort-desc';
     },
-    toggle(t) { this.open = (this.open === t) ? null : t; },
+    lbViewportW: 0,
+    toggle(t) {
+      this.open = (this.open === t) ? null : t;
+      if (this.$refs.lbScroll) this.lbViewportW = this.$refs.lbScroll.clientWidth;
+    },
 
     // ── CSV export (current filtered leaderboard view) ───────────────────
     // Honest scope: exports `this.filtered` - the rows the user is currently
     // looking at, with their filters & sort applied. Columns chosen for
     // analytical usefulness (score, rank, motion, structural). Click → file.
+    // raw points → multipliers → final score, so the per-ETF numbers and the total reconcile
+    scoreFormula(row) {
+      const m = [['conc', row.m_conc], ['breadth', row.m_breadth], ['universe', row.m_universe]].filter(x => x[1] != null);
+      const prod = m.reduce((a, x) => a * x[1], 1);
+      if (!row.final_score || !prod) return '';
+      return `${this.fmt1(row.final_score / prod)} raw × ${m.map(x => `${x[1].toFixed(2)} ${x[0]}`).join(' × ')} = ${this.fmt1(row.final_score)}`;
+    },
     exportLeaderboardCSV() {
       const rows = this.filtered;
       if (!rows || rows.length === 0) return;
@@ -3858,7 +3917,7 @@ function app() {
     // ── Tier distribution pie chart slices ────────────────────────────────
     get tierPieSlices() {
       const tierColors = { Scout: '#c084fc', Quant: '#a5b4fc', Quality: '#5eead4', Trend: '#fcd34d', Core: '#a1a1aa' };
-      const tierOrder = ['Scout', 'Quant', 'Quality', 'Trend', 'Core'];
+      const tierOrder = ['Core', 'Quality', 'Quant', 'Trend', 'Scout'];   // same order as "Sort by: Tier"
       const counts = {};
       this.etfSummary.forEach(e => { counts[e.tier] = (counts[e.tier] || 0) + 1; });
       const total = this.etfSummary.length || 1;
@@ -4588,6 +4647,11 @@ function app() {
       return this.etfHoldings.slice(s, s + this.etfPageSize);
     },
 
+    // company name for any holding-like row (fields differ by source), falling back to the leaderboard
+    holdingName(h) {
+      if (!h) return '';
+      return h.company || h.name || h.Company || this._leaderboardByTicker?.get(h.ticker)?.company || this._leaderboardByTicker?.get(h.ticker)?.name || '';
+    },
     get exitsForActivePeriod() {
       if (!this.holdingsExits) return [];
       const etfExits = this.holdingsExits[this.activeETF];
@@ -4876,15 +4940,16 @@ function app() {
       if (val >= 1e6) return '$' + (val / 1e6).toFixed(1) + ' M';
       return '$' + val.toLocaleString('en-US');
     },
-    fmt1(n) { return (n == null || !isFinite(n)) ? '–' : Number(n).toFixed(1); },
+    fmt1(n) { if (n == null || !isFinite(n)) return '–'; const v = Math.abs(n) < 0.05 ? 0 : Number(n); return v.toFixed(1); },
     fmtPct(n) {
       if (n === null || n === undefined) return '–';
       if (!isFinite(n)) return '–';
-      const v = Number(n) * 100;
-      return (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+      let v = Number(n) * 100;
+      if (Math.abs(v) < 0.05) v = 0;                     // never "-0.0%"
+      return (v > 0 ? '+' : '') + v.toFixed(1) + '%';
     },
     fmtWeight(n) { if (n == null || !isFinite(n)) return '–'; return (Number(n) * 100).toFixed(2) + '%'; },
-    fmtFlow(n) { if (n == null || !isFinite(n)) return '–'; const v = Number(n) * 100; if (Math.abs(v) > 9999) return '–'; return (v >= 0 ? '+' : '') + v.toFixed(1) + '%'; },
+    fmtFlow(n) { if (n == null || !isFinite(n)) return '–'; let v = Number(n) * 100; if (Math.abs(v) > 9999) return '–'; if (Math.abs(v) < 0.05) v = 0; return (v > 0 ? '+' : v === 0 ? '' : '') + v.toFixed(1) + '%'; },
     fmtRankDelta(n) { if (n == null || !isFinite(n)) return '–'; const v = Number(n); if (v === 0) return '0'; return v > 0 ? `▲${v}` : `▼${Math.abs(v)}`; },
     fmtStreak(n) { if (n == null || n === 0) return '–'; const v = Number(n); return v > 0 ? `▲${v}` : `▼${Math.abs(v)}`; },
 
@@ -5171,6 +5236,10 @@ document.addEventListener('alpine:init', () => {
     });
   }
 
+  // Escape, scrolling or a click anywhere hides any open tooltip, so none lingers after its trigger
+  const hideAnyTip = () => { tt.style.opacity = '0'; window.activeTooltipEl = null; };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideAnyTip(); });
+  document.addEventListener('scroll', hideAnyTip, { passive: true, capture: true });
   Alpine.directive('tooltip', (el, { expression }, { evaluate, cleanup }) => {
     let timer;
     const show = () => {
@@ -5197,6 +5266,8 @@ document.addEventListener('alpine:init', () => {
     el.addEventListener('mouseleave', hide);
     el.addEventListener('focus', show);
     el.addEventListener('blur', hide);
+    // a mouse click on the element dismisses its tooltip (touch keeps tap-to-show)
+    el.addEventListener('pointerdown', (ev) => { if (ev.pointerType === 'mouse') hide(); });
     // Touch: a tap (no drag) shows the tooltip; a second tap runs the element's action.
     // Never preventDefault on touchstart, so swipes still scroll tab bars/tables.
     let tx = 0, ty = 0, moved = false;

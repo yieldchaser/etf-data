@@ -17,6 +17,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2309090b'/%3E%3Cpath d='M6 22L13 14.5L18 18.5L26 9.5' fill='none' stroke='%2322d3ee' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='26' cy='9.5' r='2.5' fill='%2322d3ee'/%3E%3C/svg%3E">
   <meta name="color-scheme" content="dark">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { future: { hoverOnlyWhenSupported: true } };   // no sticky hover after a tap</script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
   <style>
     :root {
@@ -125,7 +126,10 @@
                   color: #fff; opacity: 0.85; box-shadow: inset -1px 0 0 rgba(0,0,0,0.45); }
     .tl-lane-label { position: absolute; right: 0; display: flex; align-items: center; font-size: 9px; font-weight: 600; letter-spacing: 0.04em;
                      font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
-</style>
+    /* a clicked button keeps focus; only keyboard focus gets an outline, so the last-clicked
+       button never looks selected next to the real active one */
+    button:focus:not(:focus-visible), a:focus:not(:focus-visible), [role="tab"]:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+  </style>
 </head>
 <body>
 
@@ -167,9 +171,11 @@
   <nav class="flex flex-wrap gap-1 mb-5 text-xs items-center">
     <a href="index.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color: var(--text-2); border-color: var(--border); text-decoration: none;">Dashboard</a>
     <a href="markets.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color: var(--text-2); border-color: var(--border); text-decoration: none;">Markets</a>
+    <a href="markets.html?tab=flows" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color: var(--text-2); border-color: var(--border); text-decoration: none;">Fund Flows</a>
     <a href="sim.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color: var(--text-2); border-color: var(--border); text-decoration: none;">Portfolio Lab</a>
-    <a href="methodology.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color: var(--text-2); border-color: var(--border); text-decoration: none;"
-       title="How Conviction Labs works">How it works</a>
+    <a href="13f.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color: var(--text-2); border-color: var(--border); text-decoration: none;">13F Funds</a>
+    <a href="backtest.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color: var(--text-2); border-color: var(--border); text-decoration: none;">Backtest</a>
+    <a href="methodology.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color: var(--text-2); border-color: var(--border); text-decoration: none;">How it works</a>
   </nav>
 
   <!-- Recently viewed chip strip (sessionStorage; scoped to this tab) -->
@@ -227,6 +233,13 @@
         </div>
       </template>
     </section>
+
+    <!-- Cross-links: the same ticker elsewhere on the site -->
+    <div x-show="ticker" class="flex flex-wrap items-center gap-2 mb-3 text-[11px]" style="color: var(--text-3)">
+      <span class="label">Also see</span>
+      <a :href="`13f.html?ticker=${encodeURIComponent(ticker)}`" class="px-2 py-0.5 rounded border hover:text-cyan-300" style="border-color: var(--border-2); color: var(--text-2); text-decoration: none" title="Which tracked hedge funds and managers hold it (SEC Form 13F)">13F fund ownership →</a>
+      <a :href="`sim.html?p=${encodeURIComponent(ticker)}:100&b=SPY`" class="px-2 py-0.5 rounded border hover:text-cyan-300" style="border-color: var(--border-2); color: var(--text-2); text-decoration: none" title="Backtest it against SPY in the Portfolio Lab">Portfolio Lab →</a>
+    </div>
 
     <!-- STATUS & METADATA BANNER -->
     <div class="rounded-lg border mb-5 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
@@ -293,13 +306,13 @@
               style="background: rgba(20,184,166,0.12); color: #5eead4; border: 1px solid rgba(20,184,166,0.30)">Quality+</span>
         <!-- Tier breadth -->
         <span x-show="(leaderboardRow?.tier_breadth || 0) >= 2" class="chip"
-              x-tooltip="`Held by ${leaderboardRow?.tier_breadth} distinct strategy types (Scout/Quant/Quality/Trend/Core)`"
+              x-tooltip="`Held by ${leaderboardRow?.tier_breadth} distinct strategy types including Core (Scout/Quant/Quality/Trend/Core); ${leaderboardRow?.strategy_tier_count || 0} excluding Core`"
               style="background: rgba(255,255,255,0.04); color: var(--text-2); border: 1px solid rgba(255,255,255,0.10)"
               x-text="`${leaderboardRow?.tier_breadth}-tier`"></span>
 
         <!-- Momentum gauge -->
         <span x-show="leaderboardRow" class="font-mono text-[9px] tracking-wider select-none ml-1 shrink-0"
-              :style="`color: ${(leaderboardRow?.score_streak || 0) > 2 ? 'var(--up)' : (leaderboardRow?.score_streak || 0) < -2 ? 'var(--down)' : 'var(--text-3)'}`"
+              :style="`color: ${(leaderboardRow?.score_streak || 0) > 2 ? 'var(--up)' : (leaderboardRow?.score_streak || 0) < -2 ? 'var(--down)' : 'var(--text-3)'}` + ((leaderboardRow) ? '' : ';display:none')"
               x-text="(leaderboardRow?.score_streak || 0) > 2 ? '↗ STRENGTHENING' : (leaderboardRow?.score_streak || 0) < -2 ? '↘ WEAKENING' : '→ STABLE'"></span>
       </div>
 
@@ -330,10 +343,12 @@
         <template x-if="metaAsOf || metaBuiltUtc">
           <div class="h-4 w-px bg-zinc-800 mx-1 hidden sm:block"></div>
         </template>
-        <span x-show="metaAsOf" class="font-mono text-[10px]" style="color: var(--text-3)"
-              x-text="`Holdings as-of ${metaAsOf}`"></span>
-        <span x-show="metaBuiltUtc" class="font-mono text-[10px]" style="color: var(--text-3)"
-              x-text="`Built ${fmtBuilt(metaBuiltUtc)}`"></span>
+        <span class="flex items-center gap-2 whitespace-nowrap">
+          <span x-show="metaAsOf" class="font-mono text-[10px]" style="color: var(--text-3)"
+                x-text="`Holdings ${metaAsOf}`"></span>
+          <span x-show="metaBuiltUtc" class="font-mono text-[10px]" style="color: var(--text-3)"
+                x-text="`Built ${fmtBuilt(metaBuiltUtc)}`"></span>
+        </span>
       </div>
     </div>
 
@@ -347,7 +362,7 @@
             <span x-show="company" class="text-[11px] font-medium truncate max-w-[150px] sm:max-w-[280px]" style="color: var(--text-2)" x-text="company"></span>
             <span x-show="stockCurrency && stockCurrency !== 'USD'" class="text-[9px] font-medium font-mono px-1.5 py-0.5 rounded bg-[rgba(255,255,255,0.04)] text-[var(--text-2)]" x-text="stockCurrency"></span>
             <span x-show="stockPriceChange !== null" class="text-[10px] font-medium font-mono px-1.5 py-0.5 rounded"
-                  :style="`color: ${(stockPriceChange||0)>=0?'var(--up)':'var(--down)'}; background-color: ${(stockPriceChange||0)>=0?'rgba(16,185,129,0.06)':'rgba(239,68,68,0.06)'}`"
+                  :style="`color: ${(stockPriceChange||0)>=0?'var(--up)':'var(--down)'}; background-color: ${(stockPriceChange||0)>=0?'rgba(16,185,129,0.06)':'rgba(239,68,68,0.06)'}` + ((stockPriceChange !== null) ? '' : ';display:none')"
                   x-text="stockPriceChange !== null ? ((stockPriceChange>=0?'+':'')+stockPriceChange.toFixed(2)+'%') : ''"></span>
           </div>
           <div class="text-[10px] font-medium uppercase tracking-wider text-[var(--text-3)]">Price History & Range</div>
@@ -455,9 +470,9 @@
           <!-- HTML-based hover dot to prevent horizontal stretching in preserveAspectRatio="none" SVG -->
           <div x-show="stockHoverIdx!==null"
                class="absolute rounded-full pointer-events-none"
-               :style="`left: ${stockHoverXPx}px; top: ${stockHoverY}px; width: 8px; height: 8px; margin-left: -4px; margin-top: -4px; background: ${(stockPriceChange||0)>=0?'var(--cyan)':'#fb7185'}; border: 1.5px solid #000; box-sizing: border-box;`"></div>
+               :style="`left: ${stockHoverXPx}px; top: ${stockHoverY}px; width: 8px; height: 8px; margin-left: -4px; margin-top: -4px; background: ${(stockPriceChange||0)>=0?'var(--cyan)':'#fb7185'}; border: 1.5px solid #000; box-sizing: border-box;` + ((stockHoverIdx!==null) ? '' : ';display:none')"></div>
           <div x-show="stockHoverIdx!==null" class="chart-tooltip"
-               :style="`top:4px;left:${Math.min((stockHoverXPx||0)+12, 780)}px`">
+               :style="`top:4px;left:${Math.min((stockHoverXPx||0)+12, 780)}px` + ((stockHoverIdx!==null) ? '' : ';display:none')">
             <div class="font-mono text-[10px] mb-0.5" style="color:var(--text-3)" x-text="stockHoverDate"></div>
             <div class="font-mono text-xs font-medium"
                  :style="`color:${(stockPriceChange||0)>=0?'var(--cyan)':'#fb7185'}`"
@@ -482,14 +497,14 @@
       <div class="px-3 py-2 flex items-center justify-between flex-wrap gap-y-1" style="border-bottom: 1px solid var(--border)">
         <div class="flex items-center gap-2 flex-wrap">
           <div class="label-cyan label">Score decomposition</div>
-          <span class="text-[10px]" style="color: var(--text-3)">how each ETF contributes to the final score</span>
+          <span class="text-[10px]" style="color: var(--text-3)">each ETF's share of the summed per-fund scores (conviction is squared)</span>
         </div>
         <span class="chip" x-show="leaderboardRow?.concentration_score != null"
-              x-tooltip="`The largest holder supplies ${leaderboardRow?.concentration_score}% of the conviction mass. 85%+ is CONCENTRATED: the score rests on one fund.`"
+              x-tooltip="`Bar = each fund's share of the final score (conviction squared). The largest holder supplies ${leaderboardRow?.concentration_score}% of the linear conviction mass (before squaring), which is what the 85% CONCENTRATED rule uses.`"
               :style="(leaderboardRow?.concentration_score || 0) >= 85
                 ? 'background: rgba(251,146,60,0.10); color: #fdba74; border: 1px solid rgba(251,146,60,0.25)'
                 : 'background: rgba(255,255,255,0.03); color: var(--text-2); border: 1px solid var(--border)'"
-              x-text="(leaderboardRow?.concentration_score || 0) >= 85 ? `Concentrated · ${leaderboardRow?.concentration_score}% top fund` : `${leaderboardRow?.concentration_score}% from top fund`"></span>
+              x-text="`Top fund: ${scoreDecompRows[0] ? scoreDecompRows[0].etf + ' ' + scoreDecompRows[0].pct + '% of score · ' : ''}${leaderboardRow?.concentration_score}% of linear mass${(leaderboardRow?.concentration_score || 0) >= 85 ? ' · CONCENTRATED' : ''}`"></span>
       </div>
       <div class="px-3 py-3">
         <div class="decomp-bar">
@@ -498,7 +513,7 @@
           </template>
         </div>
         <!-- Legend with per-ETF breakdown -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-1 mt-2 text-[10px]">
+        <div class="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-[10px]">
           <template x-for="c in scoreDecompRows" :key="c.etf">
             <div class="flex items-center gap-1.5 cursor-pointer hover:bg-white/5 px-1 rounded"
                  @click="window.location.href = `index.html#etf=${c.etf}`"
@@ -525,12 +540,12 @@
         <div class="flex items-center gap-3 text-[10px] flex-wrap" style="color: var(--text-2)">
           <span class="flex items-center gap-1"><span class="inline-block w-3 h-2 rounded-sm" style="background: rgba(168,85,247,0.85)"></span> BURST</span>
           <span class="flex items-center gap-1"><span class="inline-block w-3 h-2 rounded-sm" style="background: rgba(248,113,113,0.85)"></span> CRATER</span>
-          <span class="flex items-center gap-1"><span class="inline-block w-3 h-2 rounded-sm" style="background: rgba(196,181,253,0.75)"></span> PRICE ↑ (burst, no fund)</span>
-          <span class="flex items-center gap-1"><span class="inline-block w-3 h-2 rounded-sm" style="background: rgba(253,164,175,0.75)"></span> PRICE ↓ (crater, no fund)</span>
+          <span x-show="_activeLaneKeys.has('surge')" class="flex items-center gap-1"><span class="inline-block w-3 h-2 rounded-sm" style="background: rgba(196,181,253,0.75)"></span> PRICE ↑ (burst, no fund)</span>
+          <span x-show="_activeLaneKeys.has('slide')" class="flex items-center gap-1"><span class="inline-block w-3 h-2 rounded-sm" style="background: rgba(253,164,175,0.75)"></span> PRICE ↓ (crater, no fund)</span>
           <span class="flex items-center gap-1"><span class="inline-block w-3 h-2 rounded-sm" style="background: rgba(52,211,153,0.85)"></span> HC</span>
-          <span class="flex items-center gap-1"><span class="inline-block w-3 h-2 rounded-sm" style="background: rgba(96,165,250,0.75)"></span> NEW</span>
-          <span class="flex items-center gap-1"><span class="inline-block w-3 h-2 rounded-sm" style="background: rgba(52,211,153,0.6)"></span> QUALITY</span>
-          <span class="flex items-center gap-1"><span class="inline-block w-3 h-2 rounded-sm" style="background: rgba(251,146,60,0.75)"></span> CONC</span>
+          <span x-show="_activeLaneKeys.has('newentry')" class="flex items-center gap-1"><span class="inline-block w-3 h-2 rounded-sm" style="background: rgba(96,165,250,0.75)"></span> NEW</span>
+          <span x-show="_activeLaneKeys.has('quality')" class="flex items-center gap-1"><span class="inline-block w-3 h-2 rounded-sm" style="background: rgba(52,211,153,0.6)"></span> QUALITY</span>
+          <span x-show="_activeLaneKeys.has('conc')" class="flex items-center gap-1"><span class="inline-block w-3 h-2 rounded-sm" style="background: rgba(251,146,60,0.75)"></span> CONC</span>
           <span class="flex items-center gap-1" style="color: var(--text-3)"><span class="inline-block w-6 h-px" style="background: rgba(255,255,255,0.5)"></span> Rank</span>
           <span class="text-[9px]" style="color: var(--text-3)">bright = 10+ days sustained · tick = entry point</span>
         </div>
@@ -576,10 +591,11 @@
           <span x-show="timelineStats.qualityDays > 0" style="color: var(--up)" x-text="`QUALITY · ${timelineStats.qualityDays}d`"></span>
           <span x-show="timelineStats.concDays > 0" style="color: #fb923c" x-text="`CONC · ${timelineStats.concDays}d`"></span>
           <span x-show="timelineStats.neutralDays > 0" style="color: var(--text-3)" x-text="`Neutral · ${timelineStats.neutralDays}d`"></span>
+          <span style="color: var(--text-3)" x-text="`· ${(flagHistory || []).length - timelineStats.neutralDays} of ${(flagHistory || []).length} days carry a signal; signals can overlap, so the counts can add up to more`"></span>
         </div>
         <!-- Hover tooltip -->
         <div x-show="tlci !== null" class="chart-tooltip"
-             :style="`top: 4px; left: ${Math.min((tlcx || 0) + 12, 780)}px`">
+             :style="`top: 4px; left: ${Math.min((tlcx || 0) + 12, 780)}px` + ((tlci !== null) ? '' : ';display:none')">
           <div class="font-mono text-[10px] mb-1" style="color: var(--text-3)" x-text="(flagHistory || [])[tlci]?.d || ''"></div>
           <!-- All active signals for this day -->
           <div class="flex flex-col gap-0.5">
@@ -627,11 +643,11 @@
           <!-- HTML-based last point dot to prevent horizontal stretching -->
           <div x-show="scoreHistory.length >= 2 && ci === null"
                class="absolute rounded-full pointer-events-none"
-               :style="`right: 0px; top: ${sparkY(scoreHistory[scoreHistory.length-1]?.s || 0, scoreHistory)}px; width: 6px; height: 6px; margin-right: -3px; margin-top: -3px; background: var(--cyan);`"></div>
+               :style="`right: 0px; top: ${sparkY(scoreHistory[scoreHistory.length-1]?.s || 0, scoreHistory)}px; width: 6px; height: 6px; margin-right: -3px; margin-top: -3px; background: var(--cyan);` + ((scoreHistory.length >= 2 && ci === null) ? '' : ';display:none')"></div>
           <!-- HTML-based hover dot to prevent horizontal stretching -->
           <div x-show="scoreHistory.length >= 2 && ci !== null && ci < scoreHistory.length"
                class="absolute rounded-full pointer-events-none"
-               :style="`left: ${cx}px; top: ${sparkY(scoreHistory[ci]?.s ?? 0, scoreHistory)}px; width: 8px; height: 8px; margin-left: -4px; margin-top: -4px; background: var(--cyan); border: 1.5px solid #000; box-sizing: border-box;`"></div>
+               :style="`left: ${cx}px; top: ${sparkY(scoreHistory[ci]?.s ?? 0, scoreHistory)}px; width: 8px; height: 8px; margin-left: -4px; margin-top: -4px; background: var(--cyan); border: 1.5px solid #000; box-sizing: border-box;` + ((scoreHistory.length >= 2 && ci !== null && ci < scoreHistory.length) ? '' : ';display:none')"></div>
           <!-- Min/max y-axis labels (HTML overlay - SVG text would stretch under preserveAspectRatio=none) -->
           <div x-show="scoreHistMax !== null" class="absolute left-0 top-0 text-[9px] font-mono px-1 rounded-b pointer-events-none"
                style="color: var(--text-3); background: rgba(0,0,0,0.45)" x-text="'max ' + scoreHistMax?.toFixed(1)"></div>
@@ -641,7 +657,7 @@
         <!-- Crosshair tooltip label -->
         <div x-show="ci !== null && scoreHistory[ci]"
              class="chart-tooltip"
-             :style="`top: 4px; left: ${Math.min((cx || 0) + 12, 780)}px`">
+             :style="`top: 4px; left: ${Math.min((cx || 0) + 12, 780)}px` + ((ci !== null && scoreHistory[ci]) ? '' : ';display:none')">
           <span class="font-mono num" style="color: var(--cyan)" x-text="scoreHistory[ci]?.s?.toFixed(1)"></span>
           <span style="color: var(--text-3)"> · </span>
           <span style="color: var(--text-2)" x-text="scoreHistory[ci]?.d"></span>
@@ -668,7 +684,7 @@
           <div class="label-cyan label">LEADERBOARD RANK - <span class="font-mono" x-text="ticker"></span> global position</div>
           <span x-show="lbCurrentRank" class="font-mono text-xs px-1.5 py-0.5 rounded" style="background: rgba(34,211,238,0.12); color: #22d3ee; border: 1px solid rgba(34,211,238,0.25)" x-text="'Currently #' + lbCurrentRank"></span>
         </div>
-        <div class="text-xs" style="color: var(--text-3)">rank 1 = top of entire universe · line up = improving</div>
+        <div class="text-xs" style="color: var(--text-3)">rank 1 = top of entire universe · line up = improving · amber bands = snapshot gaps where the tracked-fund count jumped by 3+, so rank breaks there are structural</div>
       </div>
       <div class="p-3 chart-wrap"
            @mousemove="
@@ -685,10 +701,10 @@
            "
            @mouseleave="lbci = null; lbcx = null">
         <!-- SVG container via x-html to prevent Alpine template quirks -->
-        <div data-lbsvg x-html="lbRankSvg" class="w-full" style="height: 210px"></div>
+        <div data-lbsvg x-html="lbRankSvg" class="w-full" style="height: 230px"></div>
         <!-- Crosshair tooltip -->
         <div x-show="lbci !== null && lbRankSeries && lbci < lbRankSeries.length && lbRankSeries[lbci]" class="chart-tooltip"
-             :style="`top: 4px; left: ${Math.min((lbcx || 0) + 12, 920)}px`">
+             :style="`top: 4px; left: ${Math.min((lbcx || 0) + 12, 920)}px` + ((lbci !== null && lbRankSeries && lbci < lbRankSeries.length && lbRankSeries[lbci]) ? '' : ';display:none')">
           <div class="font-mono text-[10px] mb-1" style="color: var(--text-3)" x-text="lbRankSeries[lbci]?.d || ''"></div>
           <div class="font-mono text-xs" style="color: #22d3ee" x-text="'Global Rank #' + (lbRankSeries[lbci]?.rank || '')"></div>
           <div class="text-[10px] mt-0.5" style="color: var(--text-3)" x-text="'out of ' + (lbRankSeries[lbci]?.total || '') + ' tracked'"></div>
@@ -696,11 +712,36 @@
       </div>
     </div>
 
+    <!-- CURRENT HOLDINGS SUMMARY: one row per fund that holds it now -->
+    <div x-show="currentHoldings.length" class="rounded-lg border mb-5" style="background: var(--surface); border-color: var(--border)">
+      <div class="px-3 py-2 flex items-center justify-between" style="border-bottom: 1px solid var(--border)">
+        <div class="label-cyan label">Current holders · <span x-text="currentHoldings.length"></span> tracked ETFs</div>
+        <div class="text-xs" style="color: var(--text-3)" x-text="`latest snapshot ${latestHoldingsDate || '—'} · weight change vs ~7 days earlier`"></div>
+      </div>
+      <div class="overflow-x-auto scrollbar">
+        <table class="w-full text-xs">
+          <thead class="text-zinc-500 uppercase tracking-wider"><tr>
+            <th class="text-left px-4 py-2 text-[10px] font-semibold">ETF</th><th class="text-left px-4 py-2 text-[10px] font-semibold">Tier</th>
+            <th class="text-right px-4 py-2 text-[10px] font-semibold">Rank in fund</th><th class="text-right px-4 py-2 text-[10px] font-semibold">Weight</th>
+            <th class="text-right px-4 py-2 text-[10px] font-semibold">Weight Δ 7d</th><th class="text-right px-4 py-2 text-[10px] font-semibold">Held since</th></tr></thead>
+          <tbody><template x-for="h in currentHoldings" :key="h.etf">
+            <tr class="row-hover" style="border-top: 1px solid rgba(255,255,255,0.03)">
+              <td class="px-4 py-1.5"><a class="font-mono font-medium text-cyan-400 hover:underline" :href="`index.html#etf=${h.etf}`" x-text="h.etf"></a></td>
+              <td class="px-4 py-1.5"><span class="chip text-[10px]" :style="tierChipStyle(h.tier)" x-text="h.tier"></span></td>
+              <td class="px-4 py-1.5 text-right num font-mono" x-text="`#${h.r}`"></td>
+              <td class="px-4 py-1.5 text-right num font-mono text-zinc-300" x-text="fmtWeight(h.w)"></td>
+              <td class="px-4 py-1.5 text-right num font-mono" :style="`color: ${flowColor(h.dw)}`" x-text="fmtFlow(h.dw)"></td>
+              <td class="px-4 py-1.5 text-right num font-mono" style="color: var(--text-3)" x-text="h.since"></td>
+            </tr></template></tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- RANK HISTORY CHART (per-ETF rank lines - upgraded) -->
     <div class="rounded-lg border mb-5" style="background: var(--surface); border-color: var(--border)">
       <div class="px-3 py-2 flex items-center justify-between" style="border-bottom: 1px solid var(--border)">
         <div class="label-cyan label">Rank history - across ETFs holding <span class="font-mono" x-text="ticker"></span></div>
-        <div class="text-xs" style="color: var(--text-3)">rank 1 = top · line up = improving</div>
+        <div class="text-xs" style="color: var(--text-3)" x-text="`rank 1 = top · line up = improving · holdings snapshots to ${latestHoldingsDate || '—'} (funds publish holdings with a lag)`"></div>
       </div>
       <div x-show="Object.keys(holdingsHistory).length === 0" class="py-8 text-center text-xs" style="color: var(--text-3)">No holdings history available</div>
       <div x-show="Object.keys(holdingsHistory).length > 0"
@@ -723,7 +764,7 @@
         <div x-html="rankHistorySvg" class="w-full" style="height: 250px"></div>
         <!-- Hover tooltip - built as HTML string to avoid Alpine template-in-template quirks -->
         <div x-show="rci !== null" x-html="rankHoverTooltipHtml"
-             class="chart-tooltip" :style="`top: 4px; left: ${Math.min((rcx || 0) + 12, 920)}px`"></div>
+             class="chart-tooltip" :style="`top: 4px; left: ${Math.min((rcx || 0) + 12, 920)}px` + ((rci !== null) ? '' : ';display:none')"></div>
         <!-- Legend row -->
         <div class="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-[10px]" style="color: var(--text-2)">
           <template x-for="line in rankLines" :key="line.etf">
@@ -753,13 +794,16 @@
       <template x-for="[etf, rows] in etfEntries" :key="etf">
         <div class="border rounded-lg mb-4 overflow-hidden" x-data="{ showAll: false }" style="background: var(--surface); border-color: var(--border)">
           <div class="px-4 py-2.5 flex items-center gap-2 border-b" style="background: rgba(255,255,255,0.015); border-color: var(--border)">
-            <span class="font-mono font-medium text-sm text-cyan-400" x-text="etf"></span>
+            <a class="font-mono font-medium text-sm text-cyan-400 hover:underline" :href="`index.html#etf=${etf}`" title="Open this ETF on the dashboard" x-text="etf"></a>
             <span class="chip text-[10px]" :style="tierChipStyle(etfTier(etf))" x-text="etfTier(etf)"></span>
+            <span x-show="etfExited(rows, etf)" class="chip text-[10px]" style="color: var(--down); border: 1px solid rgba(248,113,113,0.35); background: rgba(248,113,113,0.08)"
+                  :title="`Not in this fund's current holdings; last seen ${etfLastDate(rows)}`" x-text="`EXITED · last ${etfLastDate(rows)}`"></span>
             <span class="text-xs num font-mono ml-auto text-zinc-500" x-text="`${rows.length} snapshots`"></span>
+            <button type="button" x-show="showAll" @click="showAll = false" class="text-[10px] font-mono uppercase px-2 py-0.5 rounded border" style="color: var(--text-2); border-color: var(--border-2)">Collapse</button>
           </div>
-          <div class="overflow-x-auto scrollbar">
+          <div class="overflow-x-auto scrollbar" :style="showAll ? 'max-height: 480px; overflow-y: auto' : ''">
             <table class="w-full text-xs">
-              <thead class="text-zinc-500 uppercase tracking-wider" style="background: rgba(0,0,0,0.08); border-bottom: 1px solid var(--border)">
+              <thead class="text-zinc-500 uppercase tracking-wider" style="position: sticky; top: 0; z-index: 1; background: #0b0b0c; border-bottom: 1px solid var(--border)">
                 <tr>
                   <th class="text-left px-4 py-2 text-[10px] font-semibold">Date</th>
                   <th class="text-right px-4 py-2 text-[10px] font-semibold">Rank</th>
@@ -767,7 +811,7 @@
                   <th class="text-right px-4 py-2 text-[10px] font-semibold">Weight</th>
                   <th class="text-right px-4 py-2 text-[10px] font-semibold">Weight Δ</th>
                   <th class="text-left px-4 py-2 text-[10px] font-semibold cursor-help"
-                      x-tooltip="{html: '<b>STATUS</b> column:<br><b>NEW</b> = first appeared in this ETF within 14 days<br><b>-</b> = no special flag'}">
+                      x-tooltip="{html: '<b>STATUS</b> column:<br><b>NEW</b> = first appeared in this ETF within 14 days<br><b>FIRST SEEN</b> = oldest snapshot we have<br><b>LAST HELD</b> = final snapshot before the fund dropped it<br><b>TOP 10</b> = among the fund\'s ten largest positions<br><b>BIG MOVE</b> = rank changed 20+ places since the prior snapshot'}">
                     Status ⓘ</th>
                 </tr>
               </thead>
@@ -780,13 +824,9 @@
                     <td class="px-4 py-2 text-right num font-mono text-zinc-300" x-text="fmtWeight(row.w)"></td>
                     <td class="px-4 py-2 text-right num font-mono" :style="`color: ${flowColor(i < rows.length - 1 && rows[rows.length - 2 - i]?.w ? (row.w - rows[rows.length - 2 - i].w) / rows[rows.length - 2 - i].w : null)}`" x-text="fmtFlow(i < rows.length - 1 && rows[rows.length - 2 - i]?.w ? (row.w - rows[rows.length - 2 - i].w) / rows[rows.length - 2 - i].w : null)"></td>
                     <td class="px-4 py-2 text-left">
-                      <!-- NEW chip if this row is the first snapshot for this ETF -->
-                      <span x-show="row.is_new" class="chip"
-                            style="background: rgba(96,165,250,0.12); color: #60a5fa; border: 1px solid rgba(96,165,250,0.3)"
-                            x-tooltip="'First appearance in this ETF within the last 14 days'">NEW</span>
-                      <!-- em-dash fallback - never empty -->
-                      <span x-show="!row.is_new"
-                            class="text-xs text-zinc-600" style="margin-left: 2px">—</span>
+                      <span class="chip text-[10px]" :style="holdingStatus(rows, row, i, etf).style" x-text="holdingStatus(rows, row, i, etf).label"
+                            x-show="holdingStatus(rows, row, i, etf).label"></span>
+                      <span x-show="!holdingStatus(rows, row, i, etf).label" class="text-xs text-zinc-600" style="margin-left: 2px">—</span>
                     </td>
                   </tr>
                 </template>
@@ -806,16 +846,22 @@
   <!-- FOOTER -->
   <footer class="mt-6 pt-4 text-xs flex gap-4 flex-wrap items-center" style="border-top: 1px solid var(--border); color: var(--text-3)">
     <span>Conviction Labs · yieldchaser/etf-data</span>
-    <a href="index.html" style="color: var(--cyan); text-decoration: none;">← Dashboard</a>
+    <a href="index.html" style="color: var(--cyan); text-decoration: none;">Dashboard</a>
     <a href="markets.html" style="color: var(--text-3); text-decoration: none;">Markets</a>
+    <a href="markets.html?tab=flows" style="color: var(--text-3); text-decoration: none;">Fund Flows</a>
     <a href="sim.html" style="color: var(--text-3); text-decoration: none;">Portfolio Lab</a>
+    <a href="13f.html" style="color: var(--text-3); text-decoration: none;">13F Funds</a>
     <a href="backtest.html" style="color: var(--text-3); text-decoration: none;">Backtest</a>
-    <a href="methodology.html" style="color: var(--text-3); text-decoration: none;">Methodology</a>
+    <a href="methodology.html" style="color: var(--text-3); text-decoration: none;">How it works</a>
     <span class="sm:ml-auto">Data for research only · not investment advice</span>
   </footer>
 
 </div><!-- /app -->
 
+<script>
+// 1st, 2nd, 3rd, 4th … 11th–13th
+function ordinalNum(n) { const v = Math.round(n), t = v % 100; return v + (t >= 11 && t <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[v % 10] || 'th')); }
+</script>
 <script>
 function stockApp() {
   return {
@@ -1175,21 +1221,21 @@ function stockApp() {
       return [
         // Where it stands
         { label: 'Score', value: row.final_score != null ? Number(row.final_score).toFixed(1) : '—', color: 'var(--text)',
-          sub: row.score_percentile != null ? `${Math.round(row.score_percentile * 100)}th pct of own history` : '',
+          sub: row.score_percentile != null ? `${ordinalNum(row.score_percentile * 100)} pct of own history` : '',
           tip: 'Conviction score: Σ over holding funds of points × conviction², discounted for overlapping funds, × concentration, breadth and universe multipliers. See How it works §3.' },
         { label: 'Rank', value: `#${row.leaderboard_rank}`, color: 'var(--cyan)',
           sub: row.global_rank_best_30d ? `best #${row.global_rank_best_30d} in 30d` : '',
           tip: 'Global rank across every name any tracked fund holds (1 = highest conviction).' },
         { label: 'Funds', value: row.etf_count ?? '—', color: 'var(--text)',
-          sub: `${row.strategy_tier_count || 0} strategy tier${row.strategy_tier_count === 1 ? '' : 's'}`,
-          tip: 'Tracked ETFs holding the name today; strategy tiers count Scout / Quant / Quality / Trend (benchmark Core funds excluded).' },
+          sub: `${row.tier_breadth ?? row.strategy_tier_count ?? 0} tiers incl. Core · ${row.strategy_tier_count || 0} excl.`,
+          tip: 'Tracked ETFs holding the name today. Tiers incl. Core matches the n-tier badge above; tiers excl. Core (Scout / Quant / Quality / Trend only) is what HIGH CONVICTION requires.' },
         { label: 'Convinced holders', value: conv, color: conv >= 2 ? 'var(--up)' : 'var(--text)',
-          sub: row.flag === 'HIGH_CONVICTION' ? 'meets HC' : `HC needs 2 (+4 funds, 2 tiers)`,
+          sub: row.flag === 'HIGH_CONVICTION' ? 'meets HC' : `HC: 2+ convinced, 4+ funds, 2+ non-Core tiers`,
           tip: 'Non-benchmark funds holding it with conviction ≥ 0.6 (overweight and near the top of the fund\'s own book). HIGH CONVICTION needs 2 of these, 4+ funds and 2+ strategy tiers.' },
-        { label: 'Top-fund share', value: row.concentration_score != null ? `${Math.round(row.concentration_score)}%` : '—',
+        { label: 'Top-fund mass share', value: row.concentration_score != null ? `${Math.round(row.concentration_score)}%` : '—',
           color: (row.concentration_score || 0) >= 85 ? 'var(--amber)' : 'var(--text-2)',
-          sub: row.flag === 'CONCENTRATED' ? 'rests on one fund' : 'of conviction mass',
-          tip: 'Share of the conviction mass supplied by the single largest holder. ≥ 85% = CONCENTRATED: the score rests on one fund.' },
+          sub: row.flag === 'CONCENTRATED' ? 'rests on one fund' : `of linear conviction mass${this.scoreDecompRows.length ? ` · ${this.scoreDecompRows[0].pct}% of score` : ''}`,
+          tip: 'Share of the LINEAR conviction mass (points × conviction, before squaring) supplied by the single largest holder; this drives the CONCENTRATED flag at 85%. The Score decomposition below shows each fund\'s share of the final SCORE, where conviction is squared, so the top fund\'s score share is usually higher.' },
         // How it is moving
         { label: 'Score Δ 1d', value: dPct == null ? '—' : (dPct >= 0 ? '+' : '') + (dPct * 100).toFixed(1) + '%', color: tone(dPct || 0),
           sub: row.score_delta != null ? `${row.score_delta >= 0 ? '+' : ''}${Number(row.score_delta).toFixed(1)} pts` : '',
@@ -1209,8 +1255,56 @@ function stockApp() {
       ];
     },
 
+    // latest snapshot date across all funds: a fund whose own history stops earlier has exited
+    get latestHoldingsDate() {
+      let m = '';
+      for (const rows of Object.values(this.holdingsHistory || {})) for (const r of rows) if (r.d > m) m = r.d;
+      return m;
+    },
+    // Current holders come from the leaderboard's held_by list (authoritative). Funds publish holdings on
+    // different days, so comparing snapshot dates alone would mark a fund that is a day behind as exited;
+    // the date rule is only a fallback, with a week of tolerance.
+    get heldBySet() {
+      const hb = this.leaderboardRow?.held_by;
+      return hb ? new Set(String(hb).split(',').map(x => x.trim()).filter(Boolean)) : null;
+    },
+    etfExited(rows, etf) {
+      if (!rows || !rows.length) return false;
+      if (etf && this.heldBySet) return !this.heldBySet.has(etf);
+      const last = rows.reduce((a, r) => (r.d > a ? r.d : a), '');
+      const latest = this.latestHoldingsDate;
+      return !!latest && Date.parse(latest) - Date.parse(last) > 7 * 864e5;
+    },
+    etfLastDate(rows) { return (rows || []).reduce((a, r) => (r.d > a ? r.d : a), ''); },
+    // rows are oldest-first; i is the index in the newest-first table
+    holdingStatus(rows, row, i, etf) {
+      const prev = rows[rows.length - 2 - i];
+      if (row.is_new) return { label: 'NEW', style: 'background: rgba(96,165,250,0.12); color: #60a5fa; border: 1px solid rgba(96,165,250,0.3)' };
+      if (i === 0 && this.etfExited(rows, etf)) return { label: 'LAST HELD', style: 'color: var(--down); border: 1px solid rgba(248,113,113,0.35)' };
+      if (i === rows.length - 1) return { label: 'FIRST SEEN', style: 'color: var(--text-2); border: 1px solid var(--border-2)' };
+      if (prev && prev.r != null && row.r != null && Math.abs(prev.r - row.r) >= 20) return { label: 'BIG MOVE', style: 'color: var(--amber); border: 1px solid rgba(251,191,36,0.35)' };
+      if (row.r != null && row.r <= 10) return { label: 'TOP 10', style: 'color: var(--cyan); border: 1px solid rgba(34,211,238,0.3)' };
+      return { label: '', style: '' };
+    },
+    get currentHoldings() {
+      const latest = this.latestHoldingsDate;
+      if (!latest) return [];
+      const cutoff = new Date(Date.parse(latest + 'T00:00:00Z') - 7 * 864e5).toISOString().slice(0, 10);
+      return Object.entries(this.holdingsHistory || {})
+        .filter(([etf, rows]) => rows && rows.length && !this.etfExited(rows, etf))
+        .map(([etf, rows]) => {
+          const sorted = [...rows].sort((a, b) => a.d.localeCompare(b.d));
+          const last = sorted[sorted.length - 1];
+          const prior = [...sorted].reverse().find(r => r.d <= cutoff);
+          return { etf, tier: this.etfTier(etf) || 'Core', r: last.r, w: last.w, since: sorted[0].d,
+                   dw: prior && prior.w ? (last.w - prior.w) / prior.w : null };
+        })
+        .sort((a, b) => (b.w || 0) - (a.w || 0));
+    },
+    // current holders first, then funds that have exited
     get etfEntries() {
-      return Object.entries(this.holdingsHistory).sort((a, b) => a[0].localeCompare(b[0]));
+      return Object.entries(this.holdingsHistory)
+        .sort((a, b) => (this.etfExited(a[1], a[0]) - this.etfExited(b[1], b[0])) || a[0].localeCompare(b[0]));
     },
 
     etfTier(etf) { return this.tierMap[etf] || ''; },
@@ -1276,9 +1370,12 @@ function stockApp() {
         const p2 = points[i + 1];
         const p3 = points[i + 2] || p2;
         const c1x = p1[0] + (p2[0] - p0[0]) / 6 * t * 2;
-        const c1y = p1[1] + (p2[1] - p0[1]) / 6 * t * 2;
         const c2x = p2[0] - (p3[0] - p1[0]) / 6 * t * 2;
-        const c2y = p2[1] - (p3[1] - p1[1]) / 6 * t * 2;
+        // Keep both control points between the segment's end values so the curve never
+        // overshoots them (a rank line must not bend above #1 or past its real extremes).
+        const lo = Math.min(p1[1], p2[1]), hi = Math.max(p1[1], p2[1]);
+        const c1y = Math.min(hi, Math.max(lo, p1[1] + (p2[1] - p0[1]) / 6 * t * 2));
+        const c2y = Math.min(hi, Math.max(lo, p2[1] - (p3[1] - p1[1]) / 6 * t * 2));
         d += ` C${c1x.toFixed(2)},${c1y.toFixed(2)} ${c2x.toFixed(2)},${c2y.toFixed(2)} ${p2[0].toFixed(2)},${p2[1].toFixed(2)}`;
       }
       return d;
@@ -1316,7 +1413,8 @@ function stockApp() {
         const rows = hh[etf];
         if (!rows || !rows.length) continue;
         const tier = this.tierMap[etf] || 'Core';
-        const color = this.tierLineColor(tier);
+        // one colour per fund (tier stays in the legend); several funds of one tier used to share a colour
+        const color = ['#22d3ee', '#fbbf24', '#e879f9', '#34d399', '#f87171', '#818cf8', '#fb923c', '#2dd4bf', '#a3e635', '#f472b6', '#60a5fa', '#facc15'][lines.length % 12];
         const series = rows
           .filter(p => dateToX[p.d] !== undefined)
           .map(p => ({ r: p.r, d: p.d, x: dateToX[p.d], y: rankToY(p.r) }));
@@ -1604,7 +1702,9 @@ function stockApp() {
       const lanes = this._allLaneDefs().filter(l => active.has(l.key));
       const out = lanes.map((l, i) => ({ label: l.label, color: l.color + '0.75)', top: i * (LANE_H + LANE_GAP), h: LANE_H }));
       const lanesTotal = lanes.length * LANE_H + Math.max(0, lanes.length - 1) * LANE_GAP;
-      out.push({ label: 'RANK', color: 'rgba(255,255,255,0.4)', top: lanesTotal + 8, h: RANK_H });
+      const ranks = (this.flagHistory || []).map(e => e.rank).filter(Boolean);
+      const rankLabel = ranks.length >= 2 ? `RANK #${Math.min(...ranks)}–${Math.max(...ranks)}` : 'RANK';
+      out.push({ label: rankLabel, color: 'rgba(255,255,255,0.4)', top: lanesTotal + 8, h: RANK_H });
       return out;
     },
 
@@ -1837,7 +1937,7 @@ function stockApp() {
         const jx = xAtDate(j.date).toFixed(1);
         jumpMarker = `<g><title>Universe expanded ${j.funds_before}&#8594;${j.funds_after} ETFs on ${j.date}</title>` +
           `<line x1="${jx}" y1="10" x2="${jx}" y2="210" stroke="rgba(251,191,36,0.55)" stroke-width="1" stroke-dasharray="4 4"/>` +
-          `<text x="${(Number(jx) + 5).toFixed(1)}" y="206" transform="rotate(-90 ${(Number(jx) + 5).toFixed(1)} 206)" text-anchor="start" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:8px;fill:rgba(251,191,36,0.75)">Universe ${j.funds_before}&#8594;${j.funds_after} ETFs</text></g>`;
+          `<text x="${(Number(jx) + (Number(jx) > 760 ? -5 : 5)).toFixed(1)}" y="22" text-anchor="${Number(jx) > 760 ? 'end' : 'start'}" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9px;fill:rgba(251,191,36,0.85)">Universe ${j.funds_before}&#8594;${j.funds_after} ETFs</text></g>`;
       }
 
       return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="w-full" style="height: 210px; display: block">
@@ -1987,13 +2087,13 @@ function stockApp() {
     // Formatting
     formatMarketCap(val) {
       if (val == null || !isFinite(val)) return '—';
-      if (val >= 1e12) return '$' + (val / 1e12).toFixed(2) + ' T';
-      if (val >= 1e9) return '$' + (val / 1e9).toFixed(1) + ' B';
-      if (val >= 1e6) return '$' + (val / 1e6).toFixed(1) + ' M';
+      if (val >= 1e12) return '$' + (val / 1e12).toFixed(2) + 'T';
+      if (val >= 1e9) return '$' + (val / 1e9).toFixed(1) + 'B';
+      if (val >= 1e6) return '$' + (val / 1e6).toFixed(1) + 'M';
       return '$' + val.toLocaleString('en-US');
     },
     fmtWeight(n) { if (n == null || !isFinite(n)) return '—'; return (Number(n) * 100).toFixed(2) + '%'; },
-    fmtFlow(n) { if (n == null || !isFinite(n)) return '—'; const v = Number(n) * 100; if (Math.abs(v) > 9999) return '—'; return (v >= 0 ? '+' : '') + v.toFixed(1) + '%'; },
+    fmtFlow(n) { if (n == null || !isFinite(n)) return '—'; let v = Number(n) * 100; if (Math.abs(v) > 9999) return '—'; if (Math.abs(v) < 0.05) v = 0; return (v > 0 ? '+' : v === 0 ? '' : '') + v.toFixed(1) + '%'; },
     fmtRankDelta(n) { if (n == null || !isFinite(n)) return '—'; const v = Number(n); if (v === 0) return '—'; return v > 0 ? `▲${v}` : `▼${Math.abs(v)}`; },
     flowColor(n) { if (n == null || !isFinite(n)) return 'var(--text-3)'; if (n > 0.02) return 'var(--up)'; if (n < -0.02) return 'var(--down)'; return 'var(--text-2)'; },
     rankDeltaColor(n) { if (n == null || !isFinite(n)) return 'var(--text-3)'; if (n > 0) return 'var(--up)'; if (n < 0) return 'var(--down)'; return 'var(--text-3)'; },

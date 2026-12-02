@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Conviction Labs · Backtest</title>
-  <meta name="description" content="Backtest results for Conviction Labs strategies: HC Entry, BURST Trigger, CRATER Trigger (short), Top-10 Score vs SPX baseline.">
+  <meta name="description" content="Backtest of the Conviction Labs v4 signals (HC entry, BURST, CRATER, Top-10) with overlapping weekly cohorts and daily NAV, against SPY and the equal-weight universe.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2309090b'/%3E%3Cpath d='M6 22L13 14.5L18 18.5L26 9.5' fill='none' stroke='%2322d3ee' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='26' cy='9.5' r='2.5' fill='%2322d3ee'/%3E%3C/svg%3E">
   <meta name="color-scheme" content="dark">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { future: { hoverOnlyWhenSupported: true } };   // no sticky hover after a tap</script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
   <style>
     :root {
@@ -32,6 +33,9 @@
     .crosshair-line { stroke: rgba(255,255,255,0.15); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
     @keyframes pulse-fade { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
     .pulse-load { animation: pulse-fade 1.4s ease-in-out infinite; }
+      /* a clicked button keeps focus; only keyboard focus gets an outline, so the last-clicked
+       button never looks selected next to the real active one */
+    button:focus:not(:focus-visible), a:focus:not(:focus-visible), [role="tab"]:focus:not(:focus-visible) { outline: none; box-shadow: none; }
   </style>
 </head>
 <body>
@@ -47,80 +51,93 @@
       </div>
       <h1 class="text-xl font-medium" style="color: var(--cyan)">Strategy Backtest</h1>
       <div class="text-xs mt-1" style="color: var(--text-2)">
-        Equal-weighted 30-day hold · US-listed names only (yfinance coverage)
+        v4 signals · overlapping weekly cohorts · daily NAV · equal weight
       </div>
     </div>
     <nav class="flex flex-wrap gap-1 text-xs">
       <a href="index.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color:var(--text-2);border-color:var(--border);text-decoration:none">Dashboard</a>
       <a href="markets.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color:var(--text-2);border-color:var(--border);text-decoration:none">Markets</a>
+      <a href="markets.html?tab=flows" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color:var(--text-2);border-color:var(--border);text-decoration:none">Fund Flows</a>
       <a href="sim.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color:var(--text-2);border-color:var(--border);text-decoration:none">Portfolio Lab</a>
-      <a href="methodology.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color:var(--text-2);border-color:var(--border);text-decoration:none"
-         title="How Conviction Labs works">How it works</a>
+      <a href="13f.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color:var(--text-2);border-color:var(--border);text-decoration:none">13F Funds</a>
+      <a href="backtest.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color:var(--cyan);border-color:rgba(34,211,238,0.3);background:rgba(34,211,238,0.08);text-decoration:none">Backtest</a>
+      <a href="methodology.html" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition" style="color:var(--text-2);border-color:var(--border);text-decoration:none">How it works</a>
+      <a href="https://github.com/yieldchaser/etf-data" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-md border font-medium tracking-wider uppercase transition whitespace-nowrap" style="color:var(--text-2);border-color:var(--border);text-decoration:none">Source ↗</a>
     </nav>
   </header>
 
   <!-- LOADING -->
   <div x-show="loading" class="pulse-load text-center py-20" style="color:var(--text-3)">
     <div class="text-lg mb-2">Loading backtest data…</div>
-    <div class="text-xs">Run <code>python -m conviction.backtest</code> to generate</div>
+    <div class="text-xs">Run <code>python -m conviction.cohort_backtest</code> to generate</div>
   </div>
 
   <!-- ERROR -->
   <div x-show="!loading && error" class="rounded-lg border px-6 py-10 text-center" style="background:var(--surface);border-color:var(--border)">
     <div class="text-base mb-2" style="color:var(--down)">Backtest data not found</div>
-    <div class="text-xs mb-4" style="color:var(--text-3)">Run: <code class="px-1 rounded" style="background:var(--surface-2)">python -m conviction.backtest</code></div>
+    <div class="text-xs mb-4" style="color:var(--text-3)">Run: <code class="px-1 rounded" style="background:var(--surface-2)">python -m conviction.cohort_backtest</code></div>
     <a href="index.html" class="text-xs px-3 py-1.5 rounded-md border transition" style="color:var(--cyan);border-color:rgba(34,211,238,0.3);text-decoration:none">← Back to Dashboard</a>
   </div>
 
   <!-- MAIN CONTENT -->
   <div x-show="!loading && !error">
 
-    <!-- Build info -->
-    <div class="text-xs mb-5" style="color:var(--text-3)">
-      Generated <span class="num font-mono" x-text="formatBuilt(data.generated_at_utc)"></span>
-      · Hold period: <span class="num font-mono" x-text="data.hold_days"></span> days
+    <!-- Method + controls -->
+    <div class="rounded-lg border p-3 mb-4 text-xs leading-relaxed" style="background:var(--surface);border-color:var(--border);color:var(--text-2)">
+      <span class="label mr-2">Method</span>
+      Every week one sleeve buys that week's basket (equal weight) and holds it for the chosen period; capital is split into
+      <span class="num font-mono text-zinc-200" x-text="hold ? hold.sleeves : '—'"></span> sleeves so overlapping holds never compound on top of each other, and a sleeve with nothing to buy stays in cash.
+      Signals from <span class="num font-mono text-zinc-200" x-text="data.signals_from || '—'"></span>, prices to <span class="num font-mono text-zinc-200" x-text="data.prices_to || '—'"></span>
+      (built <span class="num font-mono" x-text="formatBuilt(data.generated_at_utc)"></span>). Local-currency daily closes; no costs or slippage. Open cohorts are marked to market.
+    </div>
+    <div class="flex flex-wrap items-center gap-2 mb-4 text-xs">
+      <span class="label">Hold</span>
+      <template x-for="h in Object.keys(data.holds || {})" :key="h">
+        <button @click="holdKey = h" class="px-2.5 py-1 rounded border font-mono transition"
+                :style="holdKey === h ? 'color:var(--cyan);border-color:rgba(34,211,238,0.4);background:rgba(34,211,238,0.08)' : 'color:var(--text-2);border-color:var(--border)'"
+                x-text="h + 'd'"></button>
+      </template>
+      <span class="w-px h-4 mx-1" style="background:var(--border-2)"></span>
+      <button @click="logScale = !logScale" class="px-2.5 py-1 rounded border font-mono transition"
+              :style="logScale ? 'color:var(--cyan);border-color:rgba(34,211,238,0.4);background:rgba(34,211,238,0.08)' : 'color:var(--text-2);border-color:var(--border)'">LOG</button>
     </div>
 
     <!-- STATS TABLE -->
     <div class="rounded-lg border mb-6 overflow-hidden" style="background:var(--surface);border-color:var(--border)">
       <div class="px-3 py-2" style="border-bottom:1px solid var(--border)">
-        <div class="label-cyan label">Strategy Performance Summary</div>
+        <div class="label-cyan label" x-text="`Strategy performance · ${holdKey}-day hold`"></div>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead class="text-[10px] uppercase tracking-wider" style="background:#050505;color:var(--text-3)">
             <tr style="border-bottom:1px solid var(--border)">
               <th class="text-left px-3 py-2">Strategy</th>
-              <th class="text-left px-3 py-2 hidden sm:table-cell">Description</th>
+              <th class="text-right px-3 py-2">Total</th>
+              <th class="text-right px-3 py-2">Max DD</th>
+              <th class="text-right px-3 py-2">Ann. vol</th>
               <th class="text-right px-3 py-2">Trades</th>
-              <th class="text-right px-3 py-2">Win Rate</th>
-              <th class="text-right px-3 py-2">Avg Return</th>
-              <th class="text-right px-3 py-2 hidden md:table-cell">Max Drawdown</th>
-              <th class="text-right px-3 py-2 hidden md:table-cell">Sharpe</th>
+              <th class="text-right px-3 py-2" title="Share of trades with a positive return">Win rate</th>
+              <th class="text-right px-3 py-2">Avg trade</th>
+              <th class="text-right px-3 py-2" title="Average trade return minus SPY over the same dates">vs SPY</th>
+              <th class="text-right px-3 py-2" title="Average share of capital invested (the rest waits in cash for signals)">Invested</th>
             </tr>
           </thead>
           <tbody>
-            <template x-for="[key, strat] in Object.entries(data.strategies || {})" :key="key">
-              <tr class="hover:bg-white/5 transition" style="border-bottom:1px solid rgba(255,255,255,0.03)">
-                <td class="px-3 py-2 font-medium">
-                  <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full" :style="`background:${key ? stratColor(key) : 'transparent'}`"></span>
-                    <span x-text="strat ? strat.label : ''"></span>
-                  </div>
+            <template x-for="r in tableRows" :key="r.key">
+              <tr class="hover:bg-white/5 transition cursor-pointer" style="border-bottom:1px solid rgba(255,255,255,0.03)" @click="r.trades && (tradeKey = r.key)">
+                <td class="px-3 py-2">
+                  <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm" :style="`background:${r.color}`"></span>
+                    <span class="font-medium" x-text="r.label"></span></div>
+                  <div class="text-[10.5px] mt-0.5" style="color:var(--text-3)" x-text="r.description"></div>
                 </td>
-                <td class="px-3 py-2 hidden sm:table-cell text-xs" style="color:var(--text-2)" x-text="strat.description"></td>
-                <td class="px-3 py-2 text-right num font-mono" x-text="strat.stats?.n_trades ?? '—'"></td>
-                <td class="px-3 py-2 text-right num font-mono"
-                    :style="`color:${(strat.stats?.win_rate||0)>=0.5?'var(--up)':'var(--down)'}`"
-                    x-text="strat.stats?.win_rate != null ? (strat.stats.win_rate*100).toFixed(0)+'%' : '—'"></td>
-                <td class="px-3 py-2 text-right num font-mono"
-                    :style="`color:${(strat.stats?.avg_return||0)>=0?'var(--up)':'var(--down)'}`"
-                    x-text="strat.stats?.avg_return != null ? ((strat.stats.avg_return>=0?'+':'')+((strat.stats.avg_return||0)*100).toFixed(1)+'%') : '—'"></td>
-                <td class="px-3 py-2 text-right num font-mono hidden md:table-cell" style="color:var(--down)"
-                    x-text="strat.stats?.max_drawdown != null ? ((strat.stats.max_drawdown*100).toFixed(1)+'%') : '—'"></td>
-                <td class="px-3 py-2 text-right num font-mono hidden md:table-cell"
-                    :style="`color:${(strat.stats?.sharpe||0)>=1?'var(--up)':(strat.stats?.sharpe||0)>=0?'var(--text-2)':'var(--down)'}`"
-                    x-text="strat.stats?.sharpe != null ? strat.stats.sharpe.toFixed(2) : '—'"></td>
+                <td class="px-3 py-2 text-right num font-mono" :style="`color:${tone(r.st.total_return)}`" x-text="pct(r.st.total_return)"></td>
+                <td class="px-3 py-2 text-right num font-mono" style="color:var(--down)" x-text="pct(r.st.max_drawdown)"></td>
+                <td class="px-3 py-2 text-right num font-mono" style="color:var(--text-2)" x-text="pct(r.st.ann_vol, false)"></td>
+                <td class="px-3 py-2 text-right num font-mono" x-text="r.st.n_trades || '—'"></td>
+                <td class="px-3 py-2 text-right num font-mono" x-text="r.st.win_rate != null ? Math.round(r.st.win_rate * 100) + '%' : '—'"></td>
+                <td class="px-3 py-2 text-right num font-mono" :style="`color:${tone(r.st.avg_trade)}`" x-text="pct(r.st.avg_trade)"></td>
+                <td class="px-3 py-2 text-right num font-mono" :style="`color:${tone(r.st.avg_excess)}`" x-text="pct(r.st.avg_excess)"></td>
+                <td class="px-3 py-2 text-right num font-mono" style="color:var(--text-2)" x-text="r.st.invested != null ? Math.round(r.st.invested * 100) + '%' : '—'"></td>
               </tr>
             </template>
           </tbody>
@@ -128,64 +145,64 @@
       </div>
     </div>
 
-    <!-- CUMULATIVE RETURNS CHART -->
+    <!-- NAV CHART -->
     <div class="rounded-lg border mb-6" style="background:var(--surface);border-color:var(--border)">
       <div class="px-3 py-2 flex items-center justify-between" style="border-bottom:1px solid var(--border)">
-        <div class="label-cyan label">Cumulative Returns by Strategy</div>
-        <div class="text-xs" style="color:var(--text-3)">equal-weighted · 30-day hold</div>
+        <div class="label-cyan label">Growth of 1 · daily NAV</div>
+        <div class="text-xs" style="color:var(--text-3)">click a legend entry to show or hide it</div>
       </div>
-      <div class="p-3 relative" x-data="{hx:null,hi:null}"
-           @mousemove="
-             const svg=$el.querySelector('svg');
-             if(!svg||!chartDates.length)return;
-             const rect=svg.getBoundingClientRect();
-             const rx=$event.clientX-rect.left;
-             const n=chartDates.length;
-             if(n<2)return;
-             hi=Math.max(0,Math.min(n-1,Math.round((rx/rect.width)*(n-1))));
-             hx=(hi/(n-1))*rect.width;
-           "
-           @mouseleave="hi=null;hx=null">
-        <svg viewBox="0 0 1000 300" class="w-full" style="height:300px;overflow:visible">
-          <!-- Grid lines -->
-          <line x1="0" x2="1000" y1="80" y2="80" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
-          <line x1="0" x2="1000" y1="150" y2="150" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
-          <line x1="0" x2="1000" y1="220" y2="220" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
-          <!-- Zero line -->
-          <line :x1="0" :x2="1000" :y1="zeroY" :y2="zeroY" stroke="rgba(255,255,255,0.12)" stroke-width="1" stroke-dasharray="4 4"/>
-          <!-- Strategy lines (x-html: SVG namespace can't host <template x-for>) -->
-          <g x-html="strategyLinesSvg"></g>
-          <!-- Crosshair -->
-          <line class="crosshair-line" x-show="hi !== null" :x1="hi !== null ? (hi/(chartDates.length-1))*1000 : 0" y1="0" :x2="hi !== null ? (hi/(chartDates.length-1))*1000 : 0" y2="300"/>
-          <!-- X-axis labels -->
-          <g style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9px" fill="var(--text-3)">
-            <text x="0" y="298" text-anchor="start" x-text="chartDates[0]?.slice(0,7)||''"></text>
-            <text x="500" y="298" text-anchor="middle" x-text="chartDates[Math.floor(chartDates.length/2)]?.slice(0,7)||''"></text>
-            <text x="1000" y="298" text-anchor="end" x-text="chartDates[chartDates.length-1]?.slice(0,7)||''"></text>
-          </g>
-        </svg>
-        <!-- Crosshair tooltip -->
+      <div class="p-3 relative" @mousemove="hover($event)" @mouseleave="hi = null">
+        <div x-html="chartSvg"></div>
         <div x-show="hi !== null" class="absolute pointer-events-none rounded-md px-3 py-2 text-xs"
-             :style="`top:8px;left:${Math.min((hx||0)+12,300)}px;background:var(--surface-2);border:1px solid var(--border-2)`">
-          <div class="font-mono mb-1" style="color:var(--text-3)" x-text="chartDates[hi]||''"></div>
-          <template x-for="[key,strat] in Object.entries(data.strategies||{})" :key="key">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full" :style="`background:${key ? stratColor(key) : 'transparent'}`"></span>
-              <span class="font-mono" x-text="strat ? strat.label : ''"></span>
-              <span class="num font-mono ml-auto" :style="`color:${key ? stratColor(key) : 'transparent'}`"
-                    x-text="strat ? chartReturnAt(strat.cumulative_returns, hi) : ''"></span>
-            </div>
+             :style="`top:8px;left:${Math.min((hx||0)+70, 760)}px;background:var(--surface-2);border:1px solid var(--border-2)` + ((hi !== null) ? '' : ';display:none')">
+          <div class="font-mono mb-1" style="color:var(--text-3)" x-text="calendar[hi] || ''"></div>
+          <template x-for="sr in visibleSeries" :key="sr.key">
+            <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full" :style="`background:${sr.color}`"></span>
+              <span x-text="sr.label"></span><span class="num font-mono ml-auto pl-3" :style="`color:${sr.color}`" x-text="valAt(sr, hi)"></span></div>
           </template>
         </div>
-        <!-- Legend -->
-        <div class="flex flex-wrap gap-4 mt-2 text-xs">
-          <template x-for="[key,strat] in Object.entries(data.strategies||{})" :key="key">
-            <div class="flex items-center gap-1.5">
-              <span class="inline-block w-5 h-0.5 rounded" :style="`background:${key ? stratColor(key) : 'transparent'}`"></span>
-              <span x-text="strat ? strat.label : ''"></span>
-            </div>
+        <div class="flex flex-wrap gap-3 mt-2 text-xs">
+          <template x-for="sr in allSeries" :key="sr.key">
+            <button @click="toggle(sr.key)" class="flex items-center gap-1.5 px-1.5 py-0.5 rounded border transition"
+                    :style="hidden[sr.key] ? 'opacity:0.4;border-color:var(--border)' : 'border-color:var(--border-2)'">
+              <span class="inline-block w-5 h-0.5 rounded" :style="`background:${sr.color}`"></span><span x-text="sr.label"></span>
+            </button>
           </template>
         </div>
+      </div>
+    </div>
+
+    <!-- TRADE LOG -->
+    <div class="rounded-lg border mb-6" style="background:var(--surface);border-color:var(--border)">
+      <div class="px-3 py-2 flex flex-wrap items-center gap-2" style="border-bottom:1px solid var(--border)">
+        <div class="label-cyan label">Trade log</div>
+        <select x-model="tradeKey" class="bg-transparent border rounded px-2 py-0.5 text-xs" style="border-color:var(--border-2);color:var(--text)">
+          <template x-for="(v, k) in (hold ? hold.strategies : {})" :key="k"><option :value="k" :selected="k === tradeKey" x-text="v.label" style="background:#111"></option></template>
+        </select>
+        <input x-model="tradeQ" placeholder="Ticker" class="bg-transparent border rounded px-2 py-0.5 text-xs w-24" style="border-color:var(--border-2);color:var(--text)">
+        <span class="text-[11px] ml-auto" style="color:var(--text-3)" x-text="`${trades.length} trades · newest first · open = still inside the hold window`"></span>
+      </div>
+      <div class="overflow-auto" style="max-height:420px">
+        <table class="w-full text-xs">
+          <thead class="text-[10px] uppercase tracking-wider" style="position:sticky;top:0;background:#050505;color:var(--text-3)">
+            <tr><th class="text-left px-3 py-2">Ticker</th><th class="text-left px-3 py-2">Cohort</th><th class="text-left px-3 py-2">Bought</th><th class="text-left px-3 py-2">Sold</th>
+              <th class="text-right px-3 py-2">Return</th><th class="text-right px-3 py-2">SPY</th><th class="text-right px-3 py-2">Excess</th></tr>
+          </thead>
+          <tbody>
+            <template x-for="t in trades.slice(0, 300)" :key="t.t + t.cohort">
+              <tr style="border-top:1px solid rgba(255,255,255,0.03)">
+                <td class="px-3 py-1.5 font-mono"><a :href="`stock.html?t=${encodeURIComponent(t.t)}`" class="hover:underline" style="color:var(--text)" x-text="t.t"></a></td>
+                <td class="px-3 py-1.5 font-mono" style="color:var(--text-3)" x-text="t.cohort"></td>
+                <td class="px-3 py-1.5 font-mono" style="color:var(--text-2)" x-text="t.in"></td>
+                <td class="px-3 py-1.5 font-mono" style="color:var(--text-2)" x-text="t.out + (t.open ? ' · open' : '')"></td>
+                <td class="px-3 py-1.5 text-right num font-mono" :style="`color:${tone(t.ret)}`" x-text="pct(t.ret)"></td>
+                <td class="px-3 py-1.5 text-right num font-mono" style="color:var(--text-2)" x-text="pct(t.spy)"></td>
+                <td class="px-3 py-1.5 text-right num font-mono" :style="`color:${tone(t.excess)}`" x-text="pct(t.excess)"></td>
+              </tr>
+            </template>
+            <tr x-show="!trades.length"><td colspan="7" class="px-3 py-8 text-center" style="color:var(--text-3)">No trades for this selection.</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -193,9 +210,13 @@
 
   <footer class="mt-6 pt-4 text-xs flex gap-4 flex-wrap items-center" style="border-top:1px solid var(--border);color:var(--text-3)">
     <span>Conviction Labs · yieldchaser/etf-data</span>
-    <a href="index.html" style="color:var(--cyan);text-decoration:none">← Dashboard</a>
+    <a href="index.html" style="color:var(--cyan);text-decoration:none">Dashboard</a>
     <a href="markets.html" style="color:var(--text-3);text-decoration:none">Markets</a>
-    <a href="methodology.html" style="color:var(--text-3);text-decoration:none">Methodology</a>
+    <a href="markets.html?tab=flows" style="color:var(--text-3);text-decoration:none">Fund Flows</a>
+    <a href="sim.html" style="color:var(--text-3);text-decoration:none">Portfolio Lab</a>
+    <a href="13f.html" style="color:var(--text-3);text-decoration:none">13F Funds</a>
+    <a href="backtest.html" style="color:var(--text-3);text-decoration:none">Backtest</a>
+    <a href="methodology.html" style="color:var(--text-3);text-decoration:none">How it works</a>
     <span class="sm:ml-auto">Simulated results for research only · not investment advice</span>
   </footer>
 </div>
@@ -203,107 +224,102 @@
 <div id="tt"></div>
 <script>
 function btApp() {
+  const COLORS = { hc_entry: '#34d399', burst: '#c084fc', crater: '#fb7185', top10: '#22d3ee', spy: '#e4e4e7', universe: '#fbbf24' };
   return {
     data: {}, loading: true, error: false,
+    holdKey: '30', logScale: false, hidden: {}, hi: null, hx: null, tradeKey: 'top10', tradeQ: '',
 
     async load() {
       try {
-        this.data = await fetch('data/backtest.json').then(r => {
-          if (!r.ok) throw new Error(r.status);
-          return r.json();
-        });
+        this.data = await fetch(`data/backtest.json?v=${Date.now()}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+        if (!this.data.holds) throw new Error('old format');
+        this.holdKey = String(this.data.default_hold || Object.keys(this.data.holds)[0]);
+        const ks = Object.keys(this.hold.strategies || {});
+        if (!ks.includes(this.tradeKey)) this.tradeKey = ks[0] || '';
       } catch (e) {
         this.error = true;
       } finally {
         this.loading = false;
       }
     },
-
-    stratColor(key) {
-      return {
-        hc_entry:       '#34d399',
-        burst_trigger:  '#c084fc',
-        top10_score:    '#22d3ee',
-        baseline:       '#71717a',
-      }[key] || '#a1a1aa';
+    get hold() { return (this.data.holds || {})[this.holdKey] || null; },
+    get allSeries() {
+      const h = this.hold; if (!h) return [];
+      const out = Object.entries(h.strategies).map(([k, v]) => ({ key: k, label: v.label, color: COLORS[k] || '#a1a1aa', nav: v.nav }));
+      if (h.benchmark) out.push({ key: 'spy', label: h.benchmark.label, color: COLORS.spy, nav: h.benchmark.nav, dash: true });
+      if (h.universe) out.push({ key: 'universe', label: h.universe.label, color: COLORS.universe, nav: h.universe.nav, dash: true });
+      return out;
     },
+    get visibleSeries() { return this.allSeries.filter(s => !this.hidden[s.key]); },
+    get calendar() { const s = this.allSeries.find(x => x.nav && x.nav.length); return s ? s.nav.map(p => p[0]) : []; },
+    get tableRows() {
+      const h = this.hold; if (!h) return [];
+      const rows = Object.entries(h.strategies).map(([k, v]) => ({ key: k, label: v.label, description: v.description, color: COLORS[k], st: v.stats || {}, trades: true }));
+      if (h.benchmark) rows.push({ key: 'spy', label: h.benchmark.label, description: 'Benchmark: buy and hold', color: COLORS.spy, st: h.benchmark.stats || {} });
+      if (h.universe) rows.push({ key: 'universe', label: h.universe.label, description: 'Benchmark: every tracked name, equal weight, rebalanced daily', color: COLORS.universe, st: h.universe.stats || {} });
+      return rows;
+    },
+    get trades() {
+      const s = this.hold && this.hold.strategies[this.tradeKey];
+      const q = this.tradeQ.trim().toUpperCase();
+      return s ? [...s.trades].reverse().filter(t => !q || t.t.toUpperCase().includes(q)) : [];
+    },
+    toggle(k) { this.hidden = { ...this.hidden, [k]: !this.hidden[k] }; },
+    pct(v, sign = true) {
+      if (v == null || !isFinite(v)) return '—';
+      let x = v * 100; if (Math.abs(x) < 0.05) x = 0;
+      return (sign && x > 0 ? '+' : '') + x.toFixed(1) + '%';
+    },
+    tone(v) { return v == null ? 'var(--text-3)' : v > 0 ? 'var(--up)' : v < 0 ? 'var(--down)' : 'var(--text-2)'; },
+    formatBuilt(s) { return s ? s.replace('T', ' ').replace('Z', ' UTC').slice(0, 20) : '—'; },
+    valAt(sr, i) { const p = sr.nav[i]; return p ? this.pct(p[1] - 1) : '—'; },
 
-    // ── Cumulative returns chart ──────────────────────────────────────────
-    get chartDates() {
-      const strats = Object.values(this.data.strategies || {});
-      const allDates = new Set();
-      for (const s of strats) {
-        for (const p of (s.cumulative_returns || [])) allDates.add(p.date);
+    // chart: labelled y axis (0 = start), gridlines, dated x axis
+    W: 1000, H: 320, PL: 56, PR: 16, PT: 14, PB: 28,
+    get yRange() {
+      const vals = this.visibleSeries.flatMap(s => s.nav.map(p => p[1])).filter(v => v > 0);
+      if (!vals.length) return [0.9, 1.1];
+      let mn = Math.min(...vals, 1), mx = Math.max(...vals, 1);
+      const pad = (mx - mn) * 0.08 || 0.05;
+      return [Math.max(0.01, mn - pad), mx + pad];
+    },
+    yS(v) {
+      const [mn, mx] = this.yRange, h = this.H - this.PT - this.PB;
+      if (this.logScale) return this.PT + h - (Math.log(v) - Math.log(mn)) / (Math.log(mx) - Math.log(mn)) * h;
+      return this.PT + h - (v - mn) / (mx - mn) * h;
+    },
+    get chartSvg() {
+      const cal = this.calendar; if (cal.length < 2) return '<div class="py-10 text-center text-xs" style="color:var(--text-3)">Not enough history yet</div>';
+      const { W, H, PL, PR, PT, PB } = this;
+      const x = (i) => PL + i / (cal.length - 1) * (W - PL - PR);
+      const [mn, mx] = this.yRange;
+      let g = '';
+      const step = (() => { const raw = (mx - mn) / 5; const m = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(k => k * m).find(k => k >= raw); })();
+      for (let v = Math.ceil(mn / step) * step; v <= mx + 1e-9; v += step) {
+        const y = this.yS(v), z = Math.abs(v - 1) < 1e-9;
+        g += `<line x1="${PL}" x2="${W - PR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,${z ? 0.22 : 0.05})" ${z ? '' : 'stroke-dasharray="2 3"'}/>`;
+        g += `<text x="${PL - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" style="font:9px ui-monospace,monospace;fill:#71717a">${this.pct(v - 1)}</text>`;
       }
-      return Array.from(allDates).sort();
-    },
-
-    get chartMinMax() {
-      const strats = Object.values(this.data.strategies || {});
-      let mn = 0, mx = 0;
-      for (const s of strats) {
-        for (const p of (s.cumulative_returns || [])) {
-          mn = Math.min(mn, p.total_return);
-          mx = Math.max(mx, p.total_return);
-        }
+      const months = []; let last = '';
+      cal.forEach((d, i) => { const m = d.slice(0, 7); if (m !== last) { months.push([i, m]); last = m; } });
+      const every = Math.max(1, Math.ceil(months.length / 8));
+      let lastX = -1e9;
+      months.forEach(([i, m], k) => { if (k % every !== 0 || x(i) - lastX < 60) return; lastX = x(i); g += `<text x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" style="font:9px ui-monospace,monospace;fill:#71717a">${m}</text>`; });
+      let lines = '';
+      for (const s of this.visibleSeries) {
+        const idx = new Map(s.nav.map((p, i) => [p[0], p[1]]));
+        const d = cal.map((c, i) => idx.has(c) ? `${i ? 'L' : 'M'}${x(i).toFixed(1)},${this.yS(idx.get(c)).toFixed(1)}` : '').filter(Boolean).join(' ');
+        lines += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.dash ? 1.4 : 2}" ${s.dash ? 'stroke-dasharray="5 4"' : ''} opacity="0.95"/>`;
       }
-      const pad = (mx - mn) * 0.1 || 0.05;
-      return { min: mn - pad, max: mx + pad };
+      const ch = this.hi !== null ? `<line x1="${x(this.hi).toFixed(1)}" x2="${x(this.hi).toFixed(1)}" y1="${PT}" y2="${H - PB}" stroke="rgba(255,255,255,0.2)" stroke-dasharray="3 3"/>` : '';
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}${lines}${ch}</svg>`;
     },
-
-    get zeroY() {
-      const { min, max } = this.chartMinMax;
-      return 10 + (1 - (0 - min) / (max - min)) * 280;
-    },
-
-    chartPath(cumReturns) {
-      if (!cumReturns || !cumReturns.length) return '';
-      const dates = this.chartDates;
-      if (dates.length < 2) return '';
-      const { min, max } = this.chartMinMax;
-      const range = max - min || 1;
-      const dateToX = {};
-      dates.forEach((d, i) => { dateToX[d] = (i / (dates.length - 1)) * 1000; });
-      return cumReturns
-        .filter(p => dateToX[p.date] !== undefined)
-        .map((p, i) => {
-          const x = dateToX[p.date];
-          const y = 10 + (1 - (p.total_return - min) / range) * 280;
-          return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
-        }).join(' ');
-    },
-
-    chartReturnAt(cumReturns, idx) {
-      if (!cumReturns || !cumReturns.length || !this.chartDates[idx]) return '—';
-      const date = this.chartDates[idx];
-      // Binary search: find last entry with date <= target
-      let lo = 0, hi = cumReturns.length - 1, best = -1;
-      while (lo <= hi) {
-        const mid = (lo + hi) >> 1;
-        if (cumReturns[mid].date <= date) { best = mid; lo = mid + 1; }
-        else { hi = mid - 1; }
-      }
-      if (best < 0) return '—';
-      const v = cumReturns[best].total_return * 100;
-      return (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
-    },
-
-    // SVG markup for the strategy lines. Built as an x-html string because a
-    // <template x-for> nested inside <svg> has no .content fragment, so Alpine
-    // cannot scope it and the path bindings throw ReferenceError.
-    get strategyLinesSvg() {
-      return Object.entries(this.data.strategies || {})
-        .map(([key, strat]) => strat
-          ? `<path d="${this.chartPath(strat.cumulative_returns)}" stroke="${this.stratColor(key)}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
-          : '')
-        .join('');
-    },
-
-    formatBuilt(iso) {
-      if (!iso) return '—';
-      const d = new Date(iso); if (isNaN(d)) return '—';
-      const pad = n => String(n).padStart(2, '0');
-      return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} UTC`;
+    hover(e) {
+      const svg = e.currentTarget.querySelector('svg'); if (!svg) return;
+      const r = svg.getBoundingClientRect(), n = this.calendar.length; if (n < 2) return;
+      const sx = (e.clientX - r.left) / r.width * this.W;
+      this.hi = Math.max(0, Math.min(n - 1, Math.round((sx - this.PL) / (this.W - this.PL - this.PR) * (n - 1))));
+      this.hx = e.clientX - r.left;
     },
   };
 }

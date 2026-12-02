@@ -8,6 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2309090b'/%3E%3Cpath d='M6 22L13 14.5L18 18.5L26 9.5' fill='none' stroke='%2322d3ee' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <meta name="color-scheme" content="dark">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { future: { hoverOnlyWhenSupported: true } };   // no sticky hover after a tap</script>
   <script defer src="13f.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
   <style>
@@ -79,6 +80,9 @@
     .mini { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     .mini > div { padding: 9px 12px; border-left: 1px solid var(--border); min-width: 0; } .mini > div:first-child { border-left: 0; }
     @media (max-width: 640px) { .mini { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mini > div:nth-child(3) { border-left: 0; } .mini > div:nth-child(n+3) { border-top: 1px solid var(--border); } }
+      /* a clicked button keeps focus; only keyboard focus gets an outline, so the last-clicked
+       button never looks selected next to the real active one */
+    button:focus:not(:focus-visible), a:focus:not(:focus-visible), [role="tab"]:focus:not(:focus-visible) { outline: none; box-shadow: none; }
   </style>
 </head>
 <body>
@@ -98,6 +102,11 @@
       </div>
     </div>
     <div class="text-xs sm:text-right flex flex-row sm:flex-col gap-x-4 gap-y-1" style="color: var(--text-2)">
+      <div class="flex items-center gap-2 sm:justify-end">
+        <input list="fund-finder" x-model="fundFinder" @change="pickFund()" @keydown.enter="pickFund()" placeholder="Find a fund…"
+               class="bg-transparent border rounded px-2 py-1 text-[11px] w-44" style="border-color: var(--border-2); color: var(--text)" title="Type a fund or manager name and pick it to open its full holdings">
+        <datalist id="fund-finder"><template x-for="f in funds" :key="f.id"><option :value="f.name" x-text="f.people || groupLabel(f.group)"></option></template></datalist>
+      </div>
       <div>Source <a href="https://www.sec.gov/divisions/investment/13ffaq" target="_blank" rel="noopener" class="underline decoration-dotted" style="color: var(--text)">SEC Form 13F</a></div>
       <div>Built <span class="num font-mono" x-text="(meta.built || '').replace('T', ' ').replace('Z', ' UTC')"></span></div>
     </div>
@@ -139,7 +148,7 @@
     </div>
 
     <!-- ═════ OVERVIEW ═════ -->
-    <section x-show="tab === 'overview'">
+    <template x-if="tab === 'overview'"><section>
       <div class="kpis mb-3">
         <div class="kpi"><div class="label">Funds filed</div><div class="v"><span x-text="totals.funds || 0"></span><span class="text-xs" style="color: var(--text-3)" x-text="` / ${selFunds.filter(f => f.status !== 'history').length}`"></span></div><div class="n" x-text="`${label(period)} · due ${filing.due || '—'}`"></div></div>
         <div class="kpi"><div class="label">Positions opened</div><div class="v" style="color: var(--up)" x-text="fmtInt(totals.new)"></div><div class="n">new names in a fund's book</div></div>
@@ -185,7 +194,7 @@
                 <td class="pl-3"><span class="text-zinc-200" x-text="x.f.name"></span><span class="text-[10px] ml-2" style="color: var(--text-3)" x-text="x.f.people"></span></td>
                 <td class="text-[11px]" style="color: var(--text-3)" x-text="groupLabel(x.f.group)"></td>
                 <td class="text-right font-mono" x-text="fmtMoney(x.f.latest.value)"></td>
-                <td class="text-right pr-3 font-mono text-[11px]" :style="`color:${x.filed ? 'var(--up)' : 'var(--text-3)'}`" x-text="x.filed ? 'filed' : 'pending'"></td>
+                <td class="text-right pr-3 font-mono text-[11px]" :style="`color:${x.filed ? 'var(--up)' : 'var(--text-3)'}`" x-text="x.filed ? 'Filed' : 'Pending'"></td>
               </tr></template></tbody>
           </table></div>
         </div>
@@ -214,10 +223,10 @@
           </table></div>
         </div>
       </div>
-    </section>
+    </section></template>
 
     <!-- ═════ CONSENSUS ═════ -->
-    <section x-show="tab === 'consensus'">
+    <template x-if="tab === 'consensus'"><section>
       <div class="panel cy">
         <div class="p-head flex-wrap">
           <span class="p-dot"></span><span class="p-title">Consensus</span><span class="p-count" x-text="consRows.length"></span>
@@ -274,10 +283,10 @@
           <button x-show="consRows.length > consLimit" class="font-mono px-2 py-0.5 rounded border shrink-0 ml-3" style="color: var(--cyan); border-color: rgba(34,211,238,0.3)" @click="consLimit += 100" x-text="`Show more (${consRows.length - consLimit})`"></button>
         </div>
       </div>
-    </section>
+    </section></template>
 
     <!-- ═════ CHANGES ═════ -->
-    <section x-show="tab === 'changes'" class="space-y-3">
+    <template x-if="tab === 'changes'"><section class="space-y-3">
       <template x-for="pair in [
           [{id:'buys', t:'Net buying', tone:'up', hint:'Funds opening or adding minus funds trimming or selling out, across every holding'}, {id:'sells', t:'Net selling', tone:'down', hint:'Funds trimming or selling out minus funds opening or adding, across every holding'}],
           [{id:'new', t:'Largest new positions', tone:'up', hint:'Weight in the fund that opened it'}, {id:'exit', t:'Largest exits', tone:'down', hint:'Weight the position had last quarter'}],
@@ -328,10 +337,10 @@
           </div>
         </template>
       </div>
-    </section>
+    </section></template>
 
     <!-- ═════ HEATMAP ═════ -->
-    <section x-show="tab === 'heatmap'">
+    <template x-if="tab === 'heatmap'"><section>
       <div class="panel cy">
         <div class="p-head flex-wrap gap-y-2"><span class="p-dot"></span><span class="p-title">Top consensus over time</span><span class="p-count" x-text="heatRows.length"></span>
           <div class="seg ml-1"><button :class="heatMetric === 'holders' ? 'on' : ''" @click="heatMetric = 'holders'">Holders</button><button :class="heatMetric === 'weight' ? 'on' : ''" @click="heatMetric = 'weight'">Avg weight %</button></div>
@@ -350,10 +359,10 @@
         </table></div>
         <div class="px-3 py-2 border-t text-[10.5px]" style="border-color: var(--border); color: var(--text-3)">The 40 names with the highest score in the selected quarter. Holders = funds with a long position; Avg weight = mean portfolio weight among those holders. Click a column header to sort.</div>
       </div>
-    </section>
+    </section></template>
 
     <!-- ═════ FUNDS ═════ -->
-    <section x-show="tab === 'funds'">
+    <template x-if="tab === 'funds'"><section>
       <div class="panel cy">
         <div class="p-head flex-wrap"><span class="p-dot"></span><span class="p-title">Funds</span><span class="p-count" x-text="fundRows.length"></span>
           <input x-model="fundQ" placeholder="Fund or manager" class="ml-2 bg-transparent border rounded px-2 py-1 text-[11px] w-36" style="border-color: var(--border-2)">
@@ -393,19 +402,16 @@
         </table></div>
         <div class="px-3 py-2 border-t text-[10.5px]" style="border-color: var(--border); color: var(--text-3)">Long book excludes options. Eff. N = 1/Σw² (how many equal positions the book behaves like). Turnover = half the summed weight changes per quarter, 8-quarter average. Kept 4 qtrs = share of new positions still held four quarters later.</div>
       </div>
-    </section>
+    </section></template>
 
     <!-- ═════ OVERLAP ═════ -->
-    <section x-show="tab === 'overlap'">
+    <template x-if="tab === 'overlap'"><section>
       <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
         <div class="panel cy xl:col-span-2">
           <div class="p-head"><span class="p-dot"></span><span class="p-title">Portfolio overlap</span><span class="p-hint" x-text="overlap ? `${label(overlap.p)} · shared weight = Σ min(wᵃ, wᵇ) over common names · click a cell for the shared holdings` : ''"></span></div>
           <div class="overflow-auto scrollbar xs" style="max-height: 720px"><table class="t heat stick">
             <thead><tr><th class="pl-3">Fund</th><template x-for="id in overlapMatrix.ids" :key="id"><th class="text-center" style="writing-mode: vertical-rl; transform: rotate(180deg); height: 110px; padding: 6px 2px" x-text="fundShort(id)"></th></template></tr></thead>
-            <tbody><template x-for="(id, i) in overlapMatrix.ids" :key="id">
-              <tr><td class="pl-3 text-[11px] text-zinc-300 cursor-pointer" @click="openFund(id)" x-text="fundShort(id)"></td>
-                <template x-for="(v, j) in overlapMatrix.m[i]" :key="j"><td class="c" :class="i === j ? '' : 'cursor-pointer'" @click="openPair(id, overlapMatrix.ids[j])" :style="i === j ? 'background:#111;color:#333' : `background: rgba(34,211,238,${(0.04 + v * 1.1).toFixed(3)}); color:${v > 0.4 ? '#fff' : 'var(--text-3)'}`" :title="`${fundShort(id)} × ${fundShort(overlapMatrix.ids[j])}: ${(v*100).toFixed(1)}%`" x-text="i === j ? '' : (v >= 0.005 ? Math.round(v * 100) : '·')"></td></template></tr>
-            </template></tbody>
+            <tbody x-html="overlapBodyHtml" @click="const c = $event.target.closest('[data-a]'); if (c) { c.dataset.b ? openPair(c.dataset.a, c.dataset.b) : openFund(c.dataset.a); }"></tbody>
           </table></div>
         </div>
         <div class="panel">
@@ -415,10 +421,10 @@
           </tbody></table></div>
         </div>
       </div>
-    </section>
+    </section></template>
 
     <!-- ═════ SYSTEMATIC ═════ -->
-    <section x-show="tab === 'systematic'">
+    <template x-if="tab === 'systematic'"><section>
       <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
         <div class="panel cy xl:col-span-2">
           <div class="p-head"><span class="p-dot"></span><span class="p-title">Systematic flow</span><span class="p-hint">Net funds opening or adding · kept apart from fundamental consensus (hedges and market-making inventory)</span></div>
@@ -442,11 +448,11 @@
           </table></div>
         </div>
       </div>
-    </section>
+    </section></template>
 
 
     <!-- ═════ OPTIONS ═════ -->
-    <section x-show="tab === 'options'" class="space-y-3">
+    <template x-if="tab === 'options'"><section class="space-y-3">
       <div class="kpis">
         <div class="kpi"><div class="label">Hedge ratio</div><div class="v" style="color: var(--amber)" x-text="optNow ? fmtPct(optNow.hr, 2) : '—'"></div><div class="n" :title="optPctLabel('hr', true)" x-text="optPctile('hr') != null ? `index puts ÷ long books · ${optPctLabel('hr')}` : 'index puts ÷ long books'"></div></div>
         <div class="kpi"><div class="label">Directional put / call</div><div class="v" x-text="optNow && optNow.pc != null ? optNow.pc.toFixed(2) : '—'"></div><div class="n" :title="optPctLabel('pc', true)" x-text="optPctile('pc') != null ? `bearish puts ÷ bullish calls · ${optPctLabel('pc')}` : 'bearish puts ÷ bullish calls'"></div></div>
@@ -505,10 +511,10 @@
           </div>
         </div>
       </div>
-    </section>
+    </section></template>
 
     <!-- ═════ SECTORS & FACTORS ═════ -->
-    <section x-show="tab === 'factors'" class="space-y-3">
+    <template x-if="tab === 'factors'"><section class="space-y-3">
       <div class="panel cy">
         <div class="p-head"><span class="p-dot"></span><span class="p-title">Factor tilt</span><span class="p-count" x-show="dominant" x-text="dominant ? `Most above its norm: ${factorNames[dominant]}` : ''"></span>
           <span class="p-hint">Share of the funds' Russell 1000 holdings in each factor ETF's stocks ÷ the index's share. Colour: above (green) or below (red) that factor's own average since 2020.</span></div>
@@ -536,10 +542,10 @@
           </table></div>
         </div>
       </div>
-    </section>
+    </section></template>
 
     <!-- ═════ FUND SCOUT ═════ -->
-    <section x-show="tab === 'scout'" class="space-y-3">
+    <template x-if="tab === 'scout'"><section class="space-y-3">
       <div class="px-3 py-2.5 rounded-lg border text-[11.5px] leading-relaxed" style="border-color: var(--border); background: var(--surface); color: var(--text-2)">
         <span class="label mr-2">Method</span>Each quarter's reported long book is bought value-weighted at month-end closes and held until the next report. Benchmark: SPY (total return).
         <span class="text-zinc-200">Excess/yr (qtr end)</span> starts on the quarter-end date the holdings describe; <span class="text-zinc-200">Copy/yr (after filing)</span> starts at the month-end after the 13F became public (up to 45 days later), which is what a follower could actually get. Beta is against QQQ.
@@ -589,10 +595,10 @@
         </table></div>
         <div class="px-3 py-2 border-t text-[10.5px] leading-relaxed" style="border-color: var(--border); color: var(--text-3)">Shorts, trading within the quarter, cash and fees are invisible, and names without price history are skipped, so these rank what managers hold, not their fund returns. Regime cells show excess return over each period. Consistent = beat SPY in 4+ of 6 periods with a drawdown no worse than SPY's. Cycle-dependent = top fifth in the 2020-21 rally and bottom fifth in the 2022 bear market. Selected managers are added to tracking as "Screen selections".</div>
       </div>
-    </section>
+    </section></template>
 
     <!-- ═════ FILINGS & STAKES ═════ -->
-    <section x-show="tab === 'feed'">
+    <template x-if="tab === 'feed'"><section>
       <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
         <div class="panel cy">
           <div class="p-head"><span class="p-dot"></span><span class="p-title">Latest 13Fs</span><span class="p-hint">tracked funds</span></div>
@@ -623,7 +629,7 @@
             <tr x-show="!(feed?.launches || []).length"><td colspan="3" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)">Launches load with the quarterly refresh.</td></tr></tbody></table></div>
         </div>
       </div>
-    </section>
+    </section></template>
 
     <footer class="mt-6 pt-3 border-t text-[10.5px] leading-relaxed" style="border-color: var(--border); color: var(--text-3)">
       13F filings show US-listed long positions and listed options at quarter end, filed up to 45 days later. Shorts, cash and most non-US holdings are not reported, and an option line shows the value of the underlying shares, not the premium paid. Share changes are split-adjusted. Holdings of a company's share classes are combined.
@@ -735,7 +741,10 @@
         <div class="sticky top-0 z-10 flex items-start justify-between gap-3 px-5 py-4 border-b" style="background: #050505; border-color: var(--border)">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap"><span class="font-mono text-[18px] font-semibold" style="color: var(--cyan)" x-text="tickerLabel(stock)"></span><span class="text-[13px] text-zinc-200 truncate" x-text="nameOf(stock)"></span></div>
-            <div class="text-[11px] mt-1" style="color: var(--text-3)"><span x-text="sectorOf(stock) || 'Sector n/a'"></span><template x-if="tick(stock)"><span> · <a class="underline decoration-dotted" :href="`stock.html?t=${encodeURIComponent(tick(stock))}`">stock page</a></span></template></div>
+            <div class="text-[11px] mt-1" style="color: var(--text-3)"><span x-text="sectorOf(stock) || 'Sector n/a'"></span>
+              <template x-if="tick(stock) && hasStockPage(stock)"><span> · <a class="underline decoration-dotted" :href="`stock.html?t=${encodeURIComponent(tick(stock))}`">ETF conviction page</a></span></template>
+              <template x-if="tick(stock) && !hasStockPage(stock)"><span title="No tracked ETF holds this name, so it has no page on the ETF conviction dashboard"> · not in the ETF conviction universe</span></template>
+              <template x-if="tick(stock) && !isFundSec(stock)"><span> · <a class="underline decoration-dotted" :href="`sim.html?p=${encodeURIComponent(tick(stock))}:100&b=SPY`" title="Backtest this stock against SPY">Portfolio Lab</a></span></template></div>
           </div>
           <button class="text-xs px-2.5 py-1 rounded border shrink-0" style="border-color: var(--border-2); color: var(--text-2)" @click="closeStock()">Close ✕</button>
         </div>
@@ -772,7 +781,7 @@
                   <td class="text-right font-mono" x-text="x.h[1] ? fmtPct(x.h[1], 2) : '·'"></td><td class="text-right font-mono text-[11px]" :style="`color:${actColor(x.h[2])}`" x-text="x.h[2] === 'HOLD' ? 'held' : (x.h[2] || '').toLowerCase()"></td>
                   <td class="text-right font-mono" style="color: var(--up)" x-text="x.h[3] ? fmtMoney(x.h[3]) : ''"></td><td class="text-right font-mono pr-3" style="color: var(--down)" x-text="x.h[4] ? fmtMoney(x.h[4]) : ''"></td></tr>
               </template>
-              <tr x-show="!stockHolders.length"><td colspan="6" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)">Holder detail is kept for the top consensus names; open a fund to see its full book.</td></tr></tbody>
+              <tr x-show="!stockHolders.length"><td colspan="6" class="px-3 py-8 text-center text-[11px]" style="color: var(--text-3)" x-text="stocksLoading ? 'Loading holders…' : 'Holder detail is kept for the top consensus names; open a fund to see its full book.'"></td></tr></tbody>
             </table></div>
           </div>
         </div>

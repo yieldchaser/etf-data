@@ -98,8 +98,8 @@ FRED_META: dict[str, dict] = {
     "T10Y2Y":  {"label": "10Y–2Y Spread",             "kind": "rates"},
     "SOFR":    {"label": "SOFR",                      "kind": "rates"},
     "DFF":     {"label": "Effective Fed Funds Rate",  "kind": "rates"},
-    "DEXINUS": {"label": "India–US FX (DEXINUS)",     "kind": "rates"},
-    "DEXSIUS": {"label": "Singapore–US FX (DEXSIUS)", "kind": "rates"},
+    "DEXINUS": {"label": "India–US FX (DEXINUS)",     "kind": "fx"},
+    "DEXSIUS": {"label": "Singapore–US FX (DEXSIUS)", "kind": "fx"},
 }
 
 LEVERAGED_UNDERLYINGS: list[str] = [
