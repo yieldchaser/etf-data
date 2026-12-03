@@ -1,7 +1,7 @@
 ETF_Ticker,ticker,name,weight,Holdings_As_Of,Date_Scraped
-FVC,FTSM,First Trust Enhanced Short Maturity ETF,0.3223,2026-12-01,2026-12-02
-FVC,FBT,First Trust NYSE® Arca® Biotechnology Index Fund,0.1373,2026-12-01,2026-12-02
-FVC,FTXN,First Trust Nasdaq Oil & Gas ETF,0.13720000000000002,2026-12-01,2026-12-02
-FVC,FXN,First Trust Energy AlphaDEX® Fund,0.135,2026-12-01,2026-12-02
-FVC,FXL,First Trust Technology AlphaDEX® Fund,0.135,2026-12-01,2026-12-02
-FVC,FTXH,First Trust Nasdaq Pharmaceuticals ETF,0.1321,2026-12-01,2026-12-02
+FVC,FTSM,First Trust Enhanced Short Maturity ETF,0.32,2026-12-02,2026-12-03
+FVC,FBT,First Trust NYSE® Arca® Biotechnology Index Fund,0.1404,2026-12-02,2026-12-03
+FVC,FTXN,First Trust Nasdaq Oil & Gas ETF,0.1373,2026-12-02,2026-12-03
+FVC,FXN,First Trust Energy AlphaDEX® Fund,0.13449999999999998,2026-12-02,2026-12-03
+FVC,FTXH,First Trust Nasdaq Pharmaceuticals ETF,0.1336,2026-12-02,2026-12-03
+FVC,FXL,First Trust Technology AlphaDEX® Fund,0.1335,2026-12-02,2026-12-03
