@@ -15,8 +15,8 @@
   "group": "scout"
  },
  {
-  "cik": 1661762,
-  "name": "Oak Grove Capital LLC",
+  "cik": 1472850,
+  "name": "Permian Investment Partners, LP",
   "group": "scout"
  },
  {
@@ -25,8 +25,8 @@
   "group": "scout"
  },
  {
-  "cik": 1472850,
-  "name": "Permian Investment Partners, LP",
+  "cik": 1661762,
+  "name": "Oak Grove Capital LLC",
   "group": "scout"
  },
  {
@@ -37,11 +37,6 @@
  {
   "cik": 1638555,
   "name": "Summit Partners Public Asset Management, LLC",
-  "group": "scout"
- },
- {
-  "cik": 1276470,
-  "name": "Corsair Capital Management, L.P.",
   "group": "scout"
  },
  {
@@ -60,18 +55,13 @@
   "group": "scout"
  },
  {
-  "cik": 1787893,
-  "name": "Bwcp, LP",
-  "group": "scout"
- },
- {
   "cik": 40417,
   "name": "General American Investors Co Inc",
   "group": "scout"
  },
  {
-  "cik": 1666664,
-  "name": "RPG Investment Advisory, LLC",
+  "cik": 1787893,
+  "name": "Bwcp, LP",
   "group": "scout"
  },
  {
@@ -80,13 +70,18 @@
   "group": "scout"
  },
  {
-  "cik": 1910876,
-  "name": "KRS Capital Management, LLC",
+  "cik": 1666664,
+  "name": "RPG Investment Advisory, LLC",
   "group": "scout"
  },
  {
   "cik": 1911448,
   "name": "Kinetic Partners Management, LP",
+  "group": "scout"
+ },
+ {
+  "cik": 1910876,
+  "name": "KRS Capital Management, LLC",
   "group": "scout"
  },
  {
@@ -122,6 +117,11 @@
  {
   "cik": 1660531,
   "name": "Fenghe Fund Management Pte. Ltd.",
+  "group": "scout"
+ },
+ {
+  "cik": 1104883,
+  "name": "Sirios Capital Management L P",
   "group": "scout"
  }
 ]
