@@ -1,125 +1,125 @@
 ETF_Ticker,ticker,name,weight,Holdings_As_Of,Date_Scraped
-FRI,WELL,Welltower Inc.,0.1297,2026-12-02,2026-12-03
-FRI,PLD,"Prologis, Inc.",0.0892,2026-12-02,2026-12-03
-FRI,SPG,"Simon Property Group, Inc.",0.047,2026-12-02,2026-12-03
-FRI,EQIX,"Equinix, Inc.",0.0466,2026-12-02,2026-12-03
-FRI,DLR,"Digital Realty Trust, Inc.",0.044199999999999996,2026-12-02,2026-12-03
-FRI,PSA,Public Storage,0.0412,2026-12-02,2026-12-03
-FRI,O,Realty Income Corporation,0.0412,2026-12-02,2026-12-03
-FRI,VMRK,Vivmark Residential,0.0344,2026-12-02,2026-12-03
-FRI,VTR,"Ventas, Inc.",0.0332,2026-12-02,2026-12-03
-FRI,EXR,Extra Space Storage Inc.,0.024700000000000003,2026-12-02,2026-12-03
-FRI,IRM,Iron Mountain Incorporated,0.023399999999999997,2026-12-02,2026-12-03
-FRI,VICI,VICI Properties Inc.,0.019799999999999998,2026-12-02,2026-12-03
-FRI,ESS,"Essex Property Trust, Inc.",0.0129,2026-12-02,2026-12-03
-FRI,HST,"Host Hotels & Resorts, Inc.",0.0129,2026-12-02,2026-12-03
-FRI,KIM,Kimco Realty Corporation,0.0125,2026-12-02,2026-12-03
-FRI,INVH,Invitation Homes Inc.,0.011000000000000001,2026-12-02,2026-12-03
-FRI,WPC,W.P. Carey Inc.,0.0109,2026-12-02,2026-12-03
-FRI,SUI,"Sun Communities, Inc.",0.0108,2026-12-02,2026-12-03
-FRI,DOC,"Healthpeak Properties, Inc.",0.0104,2026-12-02,2026-12-03
-FRI,OHI,"Omega Healthcare Investors, Inc.",0.0104,2026-12-02,2026-12-03
-FRI,MAA,"Mid-America Apartment Communities, Inc.",0.01,2026-12-02,2026-12-03
-FRI,LAMR,Lamar Advertising Company,0.009899999999999999,2026-12-02,2026-12-03
-FRI,AHR,"American Healthcare REIT, Inc.",0.0095,2026-12-02,2026-12-03
-FRI,REG,Regency Centers Corporation,0.0091,2026-12-02,2026-12-03
-FRI,ELS,"Equity Lifestyle Properties, Inc.",0.009000000000000001,2026-12-02,2026-12-03
-FRI,GLPI,"Gaming and Leisure Properties, Inc.",0.008,2026-12-02,2026-12-03
-FRI,UDR,"UDR, Inc.",0.0079,2026-12-02,2026-12-03
-FRI,AMH,American Homes 4 Rent (Class A),0.0077,2026-12-02,2026-12-03
-FRI,EGP,"EastGroup Properties, Inc.",0.0077,2026-12-02,2026-12-03
-FRI,BXP,"BXP, Inc.",0.0075,2026-12-02,2026-12-03
-FRI,CPT,Camden Property Trust,0.0073,2026-12-02,2026-12-03
-FRI,CUBE,CubeSmart,0.006999999999999999,2026-12-02,2026-12-03
-FRI,BRX,Brixmor Property Group Inc.,0.0069,2026-12-02,2026-12-03
-FRI,RHP,"Ryman Hospitality Properties, Inc.",0.0069,2026-12-02,2026-12-03
-FRI,FRT,Federal Realty Investment Trust,0.0066,2026-12-02,2026-12-03
-FRI,ADC,Agree Realty Corporation,0.006500000000000001,2026-12-02,2026-12-03
-FRI,CTRE,"CareTrust REIT, Inc.",0.006500000000000001,2026-12-02,2026-12-03
-FRI,REXR,"Rexford Industrial Realty, Inc.",0.0059,2026-12-02,2026-12-03
-FRI,NNN,NNN REIT Inc.,0.0058,2026-12-02,2026-12-03
-FRI,FR,"First Industrial Realty Trust, Inc.",0.0054,2026-12-02,2026-12-03
-FRI,STAG,"STAG Industrial, Inc.",0.0052,2026-12-02,2026-12-03
-FRI,TRNO,Terreno Realty Corporation,0.0052,2026-12-02,2026-12-03
-FRI,HR,Healthcare Realty Trust Inc.,0.0051,2026-12-02,2026-12-03
-FRI,MAC,The Macerich Company,0.0049,2026-12-02,2026-12-03
-FRI,ARE,"Alexandria Real Estate Equities, Inc.",0.0046,2026-12-02,2026-12-03
-FRI,EPRT,"Essential Properties Realty Trust, Inc.",0.0046,2026-12-02,2026-12-03
-FRI,OUT,OUTFRONT Media Inc.,0.0042,2026-12-02,2026-12-03
-FRI,VNO,Vornado Realty Trust,0.0042,2026-12-02,2026-12-03
-FRI,SBRA,"Sabra Health Care REIT, Inc.",0.004,2026-12-02,2026-12-03
-FRI,PECO,"Phillips Edison & Company, Inc.",0.0038,2026-12-02,2026-12-03
-FRI,KRG,Kite Realty Group Trust,0.0037,2026-12-02,2026-12-03
-FRI,CUZ,Cousins Properties Incorporated,0.0036,2026-12-02,2026-12-03
-FRI,EPR,EPR Properties,0.0034000000000000002,2026-12-02,2026-12-03
-FRI,COLD,Americold Realty Trust Inc.,0.0033,2026-12-02,2026-12-03
-FRI,SKT,Tanger Inc.,0.0033,2026-12-02,2026-12-03
-FRI,APLE,"Apple Hospitality REIT, Inc.",0.0032,2026-12-02,2026-12-03
-FRI,KRC,Kilroy Realty Corp,0.003,2026-12-02,2026-12-03
-FRI,MRP,"Millrose Properties, Inc. (Class A)",0.0029,2026-12-02,2026-12-03
-FRI,JAN,"Janus Living, Inc. (Class A-1)",0.0028000000000000004,2026-12-02,2026-12-03
-FRI,IRT,"Independence Realty Trust, Inc.",0.0026,2026-12-02,2026-12-03
-FRI,BNL,"Broadstone Net Lease, Inc.",0.0025,2026-12-02,2026-12-03
-FRI,CDP,COPT Defense Properties,0.0025,2026-12-02,2026-12-03
-FRI,PK,Park Hotels & Resorts Inc.,0.0025,2026-12-02,2026-12-03
-FRI,SLG,SL Green Realty Corp.,0.0025,2026-12-02,2026-12-03
-FRI,HIW,"Highwoods Properties, Inc.",0.0024,2026-12-02,2026-12-03
-FRI,CURB,Curbline Properties Corp.,0.0023,2026-12-02,2026-12-03
-FRI,DRH,DiamondRock Hospitality Company,0.0022,2026-12-02,2026-12-03
-FRI,NHI,"National Health Investors, Inc.",0.0022,2026-12-02,2026-12-03
-FRI,AKR,Acadia Realty Trust,0.002,2026-12-02,2026-12-03
-FRI,UE,Urban Edge Properties,0.0019,2026-12-02,2026-12-03
-FRI,FCPT,"Four Corners Property Trust, Inc.",0.0018,2026-12-02,2026-12-03
-FRI,IVT,InvenTrust Properties Corp.,0.0018,2026-12-02,2026-12-03
-FRI,PEB,Pebblebrook Hotel Trust,0.0018,2026-12-02,2026-12-03
-FRI,SHO,"Sunstone Hotel Investors, Inc.",0.0018,2026-12-02,2026-12-03
-FRI,LTC,"LTC Properties, Inc.",0.0016,2026-12-02,2026-12-03
-FRI,SMA,"SmartStop Self Storage REIT, Inc.",0.0016,2026-12-02,2026-12-03
-FRI,XHR,"Xenia Hotels & Resorts, Inc.",0.0015,2026-12-02,2026-12-03
-FRI,LINE,"Lineage, Inc.",0.0014000000000000002,2026-12-02,2026-12-03
-FRI,NTST,NetSTREIT Corp.,0.0014000000000000002,2026-12-02,2026-12-03
-FRI,RLJ,RLJ Lodging Trust,0.0013,2026-12-02,2026-12-03
-FRI,DHC,Diversified Healthcare Trust,0.0012,2026-12-02,2026-12-03
-FRI,DEI,"Douglas Emmett, Inc.",0.0012,2026-12-02,2026-12-03
-FRI,GTY,Getty Realty Corp.,0.0012,2026-12-02,2026-12-03
-FRI,BXDC,Blackstone Digital Infrastructure Trust Inc.,0.001,2026-12-02,2026-12-03
-FRI,GNL,"Global Net Lease, Inc.",0.001,2026-12-02,2026-12-03
-FRI,IIPR,"Innovative Industrial Properties, Inc.",0.001,2026-12-02,2026-12-03
-FRI,PDM,"Piedmont Realty Trust, Inc.",0.0009,2026-12-02,2026-12-03
-FRI,UMH,"UMH Properties, Inc.",0.0008,2026-12-02,2026-12-03
-FRI,AAT,"American Assets Trust, Inc.",0.0007000000000000001,2026-12-02,2026-12-03
-FRI,CBL,"CBL & Associates Properties, Inc.",0.0007000000000000001,2026-12-02,2026-12-03
-FRI,CSR,Centerspace,0.0007000000000000001,2026-12-02,2026-12-03
-FRI,DEA,"Easterly Government Properties, Inc.",0.0007000000000000001,2026-12-02,2026-12-03
-FRI,MPT,"Medical Properties Trust, Inc.",0.0007000000000000001,2026-12-02,2026-12-03
-FRI,ESRT,"Empire State Realty Trust, Inc. (Class A)",0.0006,2026-12-02,2026-12-03
-FRI,JBGS,JBG Smith Properties,0.0006,2026-12-02,2026-12-03
-FRI,CLDT,Chatham Lodging Trust,0.0005,2026-12-02,2026-12-03
-FRI,CTO,"CTO Realty Growth, Inc.",0.0005,2026-12-02,2026-12-03
-FRI,NHP,"National Healthcare Properties, Inc.",0.0005,2026-12-02,2026-12-03
-FRI,PSTL,"Postal Realty Trust, Inc. (Class A)",0.0005,2026-12-02,2026-12-03
-FRI,SVC,Service Properties Trust,0.0005,2026-12-02,2026-12-03
-FRI,INN,"Summit Hotel Properties, Inc.",0.0005,2026-12-02,2026-12-03
-FRI,ALX,"Alexander's, Inc.",0.0004,2026-12-02,2026-12-03
-FRI,BDN,Brandywine Realty Trust,0.0004,2026-12-02,2026-12-03
-FRI,UHT,Universal Health Realty Income Trust,0.0004,2026-12-02,2026-12-03
-FRI,AHRT,AH Realty Trust Inc.,0.0003,2026-12-02,2026-12-03
-FRI,XRN,Chiron Real Estate Inc.,0.0003,2026-12-02,2026-12-03
-FRI,CHCT,Community Healthcare Trust Incorporated,0.0003,2026-12-02,2026-12-03
-FRI,FPI,Farmland Partners Inc.,0.0003,2026-12-02,2026-12-03
-FRI,FVR,"FrontView REIT, Inc.",0.0003,2026-12-02,2026-12-03
-FRI,GOOD,Gladstone Commercial Corporation,0.0003,2026-12-02,2026-12-03
-FRI,HPP,"Hudson Pacific Properties, Inc.",0.0003,2026-12-02,2026-12-03
-FRI,SAFE,Safehold Inc.,0.0003,2026-12-02,2026-12-03
-FRI,BFS,"Saul Centers, Inc.",0.0003,2026-12-02,2026-12-03
-FRI,PINE,"Alpine Income Property Trust, Inc.",0.0002,2026-12-02,2026-12-03
-FRI,LAND,Gladstone Land Corporation,0.0002,2026-12-02,2026-12-03
-FRI,ILPT,Industrial Logistics Properties Trust,0.0002,2026-12-02,2026-12-03
-FRI,NXRT,"NexPoint Residential Trust, Inc.",0.0002,2026-12-02,2026-12-03
-FRI,OLP,"One Liberty Properties, Inc.",0.0002,2026-12-02,2026-12-03
-FRI,BHR,Braemar Hotels & Resorts Inc.,0.0001,2026-12-02,2026-12-03
-FRI,BRT,BRT Apartments Corp.,0.0001,2026-12-02,2026-12-03
-FRI,NLOP,Net Lease Office Properties,0.0001,2026-12-02,2026-12-03
-FRI,NXDT,NexPoint Diversified Real Estate Trust,0.0001,2026-12-02,2026-12-03
-FRI,ONL,Orion Properties Inc.,0.0001,2026-12-02,2026-12-03
-FRI,STRW,"Strawberry Fields REIT, Ltd.",0.0001,2026-12-02,2026-12-03
+FRI,WELL,Welltower Inc.,0.1319,2026-12-03,2026-12-04
+FRI,PLD,"Prologis, Inc.",0.0888,2026-12-03,2026-12-04
+FRI,EQIX,"Equinix, Inc.",0.0467,2026-12-03,2026-12-04
+FRI,SPG,"Simon Property Group, Inc.",0.0467,2026-12-03,2026-12-04
+FRI,DLR,"Digital Realty Trust, Inc.",0.043899999999999995,2026-12-03,2026-12-04
+FRI,O,Realty Income Corporation,0.0412,2026-12-03,2026-12-04
+FRI,PSA,Public Storage,0.041100000000000005,2026-12-03,2026-12-04
+FRI,VMRK,Vivmark Residential,0.0344,2026-12-03,2026-12-04
+FRI,VTR,"Ventas, Inc.",0.0333,2026-12-03,2026-12-04
+FRI,EXR,Extra Space Storage Inc.,0.0248,2026-12-03,2026-12-04
+FRI,IRM,Iron Mountain Incorporated,0.0232,2026-12-03,2026-12-04
+FRI,VICI,VICI Properties Inc.,0.0196,2026-12-03,2026-12-04
+FRI,ESS,"Essex Property Trust, Inc.",0.0129,2026-12-03,2026-12-04
+FRI,HST,"Host Hotels & Resorts, Inc.",0.0128,2026-12-03,2026-12-04
+FRI,KIM,Kimco Realty Corporation,0.0124,2026-12-03,2026-12-04
+FRI,WPC,W.P. Carey Inc.,0.0109,2026-12-03,2026-12-04
+FRI,INVH,Invitation Homes Inc.,0.0108,2026-12-03,2026-12-04
+FRI,SUI,"Sun Communities, Inc.",0.0108,2026-12-03,2026-12-04
+FRI,OHI,"Omega Healthcare Investors, Inc.",0.0105,2026-12-03,2026-12-04
+FRI,DOC,"Healthpeak Properties, Inc.",0.0103,2026-12-03,2026-12-04
+FRI,MAA,"Mid-America Apartment Communities, Inc.",0.009899999999999999,2026-12-03,2026-12-04
+FRI,LAMR,Lamar Advertising Company,0.0098,2026-12-03,2026-12-04
+FRI,AHR,"American Healthcare REIT, Inc.",0.0097,2026-12-03,2026-12-04
+FRI,REG,Regency Centers Corporation,0.0091,2026-12-03,2026-12-04
+FRI,ELS,"Equity Lifestyle Properties, Inc.",0.009000000000000001,2026-12-03,2026-12-04
+FRI,GLPI,"Gaming and Leisure Properties, Inc.",0.008,2026-12-03,2026-12-04
+FRI,UDR,"UDR, Inc.",0.0079,2026-12-03,2026-12-04
+FRI,EGP,"EastGroup Properties, Inc.",0.0077,2026-12-03,2026-12-04
+FRI,AMH,American Homes 4 Rent (Class A),0.0076,2026-12-03,2026-12-04
+FRI,BXP,"BXP, Inc.",0.0074,2026-12-03,2026-12-04
+FRI,CPT,Camden Property Trust,0.0072,2026-12-03,2026-12-04
+FRI,RHP,"Ryman Hospitality Properties, Inc.",0.006999999999999999,2026-12-03,2026-12-04
+FRI,CUBE,CubeSmart,0.0069,2026-12-03,2026-12-04
+FRI,BRX,Brixmor Property Group Inc.,0.0068000000000000005,2026-12-03,2026-12-04
+FRI,CTRE,"CareTrust REIT, Inc.",0.0066,2026-12-03,2026-12-04
+FRI,FRT,Federal Realty Investment Trust,0.0066,2026-12-03,2026-12-04
+FRI,ADC,Agree Realty Corporation,0.006500000000000001,2026-12-03,2026-12-04
+FRI,REXR,"Rexford Industrial Realty, Inc.",0.0059,2026-12-03,2026-12-04
+FRI,NNN,NNN REIT Inc.,0.0058,2026-12-03,2026-12-04
+FRI,FR,"First Industrial Realty Trust, Inc.",0.0054,2026-12-03,2026-12-04
+FRI,STAG,"STAG Industrial, Inc.",0.0052,2026-12-03,2026-12-04
+FRI,TRNO,Terreno Realty Corporation,0.0052,2026-12-03,2026-12-04
+FRI,HR,Healthcare Realty Trust Inc.,0.0051,2026-12-03,2026-12-04
+FRI,MAC,The Macerich Company,0.005,2026-12-03,2026-12-04
+FRI,ARE,"Alexandria Real Estate Equities, Inc.",0.0045000000000000005,2026-12-03,2026-12-04
+FRI,EPRT,"Essential Properties Realty Trust, Inc.",0.0045000000000000005,2026-12-03,2026-12-04
+FRI,OUT,OUTFRONT Media Inc.,0.0042,2026-12-03,2026-12-04
+FRI,VNO,Vornado Realty Trust,0.0042,2026-12-03,2026-12-04
+FRI,SBRA,"Sabra Health Care REIT, Inc.",0.004,2026-12-03,2026-12-04
+FRI,PECO,"Phillips Edison & Company, Inc.",0.0037,2026-12-03,2026-12-04
+FRI,KRG,Kite Realty Group Trust,0.0036,2026-12-03,2026-12-04
+FRI,CUZ,Cousins Properties Incorporated,0.0034999999999999996,2026-12-03,2026-12-04
+FRI,EPR,EPR Properties,0.0034000000000000002,2026-12-03,2026-12-04
+FRI,COLD,Americold Realty Trust Inc.,0.0033,2026-12-03,2026-12-04
+FRI,APLE,"Apple Hospitality REIT, Inc.",0.0032,2026-12-03,2026-12-04
+FRI,SKT,Tanger Inc.,0.0032,2026-12-03,2026-12-04
+FRI,KRC,Kilroy Realty Corp,0.0029,2026-12-03,2026-12-04
+FRI,JAN,"Janus Living, Inc. (Class A-1)",0.0028000000000000004,2026-12-03,2026-12-04
+FRI,MRP,"Millrose Properties, Inc. (Class A)",0.0028000000000000004,2026-12-03,2026-12-04
+FRI,IRT,"Independence Realty Trust, Inc.",0.0026,2026-12-03,2026-12-04
+FRI,BNL,"Broadstone Net Lease, Inc.",0.0025,2026-12-03,2026-12-04
+FRI,CDP,COPT Defense Properties,0.0025,2026-12-03,2026-12-04
+FRI,PK,Park Hotels & Resorts Inc.,0.0025,2026-12-03,2026-12-04
+FRI,SLG,SL Green Realty Corp.,0.0025,2026-12-03,2026-12-04
+FRI,HIW,"Highwoods Properties, Inc.",0.0024,2026-12-03,2026-12-04
+FRI,CURB,Curbline Properties Corp.,0.0022,2026-12-03,2026-12-04
+FRI,DRH,DiamondRock Hospitality Company,0.0022,2026-12-03,2026-12-04
+FRI,NHI,"National Health Investors, Inc.",0.0022,2026-12-03,2026-12-04
+FRI,AKR,Acadia Realty Trust,0.002,2026-12-03,2026-12-04
+FRI,FCPT,"Four Corners Property Trust, Inc.",0.0019,2026-12-03,2026-12-04
+FRI,UE,Urban Edge Properties,0.0019,2026-12-03,2026-12-04
+FRI,IVT,InvenTrust Properties Corp.,0.0018,2026-12-03,2026-12-04
+FRI,PEB,Pebblebrook Hotel Trust,0.0018,2026-12-03,2026-12-04
+FRI,SHO,"Sunstone Hotel Investors, Inc.",0.0018,2026-12-03,2026-12-04
+FRI,LTC,"LTC Properties, Inc.",0.0017000000000000001,2026-12-03,2026-12-04
+FRI,SMA,"SmartStop Self Storage REIT, Inc.",0.0016,2026-12-03,2026-12-04
+FRI,XHR,"Xenia Hotels & Resorts, Inc.",0.0015,2026-12-03,2026-12-04
+FRI,NTST,NetSTREIT Corp.,0.0014000000000000002,2026-12-03,2026-12-04
+FRI,LINE,"Lineage, Inc.",0.0013,2026-12-03,2026-12-04
+FRI,RLJ,RLJ Lodging Trust,0.0013,2026-12-03,2026-12-04
+FRI,DHC,Diversified Healthcare Trust,0.0012,2026-12-03,2026-12-04
+FRI,GTY,Getty Realty Corp.,0.0012,2026-12-03,2026-12-04
+FRI,DEI,"Douglas Emmett, Inc.",0.0011,2026-12-03,2026-12-04
+FRI,BXDC,Blackstone Digital Infrastructure Trust Inc.,0.001,2026-12-03,2026-12-04
+FRI,GNL,"Global Net Lease, Inc.",0.001,2026-12-03,2026-12-04
+FRI,IIPR,"Innovative Industrial Properties, Inc.",0.0009,2026-12-03,2026-12-04
+FRI,PDM,"Piedmont Realty Trust, Inc.",0.0009,2026-12-03,2026-12-04
+FRI,MPT,"Medical Properties Trust, Inc.",0.0008,2026-12-03,2026-12-04
+FRI,UMH,"UMH Properties, Inc.",0.0008,2026-12-03,2026-12-04
+FRI,AAT,"American Assets Trust, Inc.",0.0007000000000000001,2026-12-03,2026-12-04
+FRI,CBL,"CBL & Associates Properties, Inc.",0.0007000000000000001,2026-12-03,2026-12-04
+FRI,CSR,Centerspace,0.0007000000000000001,2026-12-03,2026-12-04
+FRI,DEA,"Easterly Government Properties, Inc.",0.0007000000000000001,2026-12-03,2026-12-04
+FRI,ESRT,"Empire State Realty Trust, Inc. (Class A)",0.0006,2026-12-03,2026-12-04
+FRI,CLDT,Chatham Lodging Trust,0.0005,2026-12-03,2026-12-04
+FRI,CTO,"CTO Realty Growth, Inc.",0.0005,2026-12-03,2026-12-04
+FRI,JBGS,JBG Smith Properties,0.0005,2026-12-03,2026-12-04
+FRI,NHP,"National Healthcare Properties, Inc.",0.0005,2026-12-03,2026-12-04
+FRI,PSTL,"Postal Realty Trust, Inc. (Class A)",0.0005,2026-12-03,2026-12-04
+FRI,SVC,Service Properties Trust,0.0005,2026-12-03,2026-12-04
+FRI,INN,"Summit Hotel Properties, Inc.",0.0005,2026-12-03,2026-12-04
+FRI,ALX,"Alexander's, Inc.",0.0004,2026-12-03,2026-12-04
+FRI,BDN,Brandywine Realty Trust,0.0004,2026-12-03,2026-12-04
+FRI,UHT,Universal Health Realty Income Trust,0.0004,2026-12-03,2026-12-04
+FRI,AHRT,AH Realty Trust Inc.,0.0003,2026-12-03,2026-12-04
+FRI,XRN,Chiron Real Estate Inc.,0.0003,2026-12-03,2026-12-04
+FRI,CHCT,Community Healthcare Trust Incorporated,0.0003,2026-12-03,2026-12-04
+FRI,FPI,Farmland Partners Inc.,0.0003,2026-12-03,2026-12-04
+FRI,FVR,"FrontView REIT, Inc.",0.0003,2026-12-03,2026-12-04
+FRI,GOOD,Gladstone Commercial Corporation,0.0003,2026-12-03,2026-12-04
+FRI,HPP,"Hudson Pacific Properties, Inc.",0.0003,2026-12-03,2026-12-04
+FRI,SAFE,Safehold Inc.,0.0003,2026-12-03,2026-12-04
+FRI,BFS,"Saul Centers, Inc.",0.0003,2026-12-03,2026-12-04
+FRI,PINE,"Alpine Income Property Trust, Inc.",0.0002,2026-12-03,2026-12-04
+FRI,LAND,Gladstone Land Corporation,0.0002,2026-12-03,2026-12-04
+FRI,ILPT,Industrial Logistics Properties Trust,0.0002,2026-12-03,2026-12-04
+FRI,NXRT,"NexPoint Residential Trust, Inc.",0.0002,2026-12-03,2026-12-04
+FRI,OLP,"One Liberty Properties, Inc.",0.0002,2026-12-03,2026-12-04
+FRI,BHR,Braemar Hotels & Resorts Inc.,0.0001,2026-12-03,2026-12-04
+FRI,BRT,BRT Apartments Corp.,0.0001,2026-12-03,2026-12-04
+FRI,NLOP,Net Lease Office Properties,0.0001,2026-12-03,2026-12-04
+FRI,NXDT,NexPoint Diversified Real Estate Trust,0.0001,2026-12-03,2026-12-04
+FRI,ONL,Orion Properties Inc.,0.0001,2026-12-03,2026-12-04
+FRI,STRW,"Strawberry Fields REIT, Ltd.",0.0001,2026-12-03,2026-12-04
