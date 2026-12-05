@@ -9,6 +9,13 @@
       "prev_nav": 46.12,
       "split_date": "2026-03-10",
       "split_ratio": "3:1"
+    },
+    {
+      "split_date": "2026-12-02",
+      "split_ratio": "1:12",
+      "factor": 0.08333333333333333,
+      "numerator": 1.0,
+      "denominator": 12.0
     }
   ],
   "APPX": [
