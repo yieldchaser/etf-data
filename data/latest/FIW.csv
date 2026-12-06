@@ -1,37 +1,37 @@
 ETF_Ticker,ticker,name,weight,Holdings_As_Of,Date_Scraped
-FIW,IDXX,"IDEXX Laboratories, Inc.",0.0471,2026-12-04,2026-12-05
-FIW,VLTO,Veralto Corporation,0.0444,2026-12-04,2026-12-05
-FIW,A,"Agilent Technologies, Inc.",0.0437,2026-12-04,2026-12-05
-FIW,WAT,Waters Corporation,0.042699999999999995,2026-12-04,2026-12-05
-FIW,ROP,"Roper Technologies, Inc.",0.042199999999999994,2026-12-04,2026-12-05
-FIW,FERG,Ferguson Enterprises Inc.,0.042,2026-12-04,2026-12-05
-FIW,AWK,"American Water Works Company, Inc.",0.0414,2026-12-04,2026-12-05
-FIW,ECL,Ecolab Inc.,0.0403,2026-12-04,2026-12-05
-FIW,MAS,Masco Corporation,0.0388,2026-12-04,2026-12-05
-FIW,J,Jacobs Solutions Inc.,0.038,2026-12-04,2026-12-05
-FIW,BSY,"Bentley Systems, Incorporated (Class B)",0.0371,2026-12-04,2026-12-05
-FIW,ACM,AECOM,0.0349,2026-12-04,2026-12-05
-FIW,XYL,Xylem Inc.,0.0332,2026-12-04,2026-12-05
-FIW,IEX,IDEX Corporation,0.033,2026-12-04,2026-12-05
-FIW,PNR,Pentair plc,0.0321,2026-12-04,2026-12-05
-FIW,TTEK,"Tetra Tech, Inc.",0.029300000000000003,2026-12-04,2026-12-05
-FIW,WMS,"Advanced Drainage Systems, Inc.",0.0282,2026-12-04,2026-12-05
-FIW,WTS,"Watts Water Technologies, Inc.",0.0279,2026-12-04,2026-12-05
-FIW,MLI,"Mueller Industries, Inc.",0.027200000000000002,2026-12-04,2026-12-05
-FIW,VMI,"Valmont Industries, Inc.",0.025099999999999997,2026-12-04,2026-12-05
-FIW,STN,Stantec Inc.,0.023,2026-12-04,2026-12-05
-FIW,BMI,"Badger Meter, Inc.",0.0222,2026-12-04,2026-12-05
-FIW,AOS,A.O. Smith Corporation,0.0206,2026-12-04,2026-12-05
-FIW,FBIN,Fortune Brands Innovations Inc.,0.0203,2026-12-04,2026-12-05
-FIW,ITRI,"Itron, Inc.",0.0196,2026-12-04,2026-12-05
-FIW,PRMB,Primo Brands Corporation (Class A),0.0191,2026-12-04,2026-12-05
-FIW,AQN,Algonquin Power & Utilities Corp.,0.0189,2026-12-04,2026-12-05
-FIW,FELE,"Franklin Electric Co., Inc.",0.0184,2026-12-04,2026-12-05
-FIW,ZWS,Zurn Elkay Water Solutions Corp.,0.0179,2026-12-04,2026-12-05
-FIW,CNM,"Core & Main, Inc. (Class A)",0.0171,2026-12-04,2026-12-05
-FIW,HWKN,"Hawkins, Inc.",0.0151,2026-12-04,2026-12-05
-FIW,SBS,Cia. de Saneamento Basico do Estado de Sao Paulo - SABESP (ADR),0.0118,2026-12-04,2026-12-05
-FIW,CWT,Watermark Utilities,0.0116,2026-12-04,2026-12-05
-FIW,AWR,American States Water Company,0.0115,2026-12-04,2026-12-05
-FIW,MWA,"Mueller Water Products, Inc.",0.0113,2026-12-04,2026-12-05
-FIW,HTO,H2O America,0.0108,2026-12-04,2026-12-05
+FIW,IDXX,"IDEXX Laboratories, Inc.",0.0471,2026-12-04,2026-12-06
+FIW,VLTO,Veralto Corporation,0.0444,2026-12-04,2026-12-06
+FIW,A,"Agilent Technologies, Inc.",0.0437,2026-12-04,2026-12-06
+FIW,WAT,Waters Corporation,0.042699999999999995,2026-12-04,2026-12-06
+FIW,ROP,"Roper Technologies, Inc.",0.042199999999999994,2026-12-04,2026-12-06
+FIW,FERG,Ferguson Enterprises Inc.,0.042,2026-12-04,2026-12-06
+FIW,AWK,"American Water Works Company, Inc.",0.0414,2026-12-04,2026-12-06
+FIW,ECL,Ecolab Inc.,0.0403,2026-12-04,2026-12-06
+FIW,MAS,Masco Corporation,0.0388,2026-12-04,2026-12-06
+FIW,J,Jacobs Solutions Inc.,0.038,2026-12-04,2026-12-06
+FIW,BSY,"Bentley Systems, Incorporated (Class B)",0.0371,2026-12-04,2026-12-06
+FIW,ACM,AECOM,0.0349,2026-12-04,2026-12-06
+FIW,XYL,Xylem Inc.,0.0332,2026-12-04,2026-12-06
+FIW,IEX,IDEX Corporation,0.033,2026-12-04,2026-12-06
+FIW,PNR,Pentair plc,0.0321,2026-12-04,2026-12-06
+FIW,TTEK,"Tetra Tech, Inc.",0.029300000000000003,2026-12-04,2026-12-06
+FIW,WMS,"Advanced Drainage Systems, Inc.",0.0282,2026-12-04,2026-12-06
+FIW,WTS,"Watts Water Technologies, Inc.",0.0279,2026-12-04,2026-12-06
+FIW,MLI,"Mueller Industries, Inc.",0.027200000000000002,2026-12-04,2026-12-06
+FIW,VMI,"Valmont Industries, Inc.",0.025099999999999997,2026-12-04,2026-12-06
+FIW,STN,Stantec Inc.,0.023,2026-12-04,2026-12-06
+FIW,BMI,"Badger Meter, Inc.",0.0222,2026-12-04,2026-12-06
+FIW,AOS,A.O. Smith Corporation,0.0206,2026-12-04,2026-12-06
+FIW,FBIN,Fortune Brands Innovations Inc.,0.0203,2026-12-04,2026-12-06
+FIW,ITRI,"Itron, Inc.",0.0196,2026-12-04,2026-12-06
+FIW,PRMB,Primo Brands Corporation (Class A),0.0191,2026-12-04,2026-12-06
+FIW,AQN,Algonquin Power & Utilities Corp.,0.0189,2026-12-04,2026-12-06
+FIW,FELE,"Franklin Electric Co., Inc.",0.0184,2026-12-04,2026-12-06
+FIW,ZWS,Zurn Elkay Water Solutions Corp.,0.0179,2026-12-04,2026-12-06
+FIW,CNM,"Core & Main, Inc. (Class A)",0.0171,2026-12-04,2026-12-06
+FIW,HWKN,"Hawkins, Inc.",0.0151,2026-12-04,2026-12-06
+FIW,SBS,Cia. de Saneamento Basico do Estado de Sao Paulo - SABESP (ADR),0.0118,2026-12-04,2026-12-06
+FIW,CWT,Watermark Utilities,0.0116,2026-12-04,2026-12-06
+FIW,AWR,American States Water Company,0.0115,2026-12-04,2026-12-06
+FIW,MWA,"Mueller Water Products, Inc.",0.0113,2026-12-04,2026-12-06
+FIW,HTO,H2O America,0.0108,2026-12-04,2026-12-06
