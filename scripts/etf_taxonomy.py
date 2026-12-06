@@ -1,6 +1,6 @@
 """Canonical ETF Instrument Taxonomy, Time-Versioned Leverage & Pair Classification.
 
-Single source of truth unifying all 160 catalog instruments across:
+Single source of truth unifying all 175 catalog instruments across:
 - Canonical underlying identifiers (`underlying_id`) & descriptive labels (`underlying_label`).
 - Time-versioned leverage tracking corporate transitions (e.g. UVXY, SVXY on 2018-02-28).
 - Signed Market Beta Polarity tracking economic market exposure direction.
@@ -22,7 +22,6 @@ TAXONOMY_MAP: dict[str, tuple[str, str]] = {
     "MIDU": ("SP400", "S&P MidCap 400"),
     "QLD": ("NDX", "NASDAQ-100"),
     "QQQM": ("NDX", "NASDAQ-100"),
-    "SPHQ": ("SPX_QUALITY", "S&P 500 Quality"),
     "SPMO": ("SPX_MOMENTUM", "S&P 500 Momentum"),
     "SPXL": ("SPX", "S&P 500"),
     "SPXS": ("SPX", "S&P 500"),
@@ -36,10 +35,15 @@ TAXONOMY_MAP: dict[str, tuple[str, str]] = {
     "URTY": ("RUT", "Russell 2000"),
 
     # 2. Technology, Semiconductor & Thematic
+    "BERZ": ("FANG_INNOV", "FANG & Innovation"),
     "BIB": ("BIOTECH_NDX", "Nasdaq Biotechnology"),
+    "BULZ": ("FANG_INNOV", "FANG & Innovation"),
     "CWEB": ("CHINA_INET", "China Internet"),
     "DFEN": ("AERO_DEF", "Aerospace & Defense"),
+    "FNGD": ("FANG_PLUS", "FANG+"),
+    "FNGU": ("FANG_PLUS", "FANG+"),
     "HIBL": ("SPX_HIGHBETA", "S&P 500 High Beta"),
+    "LABD": ("BIOTECH_SP", "S&P Biotechnology"),
     "LABU": ("BIOTECH_SP", "S&P Biotechnology"),
     "MAGS": ("MAG7", "Magnificent Seven"),
     "MAGX": ("MAG7", "Magnificent Seven"),
@@ -72,6 +76,7 @@ TAXONOMY_MAP: dict[str, tuple[str, str]] = {
 
     # 4. Single-Stock Leveraged — AI, Semis & High-Beta Tech
     "AAOX": ("AAOI", "Applied Optoelectronics"),
+    "AAOZ": ("AAOI", "Applied Optoelectronics"),
     "AMDL": ("AMD", "Advanced Micro Devices"),
     "APLX": ("APLD", "Applied Digital"),
     "APPX": ("APP", "AppLovin"),
@@ -108,9 +113,12 @@ TAXONOMY_MAP: dict[str, tuple[str, str]] = {
     "PTIR": ("PLTR", "Palantir Technologies"),
     "QBTX": ("QBTS", "D-Wave Quantum"),
     "QCML": ("QCOM", "Qualcomm"),
+    "RAM": ("DRAM_MEM", "DRAM Memory"),
     "RGTU": ("RGTI", "Rigetti Computing"),
     "RKLX": ("RKLB", "Rocket Lab"),
+    "SKUU": ("SK_HYNIX", "SK Hynix"),
     "SMCX": ("SMCI", "Super Micro Computer"),
+    "SNDQ": ("SNDK", "SanDisk"),
     "SNOU": ("SNOW", "Snowflake"),
     "SNXX": ("SNDK", "SanDisk"),
     "STXX": ("STX", "Seagate Technology"),
@@ -124,6 +132,7 @@ TAXONOMY_MAP: dict[str, tuple[str, str]] = {
     "ASTX": ("ASTS", "AST SpaceMobile"),
     "BABX": ("BABA", "Alibaba"),
     "BEX": ("BE", "Bloom Energy"),
+    "BMNU": ("BMNR", "Bitmine Immersion"),
     "CONI": ("COIN", "Coinbase"),
     "CONL": ("COIN", "Coinbase"),
     "COTG": ("COST", "Costco Wholesale"),
@@ -157,9 +166,14 @@ TAXONOMY_MAP: dict[str, tuple[str, str]] = {
 
     # 6. Commodities, Energy & Volatility
     "AGQ": ("SILVER", "Silver"),
+    "BOIL": ("NATGAS", "Bloomberg Natural Gas"),
+    "DUST": ("GOLD_MINERS", "Gold Miners"),
     "GDXD": ("GOLD_MINERS", "Gold Miners"),
     "GDXU": ("GOLD_MINERS", "Gold Miners"),
+    "GLL": ("GOLD", "Gold"),
+    "JDST": ("JR_GOLD_MINERS", "Junior Gold Miners"),
     "JNUG": ("JR_GOLD_MINERS", "Junior Gold Miners"),
+    "KOLD": ("NATGAS", "Bloomberg Natural Gas"),
     "NUGT": ("GOLD_MINERS", "Gold Miners"),
     "SCO": ("CRUDE_OIL", "Crude Oil"),
     "SVIX": ("VIX_ST_FUTURES", "S&P 500 VIX Short-Term Futures"),
@@ -168,17 +182,18 @@ TAXONOMY_MAP: dict[str, tuple[str, str]] = {
     "UGL": ("GOLD", "Gold"),
     "UVIX": ("VIX_ST_FUTURES", "S&P 500 VIX Short-Term Futures"),
     "UVXY": ("VIX_ST_FUTURES", "S&P 500 VIX Short-Term Futures"),
+    "ZSL": ("SILVER", "Silver"),
 
     # 7. Fixed Income, Currencies & Crypto
     "BITU": ("BTC", "Bitcoin"),
     "BITX": ("BTC", "Bitcoin"),
     "ETHU": ("ETH", "Ether"),
     "IBIT": ("BTC", "Bitcoin"),
+    "SOLT": ("SOL", "Solana"),
     "TLT": ("UST_20Y", "20+ Year Treasury"),
     "TMF": ("UST_20Y", "20+ Year Treasury"),
     "TMV": ("UST_20Y", "20+ Year Treasury"),
     "TYD": ("UST_7_10Y", "7-10 Year Treasury"),
-    "UBT": ("UST_20Y", "20+ Year Treasury"),
     "YCL": ("JPY_USD", "JPY/USD"),
 
     # 8. International / Country

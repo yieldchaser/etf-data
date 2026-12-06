@@ -313,7 +313,7 @@
         Fund Flows
       </button>
     </div>
-    <!-- Asset universe: 35 long-horizon markets, the 160 leveraged ETFs from Fund Flows, or both -->
+    <!-- Asset universe: 35 long-horizon markets, the 175 leveraged ETFs from Fund Flows, or both -->
     <div x-show="['matrix','periodic','drawdown','holdingperiod','seasonality'].includes(activeTab) && etfUniverseCount"
          class="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider shrink-0" role="group" aria-label="Asset universe">
       <span style="color: var(--text-3)">Universe</span>
@@ -2180,6 +2180,12 @@
             <span class="flow-eyebrow">As of</span>
             <span class="flow-status-value" x-text="flowCoverage.sourceAsOf || '—'"></span>
           </div>
+          <span class="flow-eyebrow">·</span>
+          <div class="flow-status-cell">
+            <span class="flow-eyebrow">Live Tape</span>
+            <span class="flow-status-value" :class="flowLiveQuotesCount > 0 ? 'flow-cyan' : ''" x-text="flowLiveTapeStatusLabel"></span>
+            <button class="flow-chip" type="button" @click="refreshLiveQuotes({ force: true })" :disabled="flowLiveQuotesLoading" title="Refresh 5-minute live quote snapshot" style="padding:1px 6px;font-size:0.6875rem;margin-left:0.25rem" x-text="flowLiveQuotesLoading ? 'Syncing…' : 'Refresh'"></button>
+          </div>
         </div>
       </header>
 
@@ -2405,7 +2411,7 @@
       <template x-if="!flowInitialLoading && flowCatalog && !flowCatalogError">
         <div class="flow-main">
 
-          <!-- ─── VIEW 2: CROSS-ETF LEADERBOARD (160 INSTRUMENTS) ─── -->
+          <!-- ─── VIEW 2: CROSS-ETF LEADERBOARD (175 INSTRUMENTS) ─── -->
           <div class="flow-panel-card" x-show="flowViewMode === 'scanner'">
             <!-- Top Movers Ribbon (Biggest Inflows & Outflows) -->
             <div class="flow-top-movers-grid" x-show="flowTopMovers.inflows.length || flowTopMovers.outflows.length">
@@ -2542,6 +2548,9 @@
                     <th scope="col" style="cursor:pointer" @click="setFlowScannerSort('ticker')">Ticker <span x-show="flowScannerSort === 'ticker'" x-text="flowScannerAsc ? '▲' : '▼'"></span></th>
                     <th scope="col" style="text-align:left">Underlying</th>
                     <th scope="col">Lev</th>
+                    <th scope="col" style="cursor:pointer" @click="setFlowScannerSort('live_price')">Last Px <span x-show="flowScannerSort === 'live_price'" x-text="flowScannerAsc ? '▲' : '▼'"></span></th>
+                    <th scope="col" style="cursor:pointer" @click="setFlowScannerSort('live_chg_pct')">Live % <span x-show="flowScannerSort === 'live_chg_pct'" x-text="flowScannerAsc ? '▲' : '▼'"></span></th>
+                    <th scope="col" style="cursor:pointer" @click="setFlowScannerSort('live_vol')">Live Vol <span x-show="flowScannerSort === 'live_vol'" x-text="flowScannerAsc ? '▲' : '▼'"></span></th>
                     <th scope="col" style="cursor:pointer" @click="setFlowScannerSort('flow_1d')">1D Flow <span x-show="flowScannerSort === 'flow_1d'" x-text="flowScannerAsc ? '▲' : '▼'"></span></th>
                     <th scope="col" style="cursor:pointer" @click="setFlowScannerSort('flow_5d')">5D <span x-show="flowScannerSort === 'flow_5d'" x-text="flowScannerAsc ? '▲' : '▼'"></span></th>
                     <th scope="col" style="cursor:pointer" @click="setFlowScannerSort('flow_20d')">20D <span x-show="flowScannerSort === 'flow_20d'" x-text="flowScannerAsc ? '▲' : '▼'"></span></th>
@@ -2565,6 +2574,9 @@
                       <td>
                         <span class="flow-badge" :data-state="(item.leverage_value || 0) < 0 ? 'DISTRIBUTION' : 'ACCUMULATION'" x-text="item.leverage"></span>
                       </td>
+                      <td x-text="item.livePrice != null ? formatPrice(item.livePrice) : '—'" :title="item.liveExtPrice != null ? `${item.liveExtSession || 'Ext'}: ${formatPrice(item.liveExtPrice)} (${formatSignedPercent(item.liveExtChgPct)})` : ''"></td>
+                      <td :class="item.liveChgPct > 0 ? 'flow-positive' : item.liveChgPct < 0 ? 'flow-negative' : ''" x-text="item.liveChgPct != null ? formatSignedPercent(item.liveChgPct) : '—'"></td>
+                      <td x-text="item.liveVol != null ? formatShareVolume(item.liveVol) : '—'" :title="item.liveRvol != null ? `RVOL ${item.liveRvol.toFixed(2)}x` : ''"></td>
                       <td :class="item.flow_reversal ? 'flow-muted' : item.latest_flow > 0 ? 'flow-positive' : item.latest_flow < 0 ? 'flow-negative' : ''" x-text="formatMoney(item.latest_flow) + (item.flow_reversal ? ' *' : '')" :title="item.flow_reversal ? `Undoes the previous day's ${formatMoney(item.flow_reversal.prev_flow)} (${item.flow_reversal.prev_date}); the two net to ${formatMoney(item.flow_reversal.net_2d)}. Almost certainly a source reporting error, not money moving; ranked as zero.` : item.flow_pct_aum != null ? `${item.flow_pct_aum >= 0 ? '+' : ''}${item.flow_pct_aum.toFixed(1)}% AUM` : ''"></td>
                       <td :class="item.flow_5d > 0 ? 'flow-positive' : item.flow_5d < 0 ? 'flow-negative' : ''" x-text="formatMoney(item.flow_5d)"></td>
                       <td :class="item.flow_20d > 0 ? 'flow-positive' : item.flow_20d < 0 ? 'flow-negative' : ''" x-text="formatMoney(item.flow_20d)"></td>
@@ -2758,6 +2770,13 @@
                   <span x-text="flowData ? `${flowData.count.toLocaleString('en-US')} available source observations` : ''"></span>
                   <span x-show="flowData?.sourceAsOf">·</span>
                   <span x-text="flowData?.sourceAsOf ? `As of ${flowData.sourceAsOf}` : ''"></span>
+                </div>
+                <div class="flow-support" style="margin-top:0.35rem;display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;font-size:0.75rem" x-show="flowSelectedLiveQuote">
+                  <span class="flow-badge" data-state="ACCUMULATION" x-text="flowLiveSessionBadge(flowSelectedLiveQuote)"></span>
+                  <strong class="mono" style="color:var(--flow-text)" x-text="flowSelectedLiveQuote ? formatPrice(flowSelectedLiveQuote.price) : ''"></strong>
+                  <span :class="(flowSelectedLiveQuote?.chgPct || 0) > 0 ? 'flow-positive' : (flowSelectedLiveQuote?.chgPct || 0) < 0 ? 'flow-negative' : ''" x-text="flowSelectedLiveQuote?.chgPct != null ? formatSignedPercent(flowSelectedLiveQuote.chgPct) : ''"></span>
+                  <span x-show="flowSelectedLiveQuote?.vol != null" x-text="flowSelectedLiveQuote?.vol != null ? `Vol ${formatShareVolume(flowSelectedLiveQuote.vol)}` : ''"></span>
+                  <span x-show="flowSelectedLiveQuote?.rvol != null" style="color:var(--flow-cyan)" x-text="flowSelectedLiveQuote?.rvol != null ? `(${flowSelectedLiveQuote.rvol.toFixed(2)}x RVOL)` : ''"></span>
                 </div>
               </div>
               <div class="flow-instrument-right">
@@ -3307,6 +3326,8 @@
                   <span id="vs-heat-range-label" class="flow-support">—</span>
                 </div>
               </div>
+
+              <div id="vs-heat-live-banner" style="display:none"></div>
 
               <div id="vs-heat-viewport" class="vs-heat-viewport">
                 <div id="vs-heatmap-grid" class="vs-heat-calendar" role="grid" aria-label="18-column MicroCVI Volume Heatmap"></div>
@@ -4145,7 +4166,7 @@ function marketsApp() {
     activeCcy: 'Local',   // 'Local' | 'USD' | 'INR' | 'Gold' | 'Silver'
     activeReal: false,    // true = CPI-adjusted
     selectedAsset: null,  // asset key for detail panel, null = closed
-    // Which asset universe the list-style tabs show: the 35 long-horizon markets, the 160
+    // Which asset universe the list-style tabs show: the 35 long-horizon markets, the 175
     // leveraged ETFs from Fund Flows, or both.
     assetUniverse: 'markets',
     etfReturnsAsof: '',
@@ -4496,7 +4517,7 @@ function marketsApp() {
             const r = await fetch(`data/market_returns.json?v=${bust}`);
             if (!r.ok) { this.returnsData = null; break; }
             const base = await r.json();
-            // Merge the 160 Fund Flows ETFs (month-end NAV, same schema) so every tab can use them.
+            // Merge the 175 Fund Flows ETFs (month-end NAV, same schema) so every tab can use them.
             try {
               const er = await fetch(`data/etf_returns.json?v=${bust}`);
               if (er.ok) {

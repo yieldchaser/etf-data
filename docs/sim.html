@@ -1792,7 +1792,7 @@ function labApp() {
     // ── State ──────────────────────────────────────────────────────────────
     pricesData: null,
     marketData: null,   // market_returns.json (for CPI, rates)
-    etfData: null,      // etf_returns.json (160 Fund Flows ETFs, month-end NAV)
+    etfData: null,      // etf_returns.json (175 Fund Flows ETFs, month-end NAV)
     simData: null,      // sim_underlyings.json (for ETN)
     loading: true,
 
@@ -2006,7 +2006,7 @@ function labApp() {
       } catch (e) { /* optional */ }
     },
 
-    // The 160 Fund Flows ETFs (month-end NAV), so leveraged/inverse ETFs can be backtested too.
+    // The 175 Fund Flows ETFs (month-end NAV), so leveraged/inverse ETFs can be backtested too.
     async _loadEtfData() {
       try {
         const r = await fetch(`data/etf_returns.json?v=${Date.now()}`);

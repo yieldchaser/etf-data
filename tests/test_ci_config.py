@@ -18,6 +18,7 @@ _REPO_ROOT = Path(__file__).parent.parent
 BUILD_YML = yaml.safe_load((_REPO_ROOT / ".github/workflows/build_site.yml").read_text(encoding="utf-8"))
 SCRAPE_YML = yaml.safe_load((_REPO_ROOT / ".github/workflows/daily_scrape.yml").read_text(encoding="utf-8"))
 MACD_YML = yaml.safe_load((_REPO_ROOT / ".github/workflows/macd_momentum_alerts.yml").read_text(encoding="utf-8"))
+LIVE_QUOTES_YML = yaml.safe_load((_REPO_ROOT / ".github/workflows/live_etf_quotes.yml").read_text(encoding="utf-8"))
 
 
 def _build_steps() -> list:
@@ -285,3 +286,26 @@ def test_macd_momentum_alerts_workflow_contract():
     chain_step = next((s for s in steps if "Trigger site deployment" in s.get("name", "")), None)
     assert chain_step is not None, "Must have step to trigger build_site.yml"
     assert "gh workflow run build_site.yml" in chain_step.get("run", "")
+
+
+def test_live_etf_quotes_workflow_contract():
+    """Validate live_etf_quotes.yml orphan-branch CI workflow contract."""
+    perms = LIVE_QUOTES_YML.get("permissions", {})
+    assert perms.get("contents") == "write"
+
+    conc = LIVE_QUOTES_YML.get("concurrency", {})
+    assert conc.get("group") == "live-etf-quotes"
+    assert conc.get("cancel-in-progress") is False
+
+    on_block = LIVE_QUOTES_YML.get(True) or LIVE_QUOTES_YML.get("on") or {}
+    schedule = on_block.get("schedule", [])
+    assert any(item.get("cron") == "*/5 * * * *" for item in schedule)
+    assert "workflow_dispatch" in on_block
+
+    job = LIVE_QUOTES_YML["jobs"]["fetch-and-publish"]
+    assert job.get("timeout-minutes") == 20
+    run_scripts = "\n".join(s.get("run", "") for s in job.get("steps", []))
+    assert "fetch_live_quotes.py" in run_scripts
+    assert "git push --force origin" in run_scripts
+    assert ":live-quotes" in run_scripts
+    assert "sleep 300" in run_scripts

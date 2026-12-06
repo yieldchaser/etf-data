@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       force_all:
-        description: "Probe all 160 ETFs even if benchmark latest date matches local max date"
+        description: "Probe all 175 ETFs even if benchmark latest date matches local max date"
         required: false
         default: false
         type: boolean
@@ -54,7 +54,7 @@ jobs:
           pip install -r requirements.txt playwright
           playwright install --with-deps chromium
 
-      - name: Incremental stealth sync of 160 ETF flow series
+      - name: Incremental stealth sync of 175 ETF flow series
         run: |
           extra_args=""
           if [ "${{ inputs.force_all }}" = "true" ]; then

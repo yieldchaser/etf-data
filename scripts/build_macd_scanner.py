@@ -66,14 +66,23 @@ NY_TZ = ZoneInfo("America/New_York")
 # Inbox guard for signal emails (closing summary and the once-a-day shock alert are separate).
 MIN_EMAIL_GAP_MIN = 90
 DAILY_EMAIL_CAP = 4
+OVERNIGHT_EMAIL_CAP = 1
+EXTENDED_SESSIONS = ("OVERNIGHT", "PRE_MARKET", "POST_MARKET")
 
 
-def email_guard(prior_state: dict, is_new_day: bool, now_utc: dt.datetime, shock_now: bool) -> tuple[dict, str, int, str | None]:
+def email_guard(
+    prior_state: dict,
+    is_new_day: bool,
+    now_utc: dt.datetime,
+    shock_now: bool,
+    session_code: str | None = None,
+) -> tuple[dict, str, int, str | None]:
     """Inbox guard state for this scan: (alerted_today, throttled_reason, emails_today, last_email_utc).
 
     alerted_today: signal type -> tickers already emailed today (never re-alerted the same day).
-    throttled_reason: non-empty when a signal email must wait (cap reached or too soon after the last
-    one); a once-a-day market shock bypasses the spacing, never the cap.
+    throttled_reason: non-empty when a signal email must wait (cap reached, overnight sub-cap
+    reached, or too soon after the last one); a once-a-day market shock bypasses spacing and
+    the overnight non-shock sub-cap, never the daily cap.
     """
     if is_new_day:
         return {}, "", 0, None
@@ -89,6 +98,11 @@ def email_guard(prior_state: dict, is_new_day: bool, now_utc: dt.datetime, shock
     reason = ""
     if emails >= DAILY_EMAIL_CAP:
         reason = f"daily cap of {DAILY_EMAIL_CAP} signal emails reached"
+    elif session_code == "OVERNIGHT" and emails >= OVERNIGHT_EMAIL_CAP and not shock_now:
+        reason = (
+            f"overnight sub-cap of {OVERNIGHT_EMAIL_CAP} non-shock signal email reached "
+            f"(reserving {DAILY_EMAIL_CAP - OVERNIGHT_EMAIL_CAP} slots for PRE_MARKET/RTH)"
+        )
     elif minutes is not None and minutes < MIN_EMAIL_GAP_MIN and not shock_now:
         reason = f"last signal email {minutes:.0f} min ago (< {MIN_EMAIL_GAP_MIN})"
     return alerted, reason, emails, last
@@ -110,28 +124,61 @@ def _atomic_write_json(path: Path, payload: Any, **dump_kwargs: Any) -> None:
 
 
 def get_market_session(now_ny: dt.datetime) -> tuple[str, str, str]:
-    """Detect current US market session: returns (session_code, session_name, badge_text)."""
-    weekday = now_ny.weekday()  # 0=Mon, 4=Fri, 5=Sat, 6=Sun
-    if weekday >= 5:
-        return "WEEKEND", "WEEKEND QUANTITATIVE AUDIT", "WEEKEND SCAN"
+    """Detect current US 23/5 market session: returns (session_code, session_name, badge_text).
 
-    time_float = now_ny.hour + now_ny.minute / 60.0
+    US 23/5 schedule (America/New_York, effective Sun Dec 6 2026 21:00 ET):
+      - Weekly open: Sun 21:00 ET continuously through Fri 20:00 ET.
+      - Daily clearing & maintenance break: Mon-Thu 20:00-21:00 ET.
+      - Weekend: Fri >= 20:00 ET, all day Sat, Sun < 21:00 ET.
+    """
+    if now_ny.tzinfo is not None:
+        now_ny = now_ny.astimezone(NY_TZ)
+    weekday = now_ny.weekday()  # 0=Mon, 4=Fri, 5=Sat, 6=Sun
+    mins = now_ny.hour * 60 + now_ny.minute
     tz_abbr = now_ny.tzname() or "ET"
 
-    if time_float < 4.0:
-        return "OVERNIGHT", "OVERNIGHT OFF-HOURS RADAR", "OVERNIGHT SCAN"
-    elif 4.0 <= time_float < 9.5:
+    if weekday == 5:
+        return "WEEKEND", "WEEKEND QUANTITATIVE AUDIT", "WEEKEND SCAN"
+    if weekday == 6:
+        if mins < 21 * 60:
+            return "WEEKEND", "WEEKEND QUANTITATIVE AUDIT", "WEEKEND SCAN"
+        return "OVERNIGHT", "OVERNIGHT 23/5 SESSION RADAR", "OVERNIGHT SCAN"
+    if weekday == 4 and mins >= 20 * 60:
+        return "WEEKEND", "WEEKEND QUANTITATIVE AUDIT", "WEEKEND SCAN"
+
+    if mins < 4 * 60:
+        return "OVERNIGHT", "OVERNIGHT 23/5 SESSION RADAR", "OVERNIGHT SCAN"
+    elif mins < 9 * 60 + 30:
         return "PRE_MARKET", "PRE-MARKET INDICATIVE RADAR", "PRE-MARKET SCAN"
-    elif 9.5 <= time_float < 10.5:
+    elif mins < 10 * 60 + 30:
         return "SESSION_OPEN", "REGULAR SESSION OPEN MOMENTUM", "SESSION OPEN"
-    elif 10.5 <= time_float < 14.75:
+    elif mins < 14 * 60 + 45:
         return "INTRADAY", "INTRADAY HOURLY MOMENTUM SCAN", "INTRADAY RADAR"
-    elif 14.75 <= time_float < 16.0:
+    elif mins < 16 * 60:
         return "PRE_CLOSE", "PRE-MARKET-CLOSE GOLDEN HOUR SCAN", f"15:00 {tz_abbr} PRE-CLOSE"
-    elif 16.0 <= time_float < 20.0:
+    elif mins < 20 * 60:
         return "POST_MARKET", "POST-MARKET CLOSING AUDIT", "POST-MARKET SCAN"
+    elif mins < 21 * 60:
+        return "MARKET_BREAK", "DAILY CLEARING & MAINTENANCE BREAK", "MARKET BREAK"
     else:
-        return "OVERNIGHT", "OVERNIGHT OFF-HOURS RADAR", "OFF-HOURS SCAN"
+        return "OVERNIGHT", "OVERNIGHT 23/5 SESSION RADAR", "OVERNIGHT SCAN"
+
+
+def get_trading_session_date(now_ny: dt.datetime) -> dt.date:
+    """Return the effective US 23/5 trade date for `now_ny`.
+
+    From 21:00 ET onwards on Sun-Thu, the overnight session belongs to the next
+    weekday's trading day (so Sun 21:00 ET maps to Monday and Mon 21:00 ET maps
+    to Tuesday, preventing a double state reset at midnight ET).
+    """
+    if now_ny.tzinfo is not None:
+        now_ny = now_ny.astimezone(NY_TZ)
+    d = now_ny.date()
+    if d.weekday() in (6, 0, 1, 2, 3) and now_ny.hour >= 21:
+        d = d + dt.timedelta(days=1)
+        while d.weekday() >= 5:
+            d = d + dt.timedelta(days=1)
+    return d
 
 
 def calculate_ema(series: list[float], period: int) -> list[float]:
@@ -490,8 +537,17 @@ def analyze_ticker(
         # RTH session calendar filter (America/New_York 09:30 <= t < 16:00 ET, DST safe)
         now_ny = _utcnow().astimezone(NY_TZ)
         now_time_float = now_ny.hour + now_ny.minute / 60.0
-        if is_premarket is None:
-            is_premarket = now_ny.weekday() < 5 and 4.0 <= now_time_float < 9.5
+        session_code, _, _ = get_market_session(now_ny)
+        if is_premarket is True:
+            is_extended_session = True
+            active_ext_session: str | None = session_code if session_code in EXTENDED_SESSIONS else "PRE_MARKET"
+        elif is_premarket is False:
+            is_extended_session = False
+            active_ext_session = None
+        else:
+            is_extended_session = session_code in EXTENDED_SESSIONS
+            active_ext_session = session_code if is_extended_session else None
+            is_premarket = session_code == "PRE_MARKET"
         ts_1h_seq = df_1h.index
         try:
             idx_tz = getattr(df_1h.index, "tz", None)
@@ -557,8 +613,8 @@ def analyze_ticker(
                 return ts.date()
             return dt.date.fromisoformat(str(ts)[:10])
 
-        today_date = now_ny.date()
-        is_post_close = (now_ny.weekday() >= 5) or (now_time_float >= 16.0)
+        today_date = get_trading_session_date(now_ny)
+        is_post_close = session_code in ("POST_MARKET", "MARKET_BREAK", "WEEKEND")
         df_1d_settled = df_1d
         if not is_post_close and len(df_1d) > min_1d_bars and _to_ny_date(df_1d.index[-1]) == today_date:
             df_1d_settled = df_1d.iloc[:-1]
@@ -623,13 +679,15 @@ def analyze_ticker(
         else:
             latest_price = round(float(closes_1h[-1]), 2)
 
-        # Check for Live Pre-Market Tick (1m resolution for real-time accuracy)
+        # Check for Live Extended-Hours Tick (1m prepost=True across OVERNIGHT, PRE_MARKET, POST_MARKET)
         live_premarket_price: float | None = None
         live_premarket_chg_pct: float | None = None
-        if is_premarket and not has_series_split and not rth_split_mismatch:
+        live_ext_session: str | None = None
+        ext_vol_total: int | None = None
+        if is_extended_session and not has_series_split and not rth_split_mismatch:
             try:
                 df_ext = t.history(period="1d", interval="1m", prepost=True)
-                if not df_ext.empty:
+                if df_ext is not None and not getattr(df_ext, "empty", True):
                     last_ext_px = float(df_ext["Close"].iloc[-1])
                     if last_ext_px > 0 and latest_price > 0 and not math.isnan(last_ext_px):
                         if _is_unadjusted_split_jump(ticker, latest_price, last_ext_px, yf_ticker=t, now_date=today_date):
@@ -637,8 +695,68 @@ def analyze_ticker(
                         else:
                             live_premarket_price = round(last_ext_px, 2)
                             live_premarket_chg_pct = round(((last_ext_px - latest_price) / latest_price) * 100.0, 2)
+                            live_ext_session = active_ext_session
+                    if "Volume" in df_ext.columns:
+                        vols_ext = [
+                            float(v)
+                            for v in df_ext["Volume"]
+                            if v is not None and isinstance(v, (int, float)) and not isinstance(v, bool)
+                            and math.isfinite(float(v)) and float(v) >= 0
+                        ]
+                        if not vols_ext:
+                            # pandas Series elements may be numpy scalars
+                            vols_ext = []
+                            for v in df_ext["Volume"]:
+                                try:
+                                    fv = float(v)
+                                    if math.isfinite(fv) and fv >= 0:
+                                        vols_ext.append(fv)
+                                except (TypeError, ValueError):
+                                    pass
+                        if vols_ext:
+                            ext_vol_total = int(round(sum(vols_ext)))
             except Exception:
                 pass
+
+        # Cumulative session volume from fast_info, 1m extended bars, today's 1D bar, or 1H bars
+        live_volume: int | None = None
+        raw_fast_vol = getattr(getattr(t, "fast_info", None), "last_volume", None)
+        fast_vol_int: int | None = None
+        if (
+            isinstance(raw_fast_vol, (int, float))
+            and not isinstance(raw_fast_vol, bool)
+            and math.isfinite(float(raw_fast_vol))
+            and float(raw_fast_vol) > 0
+        ):
+            fast_vol_int = int(round(float(raw_fast_vol)))
+        is_prior_day_stale = (
+            is_extended_session
+            and active_ext_session in ("OVERNIGHT", "PRE_MARKET")
+            and _to_ny_date(df_1d.index[-1]) < today_date
+        )
+        if is_prior_day_stale:
+            # Before 09:30 ET, fast_info.last_volume still holds yesterday's RTH volume
+            vol_candidates = [ext_vol_total] if (ext_vol_total is not None and ext_vol_total > 0) else []
+        else:
+            vol_candidates = [v for v in (fast_vol_int, ext_vol_total) if v is not None and v > 0]
+        if vol_candidates:
+            live_volume = max(vol_candidates)
+        elif _to_ny_date(df_1d.index[-1]) == today_date:
+            try:
+                d_vol = float(df_1d["Volume"].iloc[-1])
+                if math.isfinite(d_vol) and d_vol > 0:
+                    live_volume = int(round(d_vol))
+            except (TypeError, ValueError):
+                pass
+        if live_volume is None and len(timestamps_1h) == len(volumes_1h):
+            today_str = today_date.isoformat()
+            rth_today_vols = [
+                float(volumes_1h[j])
+                for j in range(len(timestamps_1h))
+                if str(timestamps_1h[j]).startswith(today_str) and math.isfinite(float(volumes_1h[j])) and float(volumes_1h[j]) >= 0
+            ]
+            if rth_today_vols:
+                live_volume = int(round(sum(rth_today_vols)))
         # Compute 1H candle metrics strictly from canonical settled 1H bar closes
         latest_open_1h = float(opens_1h[-1])
         latest_close_1h = float(closes_1h[-1])
@@ -847,9 +965,10 @@ def analyze_ticker(
         tau_surge = max(3.5, min(12.0, 1.25 * sigma_yz * 100.0))
         tau_extreme = max(7.0, min(15.0, 2.0 * sigma_yz * 100.0))
 
-        has_pm_price = bool(is_premarket and live_premarket_price is not None and live_premarket_price > 0)
-        has_pm_surge = bool(is_premarket and live_premarket_chg_pct is not None and live_premarket_chg_pct >= 10.0)
-        has_pm_plunge = bool(is_premarket and live_premarket_chg_pct is not None and live_premarket_chg_pct <= -10.0)
+        has_pm_price = bool(is_extended_session and live_premarket_price is not None and live_premarket_price > 0)
+        has_pm_surge = bool(is_extended_session and live_premarket_chg_pct is not None and live_premarket_chg_pct >= 10.0)
+        has_pm_plunge = bool(is_extended_session and live_premarket_chg_pct is not None and live_premarket_chg_pct <= -10.0)
+        ext_label = {"OVERNIGHT": "Overnight", "POST_MARKET": "Post-Market"}.get(active_ext_session or "", "Pre-Market")
 
         is_breakout_r5 = bool(r5 > 0 and (latest_price >= r5 or (has_pm_price and live_premarket_price >= r5)))
         is_breakout_r4 = bool(r4 > 0 and (latest_price >= r4 or (has_pm_price and live_premarket_price >= r4)))
@@ -871,17 +990,17 @@ def analyze_ticker(
             if has_pm_surge:
                 pm_chg = live_premarket_chg_pct if live_premarket_chg_pct is not None else chg_1d_pct
                 if is_breakout_r5:
-                    breakout_type = f"Pre-Market Velocity Surge ({pm_chg:+.1f}%) · R5 Pivot Extension"
+                    breakout_type = f"{ext_label} Velocity Surge ({pm_chg:+.1f}%) · R5 Pivot Extension"
                 elif is_breakout_r4:
-                    breakout_type = f"Pre-Market Velocity Surge ({pm_chg:+.1f}%) · R4 Pivot Extension"
+                    breakout_type = f"{ext_label} Velocity Surge ({pm_chg:+.1f}%) · R4 Pivot Extension"
                 else:
-                    breakout_type = f"Pre-Market Velocity Surge ({pm_chg:+.1f}%)"
+                    breakout_type = f"{ext_label} Velocity Surge ({pm_chg:+.1f}%)"
             elif is_breakout_r5:
                 breakout_type = "R5 Floor Pivot Expansion"
             elif is_breakout_r4:
                 breakout_type = "R4 Floor Pivot Breakout"
             elif is_breakout_r3:
-                breakout_type = "R3 Pre-Market Extension"
+                breakout_type = f"R3 {ext_label} Extension"
             elif is_velocity_surge:
                 breakout_type = f"Velocity Surge ({chg_1d_pct:+.1f}% vs {tau_surge:.1f}% YZ)"
 
@@ -907,11 +1026,11 @@ def analyze_ticker(
             elif is_breakdown_s4:
                 breakdown_type = "S4 Floor Pivot Breakdown"
             elif is_breakdown_s3:
-                breakdown_type = "S3 Pre-Market Breakdown"
+                breakdown_type = f"S3 {ext_label} Breakdown"
             elif is_velocity_plunge:
-                pm_chg = live_premarket_chg_pct if (is_premarket and live_premarket_chg_pct is not None) else chg_1d_pct
+                pm_chg = live_premarket_chg_pct if (is_extended_session and live_premarket_chg_pct is not None) else chg_1d_pct
                 breakdown_type = (
-                    f"Pre-Market Velocity Plunge ({pm_chg:+.1f}%)"
+                    f"{ext_label} Velocity Plunge ({pm_chg:+.1f}%)"
                     if has_pm_plunge
                     else f"Velocity Plunge ({chg_1d_pct:+.1f}% vs -{tau_surge:.1f}% YZ)"
                 )
@@ -1017,6 +1136,8 @@ def analyze_ticker(
             "candle_confirmed": bool(bull_cross_fresh or bear_cross_fresh),
             "live_premarket_price": live_premarket_price,
             "live_premarket_chg_pct": live_premarket_chg_pct,
+            "live_ext_session": live_ext_session,
+            "live_volume": live_volume,
             "chg_1h_pct": chg_1h_pct,
             "chg_1d_pct": chg_1d_pct,
             "macd_1h": round(curr_m, 4),
@@ -1070,6 +1191,29 @@ def format_institutional_email(
     """Build high-DPI responsive HTML & Plain Text alert without emojis or fluff."""
     session_code, session_name, session_badge = session_info
     resolved_universe_count = universe_count if universe_count and universe_count > 0 else len(signals_data)
+
+    def _ext_session_prefix(it: dict[str, Any], short: bool = False) -> str:
+        ext_sess = it.get("live_ext_session")
+        if ext_sess == "OVERNIGHT":
+            return "Overnight"
+        if ext_sess == "POST_MARKET":
+            return "Post-Mkt" if short else "Post-Market"
+        return "Pre-Mkt" if short else "Pre-Market"
+
+    def _ext_text_suffix(it: dict[str, Any]) -> str:
+        if not it.get("live_premarket_price"):
+            return ""
+        pm_chg = it.get("live_premarket_chg_pct")
+        chg_str = f" | {pm_chg:+.2f}%" if pm_chg is not None else ""
+        return f" ({_ext_session_prefix(it)}: ${it['live_premarket_price']:.2f}{chg_str})"
+
+    def _ext_html_badge(it: dict[str, Any]) -> str:
+        if not it.get("live_premarket_price"):
+            return ""
+        pm_chg = it.get("live_premarket_chg_pct")
+        pm_color = "#34d399" if (pm_chg or 0) >= 0 else "#fb7185"
+        chg_badge = f" ({pm_chg:+.2f}%)" if pm_chg is not None else ""
+        return f'<div style="font-size:10px; color:{pm_color}; font-weight:700; margin-top:2px;">{_ext_session_prefix(it, short=True)}: ${it["live_premarket_price"]:.2f}{chg_badge}</div>'
 
     tier0_breakouts = [
         s
@@ -1126,11 +1270,7 @@ def format_institutional_email(
     if tier0_breakouts:
         for it in tier0_breakouts:
             piv = it.get("pivots", {})
-            px_display = f"${it['latest_price']:.2f}"
-            if it.get("live_premarket_price"):
-                pm_chg = it.get("live_premarket_chg_pct")
-                chg_str = f" | {pm_chg:+.2f}%" if pm_chg is not None else ""
-                px_display += f" (Pre-Market: ${it['live_premarket_price']:.2f}{chg_str})"
+            px_display = f"${it['latest_price']:.2f}" + _ext_text_suffix(it)
             diurnal_rvol = it.get("rvol_1h_diurnal", it["rvol_1h"])
             yz_pct = it.get("yang_zhang_vol", 0.015) * 100.0
             pt_lines.extend(
@@ -1159,11 +1299,7 @@ def format_institutional_email(
 
     for it in tier1_subzero:
         piv = it.get("pivots", {})
-        px_display = f"${it['latest_price']:.2f}"
-        if it.get("live_premarket_price"):
-            pm_chg = it.get('live_premarket_chg_pct')
-            chg_str = f" | {pm_chg:+.2f}%" if pm_chg is not None else ""
-            px_display += f" (Pre-Market: ${it['live_premarket_price']:.2f}{chg_str})"
+        px_display = f"${it['latest_price']:.2f}" + _ext_text_suffix(it)
         diurnal_rvol = it.get("rvol_1h_diurnal", it["rvol_1h"])
         yz_pct = it.get("yang_zhang_vol", 0.015) * 100.0
         pt_lines.extend(
@@ -1190,11 +1326,7 @@ def format_institutional_email(
 
     for it in tier1_bull:
         piv = it.get("pivots", {})
-        px_display = f"${it['latest_price']:.2f}"
-        if it.get("live_premarket_price"):
-            pm_chg = it.get('live_premarket_chg_pct')
-            chg_str = f" | {pm_chg:+.2f}%" if pm_chg is not None else ""
-            px_display += f" (Pre-Market: ${it['live_premarket_price']:.2f}{chg_str})"
+        px_display = f"${it['latest_price']:.2f}" + _ext_text_suffix(it)
         diurnal_rvol = it.get("rvol_1h_diurnal", it["rvol_1h"])
         yz_pct = it.get("yang_zhang_vol", 0.015) * 100.0
         pt_lines.extend(
@@ -1283,12 +1415,7 @@ def format_institutional_email(
         score = it.get("confluence_score", 0)
         score_color = "#34d399" if score >= 40 else ("#38bdf8" if score >= 0 else "#facc15")
         px_display = f"${it['latest_price']:.2f}"
-        pm_display_html = ""
-        if it.get("live_premarket_price"):
-            pm_chg = it.get("live_premarket_chg_pct")
-            pm_color = "#34d399" if (pm_chg or 0) >= 0 else "#fb7185"
-            chg_badge = f" ({pm_chg:+.2f}%)" if pm_chg is not None else ""
-            pm_display_html = f'<div style="font-size:10px; color:{pm_color}; font-weight:700; margin-top:2px;">Pre-Mkt: ${it["live_premarket_price"]:.2f}{chg_badge}</div>'
+        pm_display_html = _ext_html_badge(it)
 
         safe_ticker = html_lib.escape(str(it["ticker"]), quote=True)
         safe_lev = html_lib.escape(str(it.get("leverage", "1x")), quote=True)
@@ -1424,12 +1551,7 @@ def format_institutional_email(
         score_color = "#34d399" if score >= 40 else ("#38bdf8" if score >= 0 else "#facc15")
 
         px_display = f"${it['latest_price']:.2f}"
-        pm_display_html = ""
-        if it.get("live_premarket_price"):
-            pm_chg = it.get('live_premarket_chg_pct')
-            pm_color = '#34d399' if (pm_chg or 0) >= 0 else '#fb7185'
-            chg_badge = f" ({pm_chg:+.2f}%)" if pm_chg is not None else ""
-            pm_display_html = f'<div style="font-size:10px; color:{pm_color}; font-weight:700; margin-top:2px;">Pre-Mkt: ${it["live_premarket_price"]:.2f}{chg_badge}</div>'
+        pm_display_html = _ext_html_badge(it)
 
         safe_ticker = html_lib.escape(str(it["ticker"]), quote=True)
         safe_lev = html_lib.escape(str(it.get("leverage", "1x")), quote=True)
@@ -1581,12 +1703,7 @@ def format_institutional_email(
         score_color = "#34d399" if score >= 40 else ("#38bdf8" if score >= 0 else "#facc15")
 
         px_display = f"${it['latest_price']:.2f}"
-        pm_display_html = ""
-        if it.get("live_premarket_price"):
-            pm_chg = it.get('live_premarket_chg_pct')
-            pm_color = '#34d399' if (pm_chg or 0) >= 0 else '#fb7185'
-            chg_badge = f" ({pm_chg:+.2f}%)" if pm_chg is not None else ""
-            pm_display_html = f'<div style="font-size:10px; color:{pm_color}; font-weight:700; margin-top:2px;">Pre-Mkt: ${it["live_premarket_price"]:.2f}{chg_badge}</div>'
+        pm_display_html = _ext_html_badge(it)
 
         safe_ticker = html_lib.escape(str(it["ticker"]), quote=True)
         safe_lev = html_lib.escape(str(it.get("leverage", "1x")), quote=True)
@@ -2416,7 +2533,7 @@ def main() -> None:
         except Exception:
             prior_state = {}
 
-    today_ny = now_ny.strftime("%Y-%m-%d")
+    today_ny = get_trading_session_date(now_ny).strftime("%Y-%m-%d")
     prior_date = prior_state.get("scan_date") or prior_state.get("last_daily_close_date") or prior_state.get("last_preclose_date", "")
     is_new_day = bool(prior_date and prior_date != today_ny)
 
@@ -2489,7 +2606,9 @@ def main() -> None:
     # Inbox guard: signal emails at least MIN_EMAIL_GAP_MIN apart and at most DAILY_EMAIL_CAP a day.
     # Triggers that arrive while throttled are not lost: they stay "new" and ride the next email.
     shock_now = is_market_drawdown_shock and not market_shock_already_sent
-    _, throttled_reason, signal_emails_today, last_signal_email_utc = email_guard(prior_state, is_new_day, now_utc, shock_now)
+    _, throttled_reason, signal_emails_today, last_signal_email_utc = email_guard(
+        prior_state, is_new_day, now_utc, shock_now, session_code=session_code
+    )
     last_daily_close_date = prior_state.get("last_daily_close_date") or prior_state.get("last_preclose_date", "")
 
     print(
@@ -2560,7 +2679,7 @@ def main() -> None:
     if should_send:
         # Dynamic alert subject with ticker highlights prioritized by absolute % return magnitude
         sig_map = {s.get("ticker"): s for s in results if isinstance(s, dict)}
-        is_premarket = (session_code == "PRE_MARKET")
+        is_premarket = session_code in EXTENDED_SESSIONS
         format_lead_tickers = lambda s, max_count=4: format_alert_subject_lead_tickers(s, sig_map, is_premarket=is_premarket, max_count=max_count)
 
         uncat_crossovers = new_crossovers - new_bear

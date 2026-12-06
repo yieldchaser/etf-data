@@ -101,6 +101,8 @@
 
     _etfHistoryCache: null,
     _historyPromise: null,
+    _liveQuotesPayload: null,
+    _liveQuotesMap: {},
     _payload: null,
     _cache: null,
     _bound: false,
@@ -1560,8 +1562,14 @@
       const trSrc = payload.trCloses || payload.closes;
       const trClose = trSrc[idx];
       const prevTrClose = idx > 0 ? trSrc[idx - 1] : trClose;
-      const priceChg = trClose - prevTrClose;
-      const pricePct = prevTrClose > 0 ? (priceChg / prevTrClose) * 100 : 0;
+      let priceChg = trClose - prevTrClose;
+      let pricePct = prevTrClose > 0 ? (priceChg / prevTrClose) * 100 : 0;
+      const activeQ = idx === payload.dates.length - 1 ? this._getLiveQuote(this.state.ticker) : null;
+      if (activeQ && activeQ.chgPct != null && this._isLiveQuoteActiveForHistory(this._etfHistoryCache?.[this.state.ticker] || [], activeQ)) {
+        pricePct = activeQ.chgPct;
+        if (activeQ.prevClose > 0) priceChg = close - activeQ.prevClose;
+        else priceChg = close - (close / (1 + pricePct / 100));
+      }
       const chgColor = priceChg > 0 ? this.COLORS.up : (priceChg < 0 ? this.COLORS.down : this.COLORS.flat);
       const chgSign = priceChg > 0 ? '+' : '';
 
@@ -1799,8 +1807,14 @@
       const trSrc = payload.trCloses || payload.closes;
       const trClose = trSrc[idx];
       const prevTrClose = idx > 0 ? trSrc[idx - 1] : trClose;
-      const priceChg = trClose - prevTrClose;
-      const pricePct = prevTrClose > 0 ? (priceChg / prevTrClose) * 100 : 0;
+      let priceChg = trClose - prevTrClose;
+      let pricePct = prevTrClose > 0 ? (priceChg / prevTrClose) * 100 : 0;
+      const activeQ = idx === payload.dates.length - 1 ? this._getLiveQuote(this.state.ticker) : null;
+      if (activeQ && activeQ.chgPct != null && this._isLiveQuoteActiveForHistory(this._etfHistoryCache?.[this.state.ticker] || [], activeQ)) {
+        pricePct = activeQ.chgPct;
+        if (activeQ.prevClose > 0) priceChg = close - activeQ.prevClose;
+        else priceChg = close - (close / (1 + pricePct / 100));
+      }
       const chgColor = priceChg > 0 ? this.COLORS.up : (priceChg < 0 ? this.COLORS.down : this.COLORS.flat);
       const chgSign = priceChg > 0 ? '+' : '';
 
@@ -2026,7 +2040,11 @@
       const c = Number(last?.c != null ? last.c : last?.close);
       const tc = Number(last?.tc != null ? last.tc : c);
       const ptc = Number(prev?.tc != null ? prev.tc : (prev?.c != null ? prev.c : prev?.close));
-      const chg = Number.isFinite(tc) && Number.isFinite(ptc) && ptc > 0 ? ((tc - ptc) / ptc) * 100 : 0;
+      let chg = Number.isFinite(tc) && Number.isFinite(ptc) && ptc > 0 ? ((tc - ptc) / ptc) * 100 : 0;
+      const activeQ = this._getLiveQuote(this.state.ticker);
+      if (last?._isLivePartial && activeQ && activeQ.chgPct != null) {
+        chg = activeQ.chgPct;
+      }
       const hdrPrice = document.getElementById('vs-header-price');
       const hdrChg = document.getElementById('vs-header-chg');
       const hdrRegime = document.getElementById('vs-header-regime-badge');
@@ -2036,6 +2054,116 @@
         hdrChg.style.color = chg > 0 ? this.COLORS.up : (chg < 0 ? this.COLORS.down : this.COLORS.flat);
       }
       if (hdrRegime) hdrRegime.style.display = 'none';
+    },
+
+    _normalizeLiveQuoteEntry(raw, fallbackSession, fallbackDate) {
+      if (!raw || typeof raw !== 'object') return null;
+      const numOrNull = v => {
+        if (v === null || v === undefined || v === '') return null;
+        const n = Number(v);
+        return Number.isFinite(n) ? n : null;
+      };
+      const price = numOrNull(raw.price ?? raw.last ?? raw.c ?? raw.regular_price);
+      const prevClose = numOrNull(raw.prev_close ?? raw.prevClose ?? raw.pc);
+      let chgPct = numOrNull(raw.chg_pct ?? raw.change_pct ?? raw.chgPct ?? raw.pct_change);
+      if (chgPct === null && price !== null && prevClose !== null && prevClose > 0) {
+        chgPct = ((price - prevClose) / prevClose) * 100;
+      }
+      return {
+        price,
+        prevClose,
+        chgPct,
+        vol: numOrNull(raw.volume ?? raw.vol ?? raw.v),
+        rvol: numOrNull(raw.rvol ?? raw.live_rvol),
+        open: numOrNull(raw.open ?? raw.o),
+        high: numOrNull(raw.high ?? raw.h),
+        low: numOrNull(raw.low ?? raw.l),
+        date: raw.date ?? raw.d ?? raw.session_date ?? fallbackDate ?? null,
+        session: raw.session ?? fallbackSession ?? null,
+        extPrice: numOrNull(raw.ext_price ?? raw.live_premarket_price ?? raw.extended_price),
+        extChgPct: numOrNull(raw.ext_chg_pct ?? raw.live_premarket_chg_pct ?? raw.extended_chg_pct),
+        extSession: raw.ext_session ?? raw.live_ext_session ?? raw.session ?? fallbackSession ?? null
+      };
+    },
+
+    setLiveQuotes(payload, options = {}) {
+      this._liveQuotesPayload = payload || null;
+      const map = {};
+      if (payload && typeof payload === 'object') {
+        const rawMap = payload.quotes || payload.tickers || payload.data || {};
+        const fallbackSession = payload.session || null;
+        const fallbackDate = payload.session_date || payload.date || null;
+        if (rawMap && typeof rawMap === 'object') {
+          for (const [tk, entry] of Object.entries(rawMap)) {
+            const norm = this._normalizeLiveQuoteEntry(entry, fallbackSession, fallbackDate);
+            if (norm) map[String(tk).trim().toUpperCase()] = norm;
+          }
+        }
+      }
+      this._liveQuotesMap = map;
+      if (!options.skipRedraw && this.state.ticker && this._etfHistoryCache) {
+        this._recomputeAndDraw();
+      }
+    },
+
+    _getLiveQuote(ticker) {
+      if (!ticker) return null;
+      return this._liveQuotesMap[String(ticker).trim().toUpperCase()] || null;
+    },
+
+    _getEtSessionParts() {
+      if (typeof VolumeHeatmap !== 'undefined' && typeof VolumeHeatmap.getEasternDateParts === 'function') {
+        return VolumeHeatmap.getEasternDateParts();
+      }
+      if (typeof window !== 'undefined' && window.VolumeHeatmap && typeof window.VolumeHeatmap.getEasternDateParts === 'function') {
+        return window.VolumeHeatmap.getEasternDateParts();
+      }
+      const d = new Date().toISOString().slice(0, 10);
+      return { dateStr: d, sessionDateStr: d, isMarketOpen: false };
+    },
+
+    _isLiveQuoteActiveForHistory(baseHistory, q) {
+      if (!q || !(q.price > 0)) return false;
+      const et = this._getEtSessionParts();
+      const lastBar = Array.isArray(baseHistory) && baseHistory.length ? baseHistory[baseHistory.length - 1] : null;
+      const lastDate = lastBar ? String(lastBar.d || lastBar.date || '').slice(0, 10) : '';
+      const qDate = String(q.date || et.sessionDateStr || et.dateStr || '').slice(0, 10);
+      if (!qDate) return false;
+      return Boolean(et.isMarketOpen || !lastDate || qDate >= lastDate);
+    },
+
+    _getHistoryWithLiveQuote(ticker, baseHistory) {
+      if (!Array.isArray(baseHistory) || !baseHistory.length) return baseHistory;
+      const q = this._getLiveQuote(ticker);
+      if (!this._isLiveQuoteActiveForHistory(baseHistory, q)) return baseHistory;
+      const et = this._getEtSessionParts();
+      const lastBar = baseHistory[baseHistory.length - 1];
+      const lastDate = String(lastBar.d || lastBar.date || '').slice(0, 10);
+      const qDate = String(q.date || et.sessionDateStr || et.dateStr || '').slice(0, 10);
+      if (!qDate) return baseHistory;
+
+      const out = baseHistory.slice();
+      if (qDate === lastDate) {
+        const o = q.open > 0 ? q.open : Number(lastBar.o);
+        const c = q.price;
+        const h = Math.max(Number(lastBar.h) || c, q.high > 0 ? q.high : c, o, c);
+        const lBase = Number(lastBar.l) > 0 ? Number(lastBar.l) : c;
+        const l = Math.min(lBase, q.low > 0 ? q.low : c, o, c);
+        const v = q.vol != null && q.vol >= 0 ? q.vol : (Number(lastBar.v) || 0);
+        out[out.length - 1] = { ...lastBar, d: lastDate, o, h, l, c, tc: c, v, _isLivePartial: true };
+        return out;
+      }
+      if (qDate > lastDate) {
+        const prevClose = Number(lastBar.c) || q.prevClose || q.price;
+        const o = q.open > 0 ? q.open : prevClose;
+        const c = q.price;
+        const h = q.high > 0 ? Math.max(q.high, o, c) : Math.max(o, c);
+        const l = q.low > 0 ? Math.min(q.low, o, c) : Math.min(o, c);
+        const v = q.vol != null && q.vol >= 0 ? q.vol : 0;
+        out.push({ d: qDate, o, h, l, c, tc: c, v, _isLivePartial: true });
+        return out;
+      }
+      return baseHistory;
     },
 
     _drawMessageSized(text) {
@@ -2106,6 +2234,9 @@
       }
       if (options.catalogInstruments) {
         this._catalogInstruments = options.catalogInstruments;
+      }
+      if (options.liveQuotes) {
+        this.setLiveQuotes(options.liveQuotes, { skipRedraw: true });
       }
       this._bindEvents();
       this._initResizeObserver();
@@ -2189,8 +2320,11 @@
         return;
       }
 
+      const effectiveHistory = this._getHistoryWithLiveQuote(this.state.ticker, history);
+      const liveQuote = this._getLiveQuote(this.state.ticker);
+
       if (this.state.study === 'heatmap') {
-        this._updateHeaderFromHistory(history);
+        this._updateHeaderFromHistory(effectiveHistory);
         this._updateMethodology('heatmap');
         const hm = typeof VolumeHeatmap !== 'undefined' ? VolumeHeatmap : (typeof window !== 'undefined' ? window.VolumeHeatmap : null);
         if (hm) {
@@ -2198,7 +2332,8 @@
             ticker: this.state.ticker,
             allHistory: this._etfHistoryCache || { [this.state.ticker]: history },
             catalogInstruments: this._catalogInstruments || [],
-            unit: this.state.unit
+            unit: this.state.unit,
+            liveQuote
           });
         }
         return;
@@ -2207,7 +2342,7 @@
       const catEntry = Array.isArray(this._catalogInstruments)
         ? this._catalogInstruments.find(x => x && x.ticker === this.state.ticker)
         : null;
-      const payload = this.compute(history, this.state.study, this.state.range, {
+      const payload = this.compute(effectiveHistory, this.state.study, this.state.range, {
         unit: this.state.unit,
         customRange: this.state.range === 'custom' ? this.state.customRange : null,
         leverage: catEntry && catEntry.leverage_value != null ? catEntry.leverage_value : 1

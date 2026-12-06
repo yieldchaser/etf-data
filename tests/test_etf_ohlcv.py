@@ -17,10 +17,10 @@ def test_etf_history_exists_and_matches_catalog_cardinality():
 
     assert history_data.get("schema_version") == 1
     assert "updated_utc" in history_data
-    assert history_data.get("instrument_count") == 160
+    assert history_data.get("instrument_count") == 175
 
     catalog_tickers = {item["ticker"] for item in catalog.get("instruments", [])}
-    assert len(catalog_tickers) == 160, "Catalog must have exactly 160 tickers"
+    assert len(catalog_tickers) == 175, "Catalog must have exactly 175 tickers"
 
     history_tickers = set(history_data.get("history", {}).keys())
     assert history_tickers == catalog_tickers, "etf_history.json tickers must exactly match catalog.json"

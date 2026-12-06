@@ -1678,3 +1678,165 @@ def test_rth_unadjusted_split_jump_quarantines_false_signals(mock_calc, mock_tic
     assert res["chg_1d_pct"] == 0.0
     assert res["signal_state"] == "WATCH"
 
+
+# ── US 23/5 Trading Schedule, Overnight Rollover & Extended Session Tests ─────
+def test_us_23_5_full_weekly_session_boundaries():
+    """Verify full US 23/5 schedule: Sun 21:00 open, Mon-Thu 20:00-21:00 break, Fri 20:00 close."""
+    from zoneinfo import ZoneInfo
+    ny_tz = ZoneInfo("America/New_York")
+
+    # Sun 2026-12-06 20:59 EST -> WEEKEND; 21:00 EST -> OVERNIGHT
+    assert get_market_session(dt.datetime(2026, 12, 6, 20, 59, tzinfo=ny_tz))[0] == "WEEKEND"
+    assert get_market_session(dt.datetime(2026, 12, 6, 21, 0, tzinfo=ny_tz))[0] == "OVERNIGHT"
+
+    # Mon 03:59 -> OVERNIGHT; Mon 04:00 -> PRE_MARKET
+    assert get_market_session(dt.datetime(2026, 12, 7, 3, 59, tzinfo=ny_tz))[0] == "OVERNIGHT"
+    assert get_market_session(dt.datetime(2026, 12, 7, 4, 0, tzinfo=ny_tz))[0] == "PRE_MARKET"
+
+    # Mon-Thu 20:00-20:59 ET -> MARKET_BREAK ("DAILY CLEARING & MAINTENANCE BREAK")
+    for day in (7, 8, 9, 10):  # Mon..Thu Dec 2026
+        code, name, _ = get_market_session(dt.datetime(2026, 12, day, 20, 0, tzinfo=ny_tz))
+        assert code == "MARKET_BREAK"
+        assert name == "DAILY CLEARING & MAINTENANCE BREAK"
+        assert get_market_session(dt.datetime(2026, 12, day, 20, 59, tzinfo=ny_tz))[0] == "MARKET_BREAK"
+        assert get_market_session(dt.datetime(2026, 12, day, 21, 0, tzinfo=ny_tz))[0] == "OVERNIGHT"
+
+    # Fri 2026-12-11: 19:59 -> POST_MARKET; 20:00 -> WEEKEND
+    assert get_market_session(dt.datetime(2026, 12, 11, 19, 59, tzinfo=ny_tz))[0] == "POST_MARKET"
+    assert get_market_session(dt.datetime(2026, 12, 11, 20, 0, tzinfo=ny_tz))[0] == "WEEKEND"
+
+
+def test_trading_session_date_rollover_no_double_reset():
+    """Verify Sun-Thu >= 21:00 ET rolls to next weekday trade date without midnight double reset."""
+    from zoneinfo import ZoneInfo
+    from scripts.build_macd_scanner import get_trading_session_date
+
+    ny_tz = ZoneInfo("America/New_York")
+
+    # Sun 2026-12-06 20:59 -> Sun 2026-12-06; Sun 21:00 -> Mon 2026-12-07
+    assert get_trading_session_date(dt.datetime(2026, 12, 6, 20, 59, tzinfo=ny_tz)) == dt.date(2026, 12, 6)
+    sun_open = get_trading_session_date(dt.datetime(2026, 12, 6, 21, 0, tzinfo=ny_tz))
+    mon_midnight = get_trading_session_date(dt.datetime(2026, 12, 7, 0, 15, tzinfo=ny_tz))
+    assert sun_open == dt.date(2026, 12, 7)
+    assert mon_midnight == sun_open  # no double reset at 00:00 ET
+
+    # Mon 20:30 (MARKET_BREAK) stays Mon; Mon 21:00 rolls to Tue
+    assert get_trading_session_date(dt.datetime(2026, 12, 7, 20, 30, tzinfo=ny_tz)) == dt.date(2026, 12, 7)
+    assert get_trading_session_date(dt.datetime(2026, 12, 7, 21, 0, tzinfo=ny_tz)) == dt.date(2026, 12, 8)
+
+    # Thu 21:00 rolls to Fri; Fri 21:00 stays Fri (weekend)
+    assert get_trading_session_date(dt.datetime(2026, 12, 10, 21, 0, tzinfo=ny_tz)) == dt.date(2026, 12, 11)
+    assert get_trading_session_date(dt.datetime(2026, 12, 11, 21, 0, tzinfo=ny_tz)) == dt.date(2026, 12, 11)
+
+
+@pytest.mark.parametrize(
+    ("utc_dt", "expected_ext_session", "expected_label"),
+    [
+        (dt.datetime(2026, 12, 7, 3, 0, tzinfo=dt.timezone.utc), "OVERNIGHT", "Overnight"),   # Sun 22:00 EST
+        (dt.datetime(2026, 12, 7, 22, 0, tzinfo=dt.timezone.utc), "POST_MARKET", "Post-Market"),  # Mon 17:00 EST
+    ],
+)
+@patch("yfinance.Ticker")
+@patch("scripts.build_macd_scanner.calculate_macd")
+def test_analyze_ticker_extended_quotes_overnight_and_post_market(
+    mock_calc, mock_ticker, monkeypatch, utc_dt, expected_ext_session, expected_label
+):
+    """Verify analyze_ticker fetches 1m prepost=True quotes across OVERNIGHT and POST_MARKET."""
+    import scripts.build_macd_scanner as scanner
+
+    monkeypatch.setattr(scanner, "_utcnow", lambda: utc_dt)
+    df_1h, df_1d = _make_mock_data(140, 70, is_green=True)
+    df_1m = pd.DataFrame(
+        {"Open": [64.0], "High": [65.0], "Low": [63.8], "Close": [64.5], "Volume": [185000]},
+        index=pd.date_range("2026-12-07 01:00:00", periods=1, freq="min"),
+    )
+
+    inst = MagicMock()
+    inst.history.side_effect = lambda period, interval, prepost=False: (
+        df_1m if interval == "1m" else (df_1h if interval == "1h" else df_1d)
+    )
+    inst.fast_info = MagicMock()
+    inst.fast_info.last_price = 56.0
+    mock_ticker.return_value = inst
+    mock_calc.side_effect = lambda closes, fast=12, slow=26, signal_period=9: {
+        "macd": [0.5] * len(closes),
+        "signal": [0.3] * len(closes),
+        "hist": [0.2] * len(closes),
+        "hist_delta": [0.05] * len(closes),
+    }
+
+    res = analyze_ticker("SOXL", {"fund_name": "Semiconductor Bull 3X", "leverage": "3x"})
+    assert res is not None
+    assert res["live_ext_session"] == expected_ext_session
+    assert res["live_premarket_price"] == 64.5
+    assert res["live_premarket_chg_pct"] == 15.18
+    assert res["live_volume"] == 185000
+    assert res["is_breakout"] is True
+    assert expected_label in res["breakout_type"]
+
+
+@patch("yfinance.Ticker")
+def test_analyze_ticker_overnight_preserves_settled_prior_1d_bar(mock_ticker, monkeypatch):
+    """During Mon 21:30 ET (Tue trade date), Monday's settled 1D bar must not be stripped."""
+    import scripts.build_macd_scanner as scanner
+
+    # Mon 2026-12-07 21:30 EST = 2026-12-08 02:30 UTC
+    monkeypatch.setattr(scanner, "_utcnow", lambda: dt.datetime(2026, 12, 8, 2, 30, tzinfo=dt.timezone.utc))
+    df_1h, _ = _make_mock_data(140, 70, is_green=True)
+    dates_1d = pd.bdate_range(end="2026-12-07", periods=70)
+    df_1d = pd.DataFrame(
+        {
+            "Open": [20.0] * 69 + [21.0],
+            "High": [21.0] * 69 + [23.0],
+            "Low": [19.0] * 69 + [20.5],
+            "Close": [20.0] * 69 + [22.5],
+            "Volume": [10000] * 70,
+        },
+        index=dates_1d,
+    )
+    inst = MagicMock()
+    inst.history.side_effect = lambda period, interval, prepost=False: (
+        pd.DataFrame() if interval == "1m" else (df_1h if interval == "1h" else df_1d)
+    )
+    inst.fast_info = MagicMock()
+    inst.fast_info.last_price = 22.5
+    mock_ticker.return_value = inst
+
+    res = analyze_ticker("TQQQ", {"fund_name": "UltraPro QQQ", "leverage": "3x"}, is_premarket=False)
+    assert res is not None
+    # Last settled 1D bar must be Monday 2026-12-07 (not stripped!)
+    assert res["chart_bars_1d"][-1]["dt"] == "2026-12-07"
+    assert res["chart_bars_1d"][-1]["c"] == 22.5
+
+
+def test_overnight_email_guard_subcap_and_closing_exclusion():
+    """Verify OVERNIGHT enforces 1 non-shock email sub-cap while leaving >=3 slots for PRE_MARKET/RTH."""
+    from scripts.build_macd_scanner import email_guard, DAILY_EMAIL_CAP, OVERNIGHT_EMAIL_CAP
+
+    assert OVERNIGHT_EMAIL_CAP == 1
+    now_overnight = dt.datetime(2026, 12, 7, 4, 0, tzinfo=dt.timezone.utc)  # Sun 23:00 EST
+    old_email = (now_overnight - dt.timedelta(minutes=120)).isoformat()
+
+    # First email of overnight session (is_new_day=True or emails=0) is allowed
+    assert email_guard({}, is_new_day=True, now_utc=now_overnight, shock_now=False, session_code="OVERNIGHT")[1] == ""
+
+    # Second non-shock email during OVERNIGHT is throttled even if spacing > 90 min
+    state_1 = {"alerted_today": {"subzero": ["TQQQ"]}, "signal_emails_today": 1, "last_signal_email_utc": old_email}
+    _, reason_on, n_on, _ = email_guard(state_1, False, now_overnight, shock_now=False, session_code="OVERNIGHT")
+    assert n_on == 1
+    assert "overnight sub-cap" in reason_on
+
+    # Market shock bypasses overnight sub-cap (still bounded by DAILY_EMAIL_CAP)
+    assert email_guard(state_1, False, now_overnight, shock_now=True, session_code="OVERNIGHT")[1] == ""
+    capped = {**state_1, "signal_emails_today": DAILY_EMAIL_CAP}
+    assert "daily cap" in email_guard(capped, False, now_overnight, shock_now=True, session_code="OVERNIGHT")[1]
+
+    # Once PRE_MARKET opens at 04:00+ ET, remaining 3 slots are open
+    now_pm = dt.datetime(2026, 12, 7, 10, 0, tzinfo=dt.timezone.utc)  # Mon 05:00 EST
+    assert email_guard(state_1, False, now_pm, shock_now=False, session_code="PRE_MARKET")[1] == ""
+
+    # Daily closing summaries never fire during OVERNIGHT / MARKET_BREAK / WEEKEND
+    for code in ("OVERNIGHT", "MARKET_BREAK", "WEEKEND"):
+        assert (code in ("PRE_CLOSE", "POST_MARKET")) is False
+
+

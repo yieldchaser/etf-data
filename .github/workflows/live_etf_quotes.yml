@@ -1,0 +1,123 @@
+name: Live ETF Quotes Feed (23/5 Orphan Branch)
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-etf-quotes
+  cancel-in-progress: false
+
+jobs:
+  fetch-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Check US 23/5 market window (DST-safe ET gate)
+        id: market_window
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "in_window=true" >> "$GITHUB_OUTPUT"
+            echo "Manual dispatch (${{ github.event_name }}) -> bypassing ET clock gate."
+            exit 0
+          fi
+          python3 - <<'PY'
+          import os
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          now_et = datetime.now(ZoneInfo("America/New_York"))
+          wd = now_et.weekday()  # 0=Mon..4=Fri, 5=Sat, 6=Sun
+          mins = now_et.hour * 60 + now_et.minute
+          # 23/5 open: Sun >= 21:00 ET through Fri <= 20:05 ET excluding Mon-Thu 20:05-20:55 ET
+          in_win = (
+              (wd == 6 and mins >= 21 * 60)
+              or (wd in (0, 1, 2, 3) and (mins <= 20 * 60 + 5 or mins >= 20 * 60 + 55))
+              or (wd == 4 and mins <= 20 * 60 + 5)
+          )
+          print(f"Current ET: {now_et.strftime('%Y-%m-%d %H:%M:%S %Z')} -> in_window={in_win}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"in_window={'true' if in_win else 'false'}\n")
+          PY
+
+      - name: Setup Python
+        if: steps.market_window.outputs.in_window == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch and publish live ETF quotes (2 cycles, orphan live-quotes branch)
+        if: steps.market_window.outputs.in_window == 'true'
+        run: |
+          is_open_et() {
+            python3 - <<'PY'
+          import sys
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          now_et = datetime.now(ZoneInfo("America/New_York"))
+          wd = now_et.weekday()
+          mins = now_et.hour * 60 + now_et.minute
+          in_win = (
+              (wd == 6 and mins >= 21 * 60)
+              or (wd in (0, 1, 2, 3) and (mins <= 20 * 60 + 5 or mins >= 20 * 60 + 55))
+              or (wd == 4 and mins <= 20 * 60 + 5)
+          )
+          sys.exit(0 if in_win else 1)
+          PY
+          }
+
+          publish_quotes() {
+            local quotes_file="docs/data/live/etf_quotes.json"
+            if [ ! -f "$quotes_file" ]; then
+              echo "No quotes file generated; skipping push."
+              return 0
+            fi
+            local blob tree commit
+            blob=$(git hash-object -w "$quotes_file")
+            tree=$(printf "100644 blob %s\tetf_quotes.json\n" "$blob" | git mktree)
+            commit=$(
+              GIT_AUTHOR_NAME="github-actions[bot]" \
+              GIT_AUTHOR_EMAIL="github-actions[bot]@users.noreply.github.com" \
+              GIT_COMMITTER_NAME="github-actions[bot]" \
+              GIT_COMMITTER_EMAIL="github-actions[bot]@users.noreply.github.com" \
+              git commit-tree "$tree" -m "Live ETF quotes update ($(date -u +'%Y-%m-%dT%H:%M:%SZ'))"
+            )
+            git update-ref refs/heads/live-quotes "$commit"
+            for attempt in 1 2; do
+              if git push --force origin live-quotes:live-quotes; then
+                echo "Published etf_quotes.json to orphan branch live-quotes."
+                return 0
+              fi
+              sleep 3
+            done
+            echo "Failed to push to live-quotes after 2 attempts." >&2
+            return 1
+          }
+
+          echo "=== Cycle 1 ==="
+          python scripts/fetch_live_quotes.py
+          publish_quotes
+
+          if is_open_et; then
+            echo "Market still open; sleeping 300s before Cycle 2..."
+            sleep 300
+            if is_open_et; then
+              echo "=== Cycle 2 ==="
+              python scripts/fetch_live_quotes.py
+              publish_quotes
+            else
+              echo "Market closed during wait; skipping Cycle 2."
+            fi
+          else
+            echo "Outside 23/5 open window; skipping Cycle 2."
+          fi

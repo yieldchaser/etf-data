@@ -2,16 +2,18 @@ name: Quantitative MACD Momentum Radar & Pre-Close Alert
 
 on:
   schedule:
-    # Institutional Trading Decision Windows & Continuous Volatility Radar (Mon-Fri):
-    # Filtered at runtime by America/New_York clock check (08:00-20:30 ET) so pre-market,
-    # open, regular trading, pre-close golden hour, and post-market settlement are all covered
-    # resiliently even across severe GitHub Actions schedule congestion delays.
+    # Institutional 23/5 Trading Windows & Continuous Volatility Radar (Sun 21:00 ET - Fri 20:00 ET):
+    # Filtered at runtime by America/New_York clock check (Sun >= 21:00, Mon-Thu 00:00-20:00 &
+    # 21:00-24:00, Fri 00:00-20:30 ET) so overnight, pre-market, open, intraday, pre-close
+    # golden hour, and post-market settlement are all covered resiliently across cron delays.
+    - cron: '7 1,2 * * 1'                 # Sun 21:07 EDT / Sun 21:07 EST (23/5 Weekly Open)
+    - cron: '0 2,5,8,10 * * 1-5'           # Overnight & Early Pre-Market Radar (21:00-06:00 ET)
     - cron: '28 12,13 * * 1-5'             # 08:28 EDT / 08:28 EST (Pre-Market Indicative Radar)
     - cron: '37 13,14 * * 1-5'             # 09:37 EDT / 09:37 EST (Opening Session Confirmation)
     - cron: '7,37 15,16,17,18,19 * * 1-5'  # Continuous 30-Min Intraday Volatility & Momentum Radar
     - cron: '3,37 19,20 * * 1-5'           # 15:03 & 15:37 EDT/EST (Pre-Close Golden Hour & Closing Auction)
     - cron: '7,37 20,21 * * 1-5'           # 16:07 & 16:37 EDT/EST (Official Market Close & Settlement)
-    - cron: '15 22,23 * * 1-5'             # 17:15 & 18:15 EST / 18:15 & 19:15 EDT (Reconciliation & Fail-Safe Catch-Up)
+    - cron: '15 22,23 * * 1-5'             # 17:15 & 18:15 EST / 18:15 & 19:15 EDT (Post-Market Settlement)
   workflow_dispatch:
     inputs:
       force_send:
@@ -25,7 +27,7 @@ on:
         default: ""
         type: string
       limit:
-        description: "Limit number of tickers scanned (0 = full 160 universe)"
+        description: "Limit number of tickers scanned (0 = full 175 universe)"
         required: false
         default: "0"
         type: string
@@ -67,8 +69,14 @@ jobs:
           from zoneinfo import ZoneInfo
 
           now_et = datetime.now(ZoneInfo("America/New_York"))
+          wd = now_et.weekday()  # 0=Mon..4=Fri, 5=Sat, 6=Sun
           mins = now_et.hour * 60 + now_et.minute
-          in_win = (now_et.weekday() < 5) and (8 * 60 <= mins <= 20 * 60 + 30)
+          # US 23/5 window: Sun >= 21:00 ET, Mon-Thu 00:00-20:00 & 21:00-24:00 ET, Fri 00:00-20:30 ET
+          in_win = (
+              (wd == 6 and mins >= 21 * 60)
+              or (wd in (0, 1, 2, 3) and (mins < 20 * 60 or mins >= 21 * 60))
+              or (wd == 4 and mins <= 20 * 60 + 30)
+          )
           print(f"Current ET: {now_et.strftime('%Y-%m-%d %H:%M:%S %Z')} -> in_window={in_win}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"in_window={'true' if in_win else 'false'}\n")
@@ -201,9 +209,14 @@ jobs:
               latest = json.load(open("docs/data/flows/manifest.json")).get("latest_date") or ""
           except Exception:
               latest = ""
-          day = datetime.now(ZoneInfo("America/New_York")).date() - timedelta(days=1)
-          while day.weekday() >= 5:  # flows for session T publish on T+1: expect the last weekday before today
-              day -= timedelta(days=1)
+          now_et = datetime.now(ZoneInfo("America/New_York"))
+          if now_et.weekday() == 6 and now_et.hour >= 21:
+              # Sun 21:00+ ET opens Monday's 23/5 session; expect Friday's settled flows (last weekday <= Fri)
+              day = now_et.date() - timedelta(days=2)
+          else:
+              day = now_et.date() - timedelta(days=1)
+              while day.weekday() >= 5:  # flows for session T publish on T+1: expect the last weekday <= Friday
+                  day -= timedelta(days=1)
           print("yes" if latest < day.isoformat() else "no")
           print(f"flows latest={latest or 'missing'} expected>={day}", file=__import__("sys").stderr)
           PY
@@ -226,16 +239,19 @@ jobs:
           from datetime import datetime
           from zoneinfo import ZoneInfo
           now = datetime.now(ZoneInfo("America/New_York"))
+          wd = now.weekday()  # 0=Mon..4=Fri, 5=Sat, 6=Sun
           mins = now.hour * 60 + now.minute
           nxt = 7 if now.minute < 7 else 37 if now.minute < 37 else 67
           target = now.hour * 60 + nxt  # next :07/:37 slot, minutes since midnight ET
-          target = max(target, 8 * 60 + 7)  # never dispatch before the 08:00 ET window opens
-          wait = (target - mins) * 60 - now.second
-          # Stop on weekends / after close. Pre-market, hop every <=40 min (job timeout);
-          # chained runs apply the ET gate, so hops before 08:00 skip the scan.
-          if now.weekday() >= 5 or target > 16 * 60 + 40:
+          # Stop cleanly on weekend: Saturday, Sunday < 21:00 ET, or Friday >= 20:00 ET
+          if wd == 5 or (wd == 6 and mins < 21 * 60) or (wd == 4 and (mins >= 20 * 60 or target >= 20 * 60)):
               print(-1)
+          elif wd in (0, 1, 2, 3) and 20 * 60 <= target < 21 * 60:
+              # Mon-Thu: hop cleanly over the 20:00-21:00 ET clearing break to 21:07 ET
+              wait = (21 * 60 + 7 - mins) * 60 - now.second
+              print(max(60, min(wait, 40 * 60)))
           else:
+              wait = (target - mins) * 60 - now.second
               print(max(60, min(wait, 40 * 60)))
           PY
           )

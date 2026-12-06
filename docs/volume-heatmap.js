@@ -56,13 +56,27 @@
       const hour = parseInt(parts.hour, 10) % 24;
       const minute = parseInt(parts.minute, 10);
       const mins = hour * 60 + minute;
-      const isWeekday = parts.weekday !== 'Sat' && parts.weekday !== 'Sun';
-      // US regular + pre-market window: 04:00 to 16:05 ET
-      const isMarketOpen = isWeekday && mins >= 240 && mins <= 965;
-      return { dateStr, isMarketOpen };
+      const wd = parts.weekday;
+      // 23/5 trading hours: Sun 21:00 -> Fri 20:05 ET (daily clearing break Mon-Thu 20:06-20:59 ET)
+      let isMarketOpen = false;
+      if (wd === 'Sun') {
+        isMarketOpen = mins >= 1260;
+      } else if (wd === 'Mon' || wd === 'Tue' || wd === 'Wed' || wd === 'Thu') {
+        isMarketOpen = mins <= 1205 || mins >= 1260;
+      } else if (wd === 'Fri') {
+        isMarketOpen = mins <= 1205;
+      }
+      // Sun-Thu >= 21:00 ET belongs to the next calendar trade date
+      const isEveningRollover = (wd === 'Sun' || wd === 'Mon' || wd === 'Tue' || wd === 'Wed' || wd === 'Thu') && hour >= 21;
+      const sessionDateStr = isEveningRollover
+        ? new Date(Date.UTC(parseInt(parts.year, 10), parseInt(parts.month, 10) - 1, parseInt(parts.day, 10) + 1)).toISOString().slice(0, 10)
+        : dateStr;
+      return { dateStr, sessionDateStr, isMarketOpen };
     } catch (_) {
+      const fallbackDate = nowDate.toISOString().slice(0, 10);
       return {
-        dateStr: nowDate.toISOString().slice(0, 10),
+        dateStr: fallbackDate,
+        sessionDateStr: fallbackDate,
         isMarketOpen: false
       };
     }
@@ -76,7 +90,7 @@
     const last = bars[bars.length - 1];
     const lastDate = last ? (last.d || last.date) : null;
     const utcToday = nowDate.toISOString().slice(0, 10);
-    if (lastDate && (lastDate === et.dateStr || lastDate === utcToday)) {
+    if (lastDate && (lastDate === et.dateStr || lastDate === et.sessionDateStr || lastDate === utcToday)) {
       return bars.slice(0, -1);
     }
     return bars;
@@ -1194,6 +1208,7 @@
     computeHeatAggregate,
     evaluateCausalSpotlight,
     evaluateViewportSpotlight,
+    getEasternDateParts,
     stripLivePartialSession,
     resolveScopeTickers,
     getAvailableScopes,
@@ -1221,6 +1236,7 @@
     },
 
     _allHistory: null,
+    _liveQuote: null,
     _catalog: [],
     _catalogMap: {},
     _catalogVersion: 0,
@@ -1263,13 +1279,27 @@
       }
 
       const normSide = scope === 'active' ? 'all' : side;
-      const histCount = Array.isArray(allHistory[ticker]) ? allHistory[ticker].length : 0;
-      const cacheKey = `${this._catalogVersion}|${et.dateStr}|${et.isMarketOpen ? 1 : 0}|${scope}|${scopeId}|${unit}|${normSide}|${ticker}|${histCount}`;
+      const targetTickers = resolveScopeTickers(ticker, this._catalog, scope, normSide);
+      const focusArr = Array.isArray(allHistory[ticker]) ? allHistory[ticker] : [];
+      const histCount = focusArr.length;
+      const focusLast = histCount ? focusArr[histCount - 1] : null;
+      const focusLastSig = focusLast ? `${focusLast.d || focusLast.date || ''}:${focusLast.c ?? ''}:${focusLast.v ?? ''}` : 'empty';
+      let scopeHash = 2166136261;
+      for (let i = 0; i < targetTickers.length; i++) {
+        const arr = allHistory[targetTickers[i]];
+        const len = Array.isArray(arr) ? arr.length : 0;
+        const lb = len ? arr[len - 1] : null;
+        const s = lb ? `${len}:${lb.d || lb.date || ''}:${lb.c ?? ''}:${lb.v ?? ''}` : '0';
+        for (let j = 0; j < s.length; j++) {
+          scopeHash ^= s.charCodeAt(j);
+          scopeHash = Math.imul(scopeHash, 16777619);
+        }
+      }
+      const cacheKey = `${this._catalogVersion}|${et.dateStr}|${et.sessionDateStr}|${et.isMarketOpen ? 1 : 0}|${scope}|${scopeId}|${unit}|${normSide}|${ticker}|${histCount}|${focusLastSig}|${scopeHash >>> 0}`;
       if (this._aggCache.has(cacheKey)) {
         return this._aggCache.get(cacheKey);
       }
 
-      const targetTickers = resolveScopeTickers(ticker, this._catalog, scope, normSide);
       const subset = {};
       for (const tk of targetTickers) {
         if (Array.isArray(allHistory[tk]) && allHistory[tk].length) {
@@ -1282,11 +1312,17 @@
       return payload;
     },
 
-    mount({ ticker, allHistory, catalogInstruments, unit } = {}) {
+    mount(opts = {}) {
+      const { ticker, allHistory, catalogInstruments, unit } = opts || {};
       if (catalogInstruments) this.setCatalog(catalogInstruments);
       if (allHistory) this._invalidateCacheIfHistoryChanged(allHistory);
+      const tickerChanged = Boolean(ticker && this.state.ticker !== ticker);
+      if (Object.prototype.hasOwnProperty.call(opts || {}, 'liveQuote')) {
+        this._liveQuote = opts.liveQuote || null;
+      } else if (tickerChanged) {
+        this._liveQuote = null;
+      }
       if (ticker) {
-        const tickerChanged = this.state.ticker !== ticker;
         this.state.ticker = ticker;
         if (tickerChanged) {
           this.state.offset = 0;
@@ -1578,6 +1614,95 @@
 
       const count = this.renderCalendar(grid, visibleSlice);
       this._updateSummaryAndLegend(visibleSlice, series.length, count, scopes);
+      this._renderLiveSessionBanner();
+    },
+
+    _formatHeatVol(v) {
+      const n = Number(v);
+      if (!Number.isFinite(n) || n < 0) return '—';
+      if (n >= 1e9) return `${(n / 1e9).toFixed(2)}B`;
+      if (n >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
+      if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
+      return `${Math.round(n)}`;
+    },
+
+    _renderLiveSessionBanner() {
+      if (typeof document === 'undefined') return;
+      const rootEl = document.getElementById('vs-heatmap-container');
+      if (!rootEl) return;
+      let banner = document.getElementById('vs-heat-live-banner');
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'vs-heat-live-banner';
+        const viewport = document.getElementById('vs-heat-viewport');
+        if (viewport && viewport.parentNode === rootEl) {
+          rootEl.insertBefore(banner, viewport);
+        } else {
+          rootEl.appendChild(banner);
+        }
+      }
+      const q = this._liveQuote;
+      const px = q ? Number(q.price ?? q.c ?? q.last) : NaN;
+      if (!q || !Number.isFinite(px) || px <= 0) {
+        banner.style.display = 'none';
+        banner.innerHTML = '';
+        return;
+      }
+      const et = getEasternDateParts();
+      const rawBars = Array.isArray(this._allHistory?.[this.state.ticker]) ? this._allHistory[this.state.ticker] : [];
+      const completedBars = stripLivePartialSession(rawBars);
+      const lastCompletedDate = completedBars.length ? _barDate(completedBars[completedBars.length - 1]) : '';
+      const qSess = String(q.session || '').toLowerCase();
+      const qDate = String(q.date || q.d || '').slice(0, 10);
+      if (qSess === 'closed' && !et.isMarketOpen && (!qDate || (lastCompletedDate && qDate <= lastCompletedDate))) {
+        banner.style.display = 'none';
+        banner.innerHTML = '';
+        return;
+      }
+
+      const chgRaw = q.chgPct ?? q.chg_pct ?? q.change_pct;
+      const chg = chgRaw != null && Number.isFinite(Number(chgRaw)) ? Number(chgRaw) : null;
+      const volRaw = q.vol ?? q.volume ?? q.v;
+      const liveVol = volRaw != null && Number.isFinite(Number(volRaw)) ? Number(volRaw) : null;
+
+      let avg20Vol = 0;
+      const tail20 = completedBars.slice(-20);
+      if (tail20.length > 0) {
+        let sumV = 0;
+        for (let i = 0; i < tail20.length; i++) sumV += _barVol(tail20[i]);
+        avg20Vol = sumV / tail20.length;
+      }
+
+      const pxTxt = formatHeatPrice(px) || `$${px.toFixed(2)}`;
+      const chgTxt = chg !== null ? `${chg > 0 ? '+' : ''}${chg.toFixed(2)}%` : '';
+      const chgColor = chg !== null ? (chg > 0 ? '#34d399' : chg < 0 ? '#fb7185' : '#94a3b8') : '#94a3b8';
+      let volTxt = '';
+      if (liveVol !== null) {
+        if (avg20Vol > 0) {
+          const pctAvg = (liveVol / avg20Vol) * 100;
+          volTxt = `Vol ${this._formatHeatVol(liveVol)} vs 20D avg ${this._formatHeatVol(avg20Vol)} (${pctAvg.toFixed(0)}%)`;
+        } else {
+          volTxt = `Vol ${this._formatHeatVol(liveVol)}`;
+        }
+      }
+
+      banner.style.display = 'flex';
+      banner.style.flexWrap = 'wrap';
+      banner.style.alignItems = 'center';
+      banner.style.gap = '0.55rem';
+      banner.style.padding = '0.4rem 0.65rem';
+      banner.style.margin = '0.25rem 0 0.45rem';
+      banner.style.borderRadius = '6px';
+      banner.style.border = '1px solid rgba(34, 211, 238, 0.25)';
+      banner.style.background = 'rgba(34, 211, 238, 0.06)';
+      banner.style.fontSize = '0.75rem';
+      banner.style.color = '#cbd5e1';
+      banner.innerHTML = `
+        <span style="color:#22d3ee;font-weight:700">Live Session (Partial — excluded from EOD MicroCVI)</span>
+        <span style="color:#f8fafc;font-weight:700;font-variant-numeric:tabular-nums">${_escapeHtml(this.state.ticker)} ${_escapeHtml(pxTxt)}</span>
+        ${chgTxt ? `<span style="color:${chgColor};font-weight:600;font-variant-numeric:tabular-nums">${_escapeHtml(chgTxt)}</span>` : ''}
+        ${volTxt ? `<span style="color:#94a3b8;font-variant-numeric:tabular-nums">${_escapeHtml(volTxt)}</span>` : ''}
+      `;
     },
 
     renderCalendar(container, visibleSlice) {

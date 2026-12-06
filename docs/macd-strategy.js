@@ -45,7 +45,83 @@
       lastMouse: { x: 0, y: 0 },
       isHovering: false,
       isMounted: false,
-      _historySeq: 0
+      _historySeq: 0,
+      liveQuotesPayload: null,
+      liveQuotesMap: {}
+    },
+
+    _getSessionBadgeLabel(sessionRaw) {
+      const s = String(sessionRaw || '').trim().toLowerCase();
+      if (s === 'overnight' || s === 'on') return 'Overnight';
+      if (s === 'pre' || s === 'premarket' || s === 'pre_market' || s === 'pre-market') return 'Pre';
+      if (s === 'after' || s === 'post' || s === 'afterhours' || s === 'after_hours' || s === 'after-hours' || s === 'postmarket') return 'After';
+      if (s === 'live' || s === 'regular' || s === 'market' || s === 'intraday' || s === 'open') return 'Live';
+      return 'Live';
+    },
+
+    setLiveQuotes(payload) {
+      this.state.liveQuotesPayload = payload || null;
+      const map = {};
+      if (payload && typeof payload === 'object') {
+        const rawMap = payload.quotes || payload.tickers || payload.data || {};
+        const fallbackSession = payload.session || null;
+        if (rawMap && typeof rawMap === 'object') {
+          const numOrNull = v => {
+            if (v === null || v === undefined || v === '') return null;
+            const n = Number(v);
+            return Number.isFinite(n) ? n : null;
+          };
+          for (const [tk, raw] of Object.entries(rawMap)) {
+            if (!raw || typeof raw !== 'object') continue;
+            const price = numOrNull(raw.price ?? raw.last ?? raw.c ?? raw.regular_price);
+            const prevClose = numOrNull(raw.prev_close ?? raw.prevClose ?? raw.pc);
+            let chgPct = numOrNull(raw.chg_pct ?? raw.change_pct ?? raw.chgPct ?? raw.pct_change);
+            if (chgPct === null && price !== null && prevClose !== null && prevClose > 0) {
+              chgPct = ((price - prevClose) / prevClose) * 100;
+            }
+            map[String(tk).trim().toUpperCase()] = {
+              price,
+              chgPct,
+              session: raw.session ?? fallbackSession ?? null,
+              extPrice: numOrNull(raw.ext_price ?? raw.live_premarket_price ?? raw.extended_price),
+              extChgPct: numOrNull(raw.ext_chg_pct ?? raw.live_premarket_chg_pct ?? raw.extended_chg_pct),
+              extSession: raw.ext_session ?? raw.live_ext_session ?? raw.session ?? fallbackSession ?? null
+            };
+          }
+        }
+      }
+      this.state.liveQuotesMap = map;
+      if (this.state.isMounted && this.state.signalsData) {
+        this.render();
+      }
+    },
+
+    _resolveLiveOverlay(signal) {
+      if (!signal) return null;
+      const tk = String(signal.ticker || '').trim().toUpperCase();
+      const q = this.state.liveQuotesMap ? this.state.liveQuotesMap[tk] : null;
+      if (q) {
+        const sessRaw = String(q.extSession || q.session || this.state.liveQuotesPayload?.session || '').toLowerCase();
+        const isExt = ['overnight', 'on', 'pre', 'premarket', 'pre_market', 'pre-market', 'after', 'post', 'afterhours', 'after_hours', 'after-hours', 'postmarket'].includes(sessRaw);
+        if (q.extPrice > 0 && isExt) {
+          return { price: q.extPrice, chgPct: q.extChgPct != null ? q.extChgPct : 0, label: this._getSessionBadgeLabel(sessRaw) };
+        }
+        if (q.price > 0 && sessRaw !== 'closed') {
+          return { price: q.price, chgPct: q.chgPct != null ? q.chgPct : 0, label: this._getSessionBadgeLabel(sessRaw || 'live') };
+        }
+        if (q.extPrice > 0) {
+          return { price: q.extPrice, chgPct: q.extChgPct != null ? q.extChgPct : 0, label: this._getSessionBadgeLabel(q.extSession || 'after') };
+        }
+      }
+      if (signal.live_premarket_price) {
+        const sessRaw = signal.live_ext_session || signal.session || 'pre';
+        return {
+          price: Number(signal.live_premarket_price),
+          chgPct: signal.live_premarket_chg_pct != null ? Number(signal.live_premarket_chg_pct) : 0,
+          label: this._getSessionBadgeLabel(sessRaw)
+        };
+      }
+      return null;
     },
 
     /** Initialize and mount UI */
@@ -788,10 +864,11 @@
         elCategory.textContent = `${cat} · Underlying: ${signal.underlying}`;
       }
       if (elPrice) {
-        if (signal.live_premarket_price) {
-          const pmChg = signal.live_premarket_chg_pct != null ? signal.live_premarket_chg_pct : 0;
+        const liveOverlay = this._resolveLiveOverlay(signal);
+        if (liveOverlay && liveOverlay.price > 0) {
+          const pmChg = liveOverlay.chgPct != null ? liveOverlay.chgPct : 0;
           const pmColor = pmChg >= 0 ? '#10b981' : '#f43f5e';
-          elPrice.innerHTML = `$${Number(signal.latest_price || 0).toFixed(2)} <span style="font-size:0.75rem;color:${pmColor};font-weight:700;margin-left:6px;">Pre: $${Number(signal.live_premarket_price).toFixed(2)} (${pmChg >= 0 ? '+' : ''}${Number(pmChg).toFixed(2)}%)</span>`;
+          elPrice.innerHTML = `$${Number(signal.latest_price || 0).toFixed(2)} <span style="font-size:0.75rem;color:${pmColor};font-weight:700;margin-left:6px;">${_escapeHtml(liveOverlay.label)}: $${Number(liveOverlay.price).toFixed(2)} (${pmChg >= 0 ? '+' : ''}${Number(pmChg).toFixed(2)}%)</span>`;
         } else {
           elPrice.textContent = `$${Number(signal.latest_price || 0).toFixed(2)}`;
         }
@@ -1748,6 +1825,7 @@
         const safeTk = _escapeHtml(s.ticker);
         const safeName = _escapeHtml(s.fund_name);
         const safeLev = _escapeHtml(s.leverage);
+        const liveOverlay = this._resolveLiveOverlay(s);
 
         html += `
           <tr class="${isActive ? 'active-row' : ''}" data-ticker="${safeTk}">
@@ -1756,7 +1834,7 @@
             <td><span class="macd-badge macd-badge-neutral">${safeLev}</span></td>
             <td style="text-align:right">
               $${Number(s.latest_price || 0).toFixed(2)}
-              ${s.live_premarket_price ? `<div style="font-size:0.6875rem;color:${(s.live_premarket_chg_pct || 0) >= 0 ? '#10b981' : '#f43f5e'};font-weight:700">Pre: $${Number(s.live_premarket_price).toFixed(2)} (${(s.live_premarket_chg_pct || 0) >= 0 ? '+' : ''}${Number(s.live_premarket_chg_pct || 0).toFixed(1)}%)</div>` : ''}
+              ${liveOverlay && liveOverlay.price > 0 ? `<div style="font-size:0.6875rem;color:${(liveOverlay.chgPct || 0) >= 0 ? '#10b981' : '#f43f5e'};font-weight:700">${_escapeHtml(liveOverlay.label)}: $${Number(liveOverlay.price).toFixed(2)} (${(liveOverlay.chgPct || 0) >= 0 ? '+' : ''}${Number(liveOverlay.chgPct || 0).toFixed(1)}%)</div>` : ''}
             </td>
             <td style="text-align:center">${candlePill}</td>
             <td style="text-align:right;color:${c1h >= 0 ? '#10b981' : '#f43f5e'}">${c1h >= 0 ? '+' : ''}${c1h.toFixed(2)}%</td>

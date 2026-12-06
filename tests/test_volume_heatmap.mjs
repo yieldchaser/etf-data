@@ -578,4 +578,63 @@ console.log('Testing VolumeHeatmap MicroCVI & Stage 2 Spotlight Engine...');
   console.log('  [PASS] Pessimistic ties, score <= 0 suppression, and minRvol === 0 safety verified');
 }
 
+// 17. 23/5 Trading Hours & Evening Rollover Session Date Contract
+{
+  // Nov 2026 is EST (UTC-5)
+  const sunOpen = new Date('2026-11-09T02:30:00Z'); // Sun Nov 8, 21:30 ET
+  const sunClosed = new Date('2026-11-09T01:30:00Z'); // Sun Nov 8, 20:30 ET
+  const monBreak = new Date('2026-11-10T01:30:00Z'); // Mon Nov 9, 20:30 ET
+  const monEvening = new Date('2026-11-10T02:15:00Z'); // Mon Nov 9, 21:15 ET
+  const friEdgeOpen = new Date('2026-11-14T01:05:00Z'); // Fri Nov 13, 20:05 ET
+  const friClosed = new Date('2026-11-14T01:30:00Z'); // Fri Nov 13, 20:30 ET
+  const satClosed = new Date('2026-11-14T19:00:00Z'); // Sat Nov 14, 14:00 ET
+
+  const pSunOpen = VolumeHeatmap.getEasternDateParts(sunOpen);
+  assert.strictEqual(pSunOpen.dateStr, '2026-11-08');
+  assert.strictEqual(pSunOpen.sessionDateStr, '2026-11-09');
+  assert.strictEqual(pSunOpen.isMarketOpen, true, 'Sun 21:30 ET must be open');
+
+  const pSunClosed = VolumeHeatmap.getEasternDateParts(sunClosed);
+  assert.strictEqual(pSunClosed.isMarketOpen, false, 'Sun 20:30 ET must be closed');
+
+  const pMonBreak = VolumeHeatmap.getEasternDateParts(monBreak);
+  assert.strictEqual(pMonBreak.dateStr, '2026-11-09');
+  assert.strictEqual(pMonBreak.sessionDateStr, '2026-11-09');
+  assert.strictEqual(pMonBreak.isMarketOpen, false, 'Mon 20:30 ET clearing break must be closed');
+
+  const pMonEve = VolumeHeatmap.getEasternDateParts(monEvening);
+  assert.strictEqual(pMonEve.dateStr, '2026-11-09');
+  assert.strictEqual(pMonEve.sessionDateStr, '2026-11-10');
+  assert.strictEqual(pMonEve.isMarketOpen, true, 'Mon 21:15 ET must be open with Tuesday sessionDateStr');
+
+  const pFriOpen = VolumeHeatmap.getEasternDateParts(friEdgeOpen);
+  assert.strictEqual(pFriOpen.isMarketOpen, true, 'Fri 20:05 ET must still be open');
+
+  const pFriClosed = VolumeHeatmap.getEasternDateParts(friClosed);
+  assert.strictEqual(pFriClosed.dateStr, '2026-11-13');
+  assert.strictEqual(pFriClosed.sessionDateStr, '2026-11-13');
+  assert.strictEqual(pFriClosed.isMarketOpen, false, 'Fri 20:30 ET weekend must be closed');
+
+  const pSatClosed = VolumeHeatmap.getEasternDateParts(satClosed);
+  assert.strictEqual(pSatClosed.isMarketOpen, false, 'Sat must be closed');
+
+  // Strip incomplete Monday session bar during Sun 21:30 ET open, keep completed bars when closed
+  const overnightBars = [
+    { d: '2026-11-06', o: 50, h: 51, l: 49, c: 50.5, v: 10000 },
+    { d: '2026-11-09', o: 50.6, h: 51.2, l: 50.4, c: 51.0, v: 400 }
+  ];
+  const strippedSun = VolumeHeatmap.stripLivePartialSession(overnightBars, undefined, sunOpen);
+  assert.strictEqual(strippedSun.length, 1);
+  assert.strictEqual(strippedSun[0].d, '2026-11-06');
+
+  const friBars = [
+    { d: '2026-11-12', o: 50, h: 51, l: 49, c: 50.5, v: 10000 },
+    { d: '2026-11-13', o: 50.6, h: 51.2, l: 50.4, c: 51.0, v: 12000 }
+  ];
+  assert.strictEqual(VolumeHeatmap.stripLivePartialSession(friBars, undefined, friClosed).length, 2, 'Fri 20:30 ET must retain Friday EOD bar');
+  assert.strictEqual(VolumeHeatmap.stripLivePartialSession(overnightBars, undefined, monBreak).length, 2, 'Mon 20:30 ET break must not strip bar');
+
+  console.log('  [PASS] 23/5 trading hours, evening rollover sessionDateStr, and clearing-break safety verified');
+}
+
 console.log('\nAll VolumeHeatmap tests PASSED successfully.');

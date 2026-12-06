@@ -51,6 +51,129 @@
 
   const FLOW_CACHE = new Map();
   const FLOW_METRIC_CACHE = new Map();
+  const LIVE_QUOTES_REMOTE_URL = 'https://raw.githubusercontent.com/yieldchaser/etf-data/live-quotes/etf_quotes.json';
+  const LIVE_QUOTES_LOCAL_URL = 'data/live/etf_quotes.json';
+  const LIVE_QUOTES_POLL_MS = 300000;
+  const LIVE_QUOTES_TIMEOUT_MS = 4000;
+
+  function formatLiveSessionLabel(sessionRaw) {
+    const s = String(sessionRaw || '').trim().toLowerCase();
+    if (s === 'overnight' || s === 'on') return 'Overnight';
+    if (s === 'pre' || s === 'premarket' || s === 'pre_market' || s === 'pre-market') return 'Pre';
+    if (s === 'after' || s === 'post' || s === 'afterhours' || s === 'after_hours' || s === 'after-hours' || s === 'postmarket') return 'After';
+    if (s === 'closed') return 'Closed';
+    if (s === 'live' || s === 'regular' || s === 'market' || s === 'intraday' || s === 'open') return 'Live';
+    return '';
+  }
+
+  function formatEtClock(isoOrTs) {
+    if (!isoOrTs) return '';
+    try {
+      const dt = new Date(isoOrTs);
+      if (Number.isNaN(dt.getTime())) return '';
+      const fmt = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+      return `${fmt.format(dt)} ET`;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function normalizeLiveQuotesMap(payload) {
+    const out = {};
+    if (!payload || typeof payload !== 'object') return out;
+    const rawMap = payload.quotes || payload.tickers || payload.data || {};
+    if (!rawMap || typeof rawMap !== 'object') return out;
+    const fallbackSession = payload.session || null;
+    const fallbackDate = payload.session_date || payload.date || null;
+    for (const [tk, raw] of Object.entries(rawMap)) {
+      if (!raw || typeof raw !== 'object') continue;
+      const price = finiteNumber(raw.price ?? raw.last ?? raw.c ?? raw.regular_price);
+      const prevClose = finiteNumber(raw.prev_close ?? raw.prevClose ?? raw.pc);
+      let chgPct = finiteNumber(raw.chg_pct ?? raw.change_pct ?? raw.chgPct ?? raw.pct_change);
+      if (chgPct === null && price !== null && prevClose !== null && prevClose > 0) {
+        chgPct = ((price - prevClose) / prevClose) * 100;
+      }
+      const vol = finiteNumber(raw.volume ?? raw.vol ?? raw.v);
+      const avgVol20 = finiteNumber(raw.avg_volume_20d ?? raw.avg_vol_20d);
+      let rvol = finiteNumber(raw.rvol ?? raw.live_rvol);
+      if (rvol === null && vol !== null && avgVol20 !== null && avgVol20 > 0) {
+        rvol = vol / avgVol20;
+      }
+      out[String(tk).trim().toUpperCase()] = {
+        price,
+        prevClose,
+        chgPct,
+        vol,
+        rvol,
+        open: finiteNumber(raw.open ?? raw.o),
+        high: finiteNumber(raw.high ?? raw.h),
+        low: finiteNumber(raw.low ?? raw.l),
+        date: raw.date ?? raw.d ?? raw.session_date ?? fallbackDate ?? null,
+        session: raw.session ?? fallbackSession ?? null,
+        extPrice: finiteNumber(raw.ext_price ?? raw.live_premarket_price ?? raw.extended_price),
+        extChgPct: finiteNumber(raw.ext_chg_pct ?? raw.live_premarket_chg_pct ?? raw.extended_chg_pct),
+        extSession: raw.ext_session ?? raw.live_ext_session ?? raw.session ?? fallbackSession ?? null
+      };
+    }
+    return out;
+  }
+
+  async function fetchLiveQuotesPayload(options = {}) {
+    if (typeof fetch !== 'function') return { payload: null, source: '' };
+    const bucket = options.force ? Date.now() : Math.floor(Date.now() / 60000);
+    const isBrowserHttp = typeof window !== 'undefined' && /^https?:$/i.test(String(window.location?.protocol || ''));
+
+    const fetchJsonWithTimeout = async (url, timeoutMs) => {
+      let timer = null;
+      let localController = null;
+      let onOuterAbort = null;
+      try {
+        const init = {};
+        if (typeof AbortController !== 'undefined') {
+          localController = new AbortController();
+          init.signal = localController.signal;
+          if (options.signal) {
+            if (options.signal.aborted) return null;
+            onOuterAbort = () => localController.abort();
+            options.signal.addEventListener('abort', onOuterAbort, { once: true });
+          }
+          if (timeoutMs > 0) {
+            timer = setTimeout(() => localController.abort(), timeoutMs);
+          }
+        }
+        const res = await fetch(url, init).catch(() => null);
+        if (!res || !res.ok) return null;
+        const json = await res.json().catch(() => null);
+        if (!json || typeof json !== 'object') return null;
+        if (!json.quotes && !json.tickers && !json.data) return null;
+        return json;
+      } catch (_) {
+        return null;
+      } finally {
+        if (timer) clearTimeout(timer);
+        if (options.signal && onOuterAbort) {
+          options.signal.removeEventListener('abort', onOuterAbort);
+        }
+      }
+    };
+
+    if (isBrowserHttp) {
+      const remoteUrl = `${LIVE_QUOTES_REMOTE_URL}?v=${bucket}`;
+      const remoteJson = await fetchJsonWithTimeout(remoteUrl, LIVE_QUOTES_TIMEOUT_MS);
+      if (remoteJson) return { payload: remoteJson, source: 'remote' };
+    }
+
+    if (options.signal?.aborted) return { payload: null, source: '' };
+    const localUrl = `${LIVE_QUOTES_LOCAL_URL}?v=${bucket}`;
+    const localJson = await fetchJsonWithTimeout(localUrl, isBrowserHttp ? LIVE_QUOTES_TIMEOUT_MS : 0);
+    if (localJson) return { payload: localJson, source: 'local' };
+    return { payload: null, source: '' };
+  }
 
   function finiteNumber(value) {
     if (value === null || value === undefined || value === '' || typeof value === 'boolean') return null;
@@ -130,7 +253,7 @@
     if (app.flowData?.ticker === next.ticker) {
       app._flowApplyUrlRange();
       if (next.view === 'volume_studies' && typeof VolumeStudies !== 'undefined') {
-        const opts = { catalogInstruments: app.flowCatalog?.instruments };
+        const opts = { catalogInstruments: app.flowCatalog?.instruments, liveQuotes: app.flowLiveQuotesPayload };
         if (typeof app.$nextTick === 'function') {
           app.$nextTick(() => VolumeStudies.loadTicker(next.ticker, opts));
         } else {
@@ -138,6 +261,9 @@
         }
       }
       if (next.view === 'macd_strategy' && typeof MACDStrategy !== 'undefined') {
+        if (app.flowLiveQuotesPayload && typeof MACDStrategy.setLiveQuotes === 'function') {
+          MACDStrategy.setLiveQuotes(app.flowLiveQuotesPayload);
+        }
         if (typeof app.$nextTick === 'function') {
           app.$nextTick(() => MACDStrategy.mount(next.ticker));
         } else {
@@ -1040,6 +1166,14 @@
       ],
       flowShowCatalogDrawer: false,
       flowVolumeCache: null,
+      flowLiveQuotesPayload: null,
+      flowLiveQuotes: {},
+      flowLiveQuotesUpdatedAt: '',
+      flowLiveQuotesSession: '',
+      flowLiveQuotesSource: '',
+      flowLiveQuotesLoading: false,
+      _liveQuotesInterval: null,
+      _liveQuotesAbort: null,
       flowWorkbenchPriceEnabled: true,
       flowWorkbenchCumEnabled: true,
       flowWorkbenchDailyEnabled: true,
@@ -2484,9 +2618,18 @@
           const aumVal = finiteNumber(item.aum_m) || 0;
           const f1Val = effective1dFlowOrNull(item);
           const flow_pct_aum = (aumVal > 0 && f1Val !== null) ? ((f1Val / (aumVal * 1e6)) * 100) : null;
+          const lq = this.flowLiveQuotes?.[item.ticker] || null;
           rows.push({
             ...item,
             flow_pct_aum,
+            livePrice: lq ? finiteNumber(lq.price) : null,
+            liveChgPct: lq ? finiteNumber(lq.chgPct) : null,
+            liveVol: lq ? finiteNumber(lq.vol) : null,
+            liveRvol: lq ? finiteNumber(lq.rvol) : null,
+            liveSession: lq ? (lq.session || this.flowLiveQuotesSession || '') : '',
+            liveExtPrice: lq ? finiteNumber(lq.extPrice) : null,
+            liveExtChgPct: lq ? finiteNumber(lq.extChgPct) : null,
+            liveExtSession: lq ? (lq.extSession || '') : '',
             sparklineSvg: miniFlowSparklineSvg(item.sparkline_20d || [], 76, 18)
           });
         }
@@ -2496,6 +2639,16 @@
           let va = 0;
           let vb = 0;
           if (key === 'ticker') return dir * a.ticker.localeCompare(b.ticker);
+          if (key === 'live_price' || key === 'live_chg_pct' || key === 'live_vol') {
+            const prop = key === 'live_price' ? 'livePrice' : (key === 'live_chg_pct' ? 'liveChgPct' : 'liveVol');
+            const na = finiteNumber(a[prop]);
+            const nb = finiteNumber(b[prop]);
+            if (na === null && nb === null) return a.ticker.localeCompare(b.ticker);
+            if (na === null) return 1;
+            if (nb === null) return -1;
+            if (na === nb) return a.ticker.localeCompare(b.ticker);
+            return dir * (na - nb);
+          }
           const z1 = it => effectiveZScore(it);
           if (key === 'abs_z') {
             va = Math.abs(z1(a));
@@ -2766,6 +2919,66 @@
         if (manifest.complete === true && manifest.status === 'complete') return 'Complete historical dataset';
         if (manifest.status === 'stale' || manifest.fresh === false) return 'Stale dataset';
         return 'Incomplete dataset';
+      },
+
+      get flowLiveQuotesCount() {
+        return Object.keys(this.flowLiveQuotes || {}).length;
+      },
+
+      get flowSelectedLiveQuote() {
+        return this.flowLiveQuotes?.[this.flowTicker] || null;
+      },
+
+      flowLiveSessionBadge(quote) {
+        return formatLiveSessionLabel(quote?.extSession || quote?.session || this.flowLiveQuotesSession) || 'Live';
+      },
+
+      get flowLiveTapeStatusLabel() {
+        if (this.flowLiveQuotesLoading && !this.flowLiveQuotesCount) return 'Syncing…';
+        if (this.flowLiveQuotesCount > 0) {
+          const sess = formatLiveSessionLabel(this.flowLiveQuotesSession) || 'Live';
+          const clock = formatEtClock(this.flowLiveQuotesUpdatedAt);
+          return clock ? `${sess} · ${clock}` : sess;
+        }
+        return 'Static EOD fallback';
+      },
+
+      async refreshLiveQuotes(options = {}) {
+        if (this.flowDestroyed) return null;
+        if (this._liveQuotesAbort) {
+          this._liveQuotesAbort.abort();
+          this._liveQuotesAbort = null;
+        }
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        this._liveQuotesAbort = controller;
+        if (options.force) this.flowLiveQuotesLoading = true;
+        try {
+          const res = await fetchLiveQuotesPayload({
+            force: Boolean(options.force),
+            signal: controller ? controller.signal : undefined
+          }).catch(() => null);
+          if (this.flowDestroyed) return null;
+          if (res && res.payload) {
+            this.flowLiveQuotesPayload = res.payload;
+            this.flowLiveQuotes = normalizeLiveQuotesMap(res.payload);
+            this.flowLiveQuotesUpdatedAt = res.payload.updated_utc || res.payload.updated_at || res.payload.timestamp || '';
+            this.flowLiveQuotesSession = res.payload.session || '';
+            this.flowLiveQuotesSource = res.source || '';
+            if (typeof VolumeStudies !== 'undefined' && typeof VolumeStudies.setLiveQuotes === 'function') {
+              VolumeStudies.setLiveQuotes(res.payload);
+            }
+            if (typeof MACDStrategy !== 'undefined' && typeof MACDStrategy.setLiveQuotes === 'function') {
+              MACDStrategy.setLiveQuotes(res.payload);
+            }
+            return res.payload;
+          }
+          return null;
+        } catch (_) {
+          return null;
+        } finally {
+          if (this._liveQuotesAbort === controller) this._liveQuotesAbort = null;
+          this.flowLiveQuotesLoading = false;
+        }
       },
 
       get flowCoverage() {
@@ -4449,6 +4662,10 @@
       },
 
       destroy() {
+        this._flowDestroy();
+      },
+
+      _flowDestroy() {
         this._flowHostObserver?.disconnect();
         if (this._flowTipDismiss) window.removeEventListener('scroll', this._flowTipDismiss);
         if (this._flowTipTouch) document.removeEventListener('touchstart', this._flowTipTouch);
@@ -4461,6 +4678,14 @@
         this._vsYearsHandler = null;
         this._vsRangeHandler = null;
         this._tpTickerHandler = null;
+        if (this._liveQuotesInterval) {
+          clearInterval(this._liveQuotesInterval);
+          this._liveQuotesInterval = null;
+        }
+        if (this._liveQuotesAbort) {
+          this._liveQuotesAbort.abort();
+          this._liveQuotesAbort = null;
+        }
         if (this.flowAbortController) this.flowAbortController.abort();
         for (const controller of this.flowBootstrapControllers) controller.abort();
         this.flowBootstrapControllers = [];
@@ -4500,8 +4725,8 @@
               const primary = Array.isArray(payload?.instruments) ? payload.instruments : [];
               const featured = primary.filter(item => item?.featured).length;
               const tickers = new Set(primary.map(item => String(item?.ticker || '').toUpperCase()));
-              if (primary.length !== 160 || featured !== 24 || tickers.size !== 160) {
-                throw new Error('Local catalog export failed its 160-instrument, 24-featured integrity checks.');
+              if (primary.length !== 175 || featured !== 24 || tickers.size !== 175) {
+                throw new Error('Local catalog export failed its 175-instrument, 24-featured integrity checks.');
               }
               return payload;
             });
@@ -4510,8 +4735,8 @@
               if (!response.ok) throw new Error(`Local coverage manifest request returned ${response.status}.`);
               const payload = await response.json();
               const entries = payload?.etfs && typeof payload.etfs === 'object' ? payload.etfs : {};
-              if (payload?.complete !== true || payload?.status !== 'complete' || payload?.counts?.instruments !== 160 || Object.keys(entries).length !== 160 || payload?.source?.network_fetch !== false) {
-                throw new Error('Local coverage manifest failed its 160-instrument completeness checks.');
+              if (payload?.complete !== true || payload?.status !== 'complete' || payload?.counts?.instruments !== 175 || Object.keys(entries).length !== 175 || payload?.source?.network_fetch !== false) {
+                throw new Error('Local coverage manifest failed its 175-instrument completeness checks.');
               }
               return payload;
             });
@@ -4541,11 +4766,27 @@
           this.flowInitialLoading = false;
         }
         if (this.flowCatalogError) return;
+        this.refreshLiveQuotes();
+        if (
+          !this._liveQuotesInterval &&
+          typeof window !== 'undefined' &&
+          /^https?:$/i.test(String(window.location?.protocol || '')) &&
+          typeof document !== 'undefined' &&
+          typeof document.visibilityState === 'string' &&
+          typeof setInterval === 'function'
+        ) {
+          this._liveQuotesInterval = setInterval(() => {
+            if (this.flowDestroyed) return;
+            if (document.visibilityState === 'visible') {
+              this.refreshLiveQuotes();
+            }
+          }, LIVE_QUOTES_POLL_MS);
+        }
         const requested = this.flowTicker;
         const initialTicker = this._flowEntryMap[requested] ? requested : (this.flowFeaturedInstruments[0]?.ticker || this.flowPrimaryInstruments[0]?.ticker || '');
         await this.selectFlowTicker(initialTicker, { writeUrl: false, push: false });
         if (this.flowViewMode === 'volume_studies' && typeof VolumeStudies !== 'undefined') {
-          const opts = { catalogInstruments: this.flowCatalog?.instruments };
+          const opts = { catalogInstruments: this.flowCatalog?.instruments, liveQuotes: this.flowLiveQuotesPayload };
           if (typeof this.$nextTick === 'function') {
             this.$nextTick(() => VolumeStudies.loadTicker(initialTicker, opts));
           } else {
@@ -4553,6 +4794,9 @@
           }
         }
         if (this.flowViewMode === 'macd_strategy' && typeof MACDStrategy !== 'undefined') {
+          if (this.flowLiveQuotesPayload && typeof MACDStrategy.setLiveQuotes === 'function') {
+            MACDStrategy.setLiveQuotes(this.flowLiveQuotesPayload);
+          }
           if (typeof this.$nextTick === 'function') {
             this.$nextTick(() => MACDStrategy.mount(initialTicker));
           } else {
@@ -4811,7 +5055,7 @@
         this.flowSearchActiveIndex = -1;
         this._syncSwitcherSelects();
         if (typeof VolumeStudies !== 'undefined' && (this.flowViewMode === 'volume_studies' || VolumeStudies.state.ticker)) {
-          const opts = { catalogInstruments: this.flowCatalog?.instruments };
+          const opts = { catalogInstruments: this.flowCatalog?.instruments, liveQuotes: this.flowLiveQuotesPayload };
           if (typeof this.$nextTick === 'function') {
             this.$nextTick(() => VolumeStudies.loadTicker(normalized, opts));
           } else {
@@ -4819,6 +5063,9 @@
           }
         }
         if (typeof MACDStrategy !== 'undefined' && (this.flowViewMode === 'macd_strategy' || MACDStrategy.state.activeTicker)) {
+          if (this.flowLiveQuotesPayload && typeof MACDStrategy.setLiveQuotes === 'function') {
+            MACDStrategy.setLiveQuotes(this.flowLiveQuotesPayload);
+          }
           if (typeof this.$nextTick === 'function') {
             this.$nextTick(() => MACDStrategy.setTicker(normalized));
           } else {
@@ -5178,7 +5425,7 @@
         this._flowWriteUrl(false);
         const fallbackTicker = this.flowTicker || this.flowFeaturedInstruments[0]?.ticker || this.flowPrimaryInstruments[0]?.ticker || '';
         if (mode === 'volume_studies' && typeof VolumeStudies !== 'undefined') {
-          const opts = { catalogInstruments: this.flowCatalog?.instruments };
+          const opts = { catalogInstruments: this.flowCatalog?.instruments, liveQuotes: this.flowLiveQuotesPayload };
           if (fallbackTicker) {
             this.$nextTick(() => {
               VolumeStudies.loadTicker(fallbackTicker, opts);
@@ -5186,6 +5433,9 @@
           }
         }
         if (mode === 'macd_strategy' && typeof MACDStrategy !== 'undefined') {
+          if (this.flowLiveQuotesPayload && typeof MACDStrategy.setLiveQuotes === 'function') {
+            MACDStrategy.setLiveQuotes(this.flowLiveQuotesPayload);
+          }
           this.$nextTick(() => {
             MACDStrategy.mount(fallbackTicker);
           });
@@ -5304,6 +5554,10 @@
 
       formatPrice(value) {
         return formatPrice(value);
+      },
+
+      formatShareVolume(value) {
+        return formatShareVolume(value);
       },
 
       flowAnnouncement() {
