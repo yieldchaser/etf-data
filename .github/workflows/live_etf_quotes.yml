@@ -4,9 +4,16 @@ on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
+    inputs:
+      chain:
+        description: "Self-chained 5-minute continuous cycle"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: live-etf-quotes
@@ -15,7 +22,7 @@ concurrency:
 jobs:
   fetch-and-publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -55,7 +62,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Fetch and publish live ETF quotes (2 cycles, orphan live-quotes branch)
+      - name: Fetch and publish live ETF quotes (6 cycles, orphan live-quotes branch)
         if: steps.market_window.outputs.in_window == 'true'
         run: |
           is_open_et() {
@@ -104,20 +111,56 @@ jobs:
             return 1
           }
 
-          echo "=== Cycle 1 ==="
-          python scripts/fetch_live_quotes.py
-          publish_quotes
-
-          if is_open_et; then
-            echo "Market still open; sleeping 300s before Cycle 2..."
-            sleep 300
-            if is_open_et; then
-              echo "=== Cycle 2 ==="
-              python scripts/fetch_live_quotes.py
-              publish_quotes
-            else
-              echo "Market closed during wait; skipping Cycle 2."
+          for cycle in 1 2 3 4 5 6; do
+            if [ "$cycle" -gt 1 ]; then
+              if ! is_open_et; then
+                echo "Outside 23/5 open window; stopping cycle loop before Cycle ${cycle}."
+                break
+              fi
+              echo "Market still open; sleeping 300s before Cycle ${cycle}..."
+              sleep 300
             fi
-          else
-            echo "Outside 23/5 open window; skipping Cycle 2."
+            if ! is_open_et && [ "${{ github.event_name }}" = "schedule" ]; then
+              echo "Outside 23/5 open window; skipping Cycle ${cycle}."
+              break
+            fi
+            echo "=== Cycle ${cycle} ==="
+            python scripts/fetch_live_quotes.py
+            publish_quotes
+          done
+
+      - name: Chain next live-quotes run (fallback for dropped cron runs)
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          wait_s=$(python3 - <<'PY'
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          now = datetime.now(ZoneInfo("America/New_York"))
+          wd = now.weekday()  # 0=Mon..4=Fri, 5=Sat, 6=Sun
+          mins = now.hour * 60 + now.minute
+          # Stop cleanly on weekend: Saturday, Sunday < 21:00 ET, or Friday >= 20:05 ET
+          if wd == 5 or (wd == 6 and mins < 21 * 60) or (wd == 4 and mins >= 20 * 60 + 5):
+              print(-1)
+          elif wd in (0, 1, 2, 3) and (20 * 60 + 5) <= mins < (20 * 60 + 55):
+              # Mon-Thu: hop across the 20:05-20:55 ET clearing break to 20:56 ET
+              wait = (20 * 60 + 56 - mins) * 60 - now.second
+              print(max(60, min(wait, 55 * 60)))
+          else:
+              print(290)
+          PY
+          )
+          if [ "$wait_s" -lt 0 ]; then
+            echo "After close / weekend: stopping 23/5 quote chain."
+            exit 0
           fi
+          echo "Next live-quotes chain cycle in ${wait_s}s..."
+          sleep "$wait_s"
+          queued=$(gh api "repos/${{ github.repository }}/actions/workflows/live_etf_quotes.yml/runs?status=queued&per_page=1" --jq '.workflow_runs | length' 2>/dev/null || echo 0)
+          if [ "${queued:-0}" -gt 0 ]; then
+            echo "A live-quotes run is already queued; skipping duplicate dispatch."
+            exit 0
+          fi
+          gh workflow run live_etf_quotes.yml --ref main -f chain=true

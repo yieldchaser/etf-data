@@ -54,7 +54,7 @@
   const LIVE_QUOTES_REMOTE_URL = 'https://raw.githubusercontent.com/yieldchaser/etf-data/live-quotes/etf_quotes.json';
   const LIVE_QUOTES_LOCAL_URL = 'data/live/etf_quotes.json';
   const LIVE_QUOTES_POLL_MS = 300000;
-  const LIVE_QUOTES_TIMEOUT_MS = 4000;
+  const LIVE_QUOTES_TIMEOUT_MS = 15000;
 
   function formatLiveSessionLabel(sessionRaw) {
     const s = String(sessionRaw || '').trim().toLowerCase();
@@ -164,7 +164,11 @@
 
     if (isBrowserHttp) {
       const remoteUrl = `${LIVE_QUOTES_REMOTE_URL}?v=${bucket}`;
-      const remoteJson = await fetchJsonWithTimeout(remoteUrl, LIVE_QUOTES_TIMEOUT_MS);
+      let remoteJson = await fetchJsonWithTimeout(remoteUrl, LIVE_QUOTES_TIMEOUT_MS);
+      if (!remoteJson && !options.signal?.aborted) {
+        const retryBucket = `${bucket}_${Date.now()}`;
+        remoteJson = await fetchJsonWithTimeout(`${LIVE_QUOTES_REMOTE_URL}?v=${retryBucket}`, LIVE_QUOTES_TIMEOUT_MS);
+      }
       if (remoteJson) return { payload: remoteJson, source: 'remote' };
     }
 

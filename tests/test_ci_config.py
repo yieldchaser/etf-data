@@ -292,6 +292,7 @@ def test_live_etf_quotes_workflow_contract():
     """Validate live_etf_quotes.yml orphan-branch CI workflow contract."""
     perms = LIVE_QUOTES_YML.get("permissions", {})
     assert perms.get("contents") == "write"
+    assert perms.get("actions") == "write"
 
     conc = LIVE_QUOTES_YML.get("concurrency", {})
     assert conc.get("group") == "live-etf-quotes"
@@ -303,9 +304,11 @@ def test_live_etf_quotes_workflow_contract():
     assert "workflow_dispatch" in on_block
 
     job = LIVE_QUOTES_YML["jobs"]["fetch-and-publish"]
-    assert job.get("timeout-minutes") == 20
+    tm = job.get("timeout-minutes")
+    assert isinstance(tm, int) and 20 <= tm <= 95
     run_scripts = "\n".join(s.get("run", "") for s in job.get("steps", []))
     assert "fetch_live_quotes.py" in run_scripts
     assert "git push --force origin" in run_scripts
     assert ":live-quotes" in run_scripts
     assert "sleep 300" in run_scripts
+    assert "gh workflow run live_etf_quotes.yml" in run_scripts

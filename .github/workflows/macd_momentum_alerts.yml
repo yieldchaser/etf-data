@@ -230,6 +230,25 @@ jobs:
           echo "Fund flows are behind; dispatching the sync."
           gh workflow run daily_etf_flows.yml --ref main || true
 
+      - name: Ensure live quotes feed is active (23/5 watchdog)
+        if: ${{ always() && steps.market_window.outputs.in_window == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          info=$(gh api "repos/${{ github.repository }}/actions/workflows/live_etf_quotes.yml/runs?per_page=1" --jq '.workflow_runs[0] | "\(.status // "")|\(.updated_at // .created_at // "")"' 2>/dev/null || echo "")
+          status="${info%%|*}"
+          ts="${info#*|}"
+          if [ "$status" = "in_progress" ] || [ "$status" = "queued" ] || [ "$status" = "waiting" ]; then
+            echo "live_etf_quotes already ${status}; watchdog OK."
+            exit 0
+          fi
+          if [ -n "$ts" ] && [ $(( $(date -u +%s) - $(date -u -d "$ts" +%s) )) -lt 1200 ]; then
+            echo "live_etf_quotes ran recently at ${ts}; watchdog OK."
+            exit 0
+          fi
+          echo "live_etf_quotes inactive (status=${status:-none}, last=${ts:-never}); dispatching live quote chain."
+          gh workflow run live_etf_quotes.yml --ref main -f chain=true || true
+
       - name: Chain next scan (fallback for dropped cron runs)
         if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.limit == '' || inputs.limit == '0') }}
         env:
