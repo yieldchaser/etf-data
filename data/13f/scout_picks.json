@@ -15,6 +15,11 @@
   "group": "scout"
  },
  {
+  "cik": 1472850,
+  "name": "Permian Investment Partners, LP",
+  "group": "scout"
+ },
+ {
   "cik": 1878547,
   "name": "Carmel Capital Management L.L.C.",
   "group": "scout"
@@ -22,11 +27,6 @@
  {
   "cik": 1661762,
   "name": "Oak Grove Capital LLC",
-  "group": "scout"
- },
- {
-  "cik": 1472850,
-  "name": "Permian Investment Partners, LP",
   "group": "scout"
  },
  {
@@ -55,18 +55,13 @@
   "group": "scout"
  },
  {
-  "cik": 40417,
-  "name": "General American Investors Co Inc",
-  "group": "scout"
- },
- {
   "cik": 1787893,
   "name": "Bwcp, LP",
   "group": "scout"
  },
  {
-  "cik": 1145020,
-  "name": "Thornburg Investment Management Inc",
+  "cik": 40417,
+  "name": "General American Investors Co Inc",
   "group": "scout"
  },
  {
@@ -75,8 +70,8 @@
   "group": "scout"
  },
  {
-  "cik": 1910876,
-  "name": "KRS Capital Management, LLC",
+  "cik": 1145020,
+  "name": "Thornburg Investment Management Inc",
   "group": "scout"
  },
  {
@@ -85,18 +80,23 @@
   "group": "scout"
  },
  {
+  "cik": 1910876,
+  "name": "KRS Capital Management, LLC",
+  "group": "scout"
+ },
+ {
   "cik": 1965239,
   "name": "STF Management LP",
   "group": "scout"
  },
  {
-  "cik": 1807092,
-  "name": "Watchtower Advisors, LP",
+  "cik": 1697162,
+  "name": "Chescapmanager LLC",
   "group": "scout"
  },
  {
-  "cik": 1697162,
-  "name": "Chescapmanager LLC",
+  "cik": 1807092,
+  "name": "Watchtower Advisors, LP",
   "group": "scout"
  },
  {
