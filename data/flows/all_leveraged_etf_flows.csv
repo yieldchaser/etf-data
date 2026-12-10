@@ -1272,6 +1272,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,AAPU,XNMS:AAPU,0.0,46.9,-0.0236,-124000000.0,0.0,0.0,0.5202,1095000.0,-16093000.0,BALANCED,23.0045,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Apple (AAPL),+2x
 2026-12-04,AAPU,XNMS:AAPU,0.0,46.6,-0.0064,-124000000.0,0.0,0.0,0.5202,3603000.0,-16093000.0,BALANCED,23.0045,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Apple (AAPL),+2x
 2026-12-07,AAPU,XNMS:AAPU,0.0,47.55,0.0205,-124000000.0,0.0,0.0,0.4691,3603000.0,-11267000.0,BALANCED,21.7284,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Apple (AAPL),+2x
+2026-12-08,AAPU,XNMS:AAPU,0.0,48.79,0.026,-124000000.0,0.0,0.0,0.4691,2401000.0,-8885000.0,BALANCED,21.7284,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Apple (AAPL),+2x
 2016-01-04,AGQ,AGQ,0.0,27.76,0.0257,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"6. Commodities, Energy & Volatility (Bull)",Silver,+2x
 2016-01-05,AGQ,AGQ,0.0,27.8,0.0013,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"6. Commodities, Energy & Volatility (Bull)",Silver,+2x
 2016-01-06,AGQ,AGQ,0.0,27.78,-0.0008,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"6. Commodities, Energy & Volatility (Bull)",Silver,+2x
@@ -3993,6 +3994,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,AGQ,AGQ,-3651000.0,36.51,0.0742,664208000.0,0.0,-3651000.0,-0.5187,10821000.0,62484000.0,BALANCED,-4.9669,"6. Commodities, Energy & Volatility (Bull)",Silver,+2x
 2026-12-04,AGQ,AGQ,-10832000.0,36.11,-0.0111,653376000.0,0.0,-10832000.0,-0.9373,-3259000.0,61457000.0,BALANCED,-37.4333,"6. Commodities, Energy & Volatility (Bull)",Silver,+2x
 2026-12-07,AGQ,AGQ,20671000.0,34.45,-0.0459,674047000.0,20671000.0,0.0,0.9815,6188000.0,103825000.0,BALANCED,36.5385,"6. Commodities, Energy & Volatility (Bull)",Silver,+2x
+2026-12-08,AGQ,AGQ,0.0,34.9,0.013,674047000.0,0.0,0.0,-0.2281,6188000.0,103825000.0,BALANCED,4.2969,"6. Commodities, Energy & Volatility (Bull)",Silver,+2x
 2024-03-15,AMDL,AMDL,750000.0,25.0,0.0,750000.0,750000.0,0.0,0.0,750000.0,750000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",AMD (AMD),+2x
 2024-03-18,AMDL,AMDL,0.0,24.89,-0.0043,750000.0,0.0,0.0,0.0,750000.0,750000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",AMD (AMD),+2x
 2024-03-19,AMDL,AMDL,0.0,22.46,-0.0976,750000.0,0.0,0.0,0.0,750000.0,750000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",AMD (AMD),+2x
@@ -4679,6 +4681,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,AMDL,AMDL,-9700000.0,40.42,0.1422,-552385000.0,0.0,-9700000.0,-0.7441,-31401000.0,-20458000.0,BALANCED,-30.6015,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",AMD (AMD),+2x
 2026-12-04,AMDL,AMDL,7121000.0,33.91,-0.161,-545264000.0,7121000.0,0.0,0.4559,-35016000.0,8169000.0,BALANCED,3.3985,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",AMD (AMD),+2x
 2026-12-07,AMDL,AMDL,6102000.0,30.51,-0.1003,-539162000.0,6102000.0,0.0,0.3434,-27358000.0,4250000.0,BALANCED,2.5856,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",AMD (AMD),+2x
+2026-12-08,AMDL,AMDL,13097000.0,29.11,-0.046,-526065000.0,13097000.0,0.0,0.8127,16620000.0,18325000.0,BALANCED,36.3179,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",AMD (AMD),+2x
 2022-09-07,AMZU,XNMS:AMZU,0.0,26.006,0.0,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Amazon (AMZN),+2x
 2022-09-08,AMZU,XNMS:AMZU,-1000.0,26.05,0.0017,-1000.0,0.0,-1000.0,0.0,-1000.0,-1000.0,BALANCED,-12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Amazon (AMZN),+2x
 2022-09-09,AMZU,XNMS:AMZU,-0.0,27.152,0.0423,-1000.0,-0.0,-0.0,0.0,-1000.0,-1000.0,BALANCED,-10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Amazon (AMZN),+2x
@@ -5747,6 +5750,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,AMZU,XNMS:AMZU,13146000.0,35.03,-0.0284,-64025000.0,13146000.0,0.0,1.3613,38061000.0,-31912000.0,BALANCED,50.0322,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Amazon (AMZN),+2x
 2026-12-04,AMZU,XNMS:AMZU,17783000.0,33.84,-0.0338,-46242000.0,17783000.0,0.0,1.6486,49070000.0,14567000.0,ACCUMULATION,59.2157,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Amazon (AMZN),+2x
 2026-12-07,AMZU,XNMS:AMZU,13624000.0,34.03,0.0056,-32618000.0,13624000.0,0.0,1.1947,66203000.0,23445000.0,BALANCED,49.8686,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Amazon (AMZN),+2x
+2026-12-08,AMZU,XNMS:AMZU,0.0,35.13,0.0324,-32618000.0,0.0,0.0,-0.013,59887000.0,27353000.0,BALANCED,9.675,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Amazon (AMZN),+2x
 2025-09-10,APLX,APLX,1277000.0,12.1633,0.0,1277000.0,1277000.0,0.0,0.0,1277000.0,1277000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Applied Digital (APLD),+2x
 2025-09-11,APLX,APLX,2052000.0,12.44,0.0226,3329000.0,2052000.0,0.0,0.0,3329000.0,3329000.0,BALANCED,14.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Applied Digital (APLD),+2x
 2025-09-12,APLX,APLX,0.0,14.45,0.1617,3329000.0,0.0,0.0,0.0,3329000.0,3329000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Applied Digital (APLD),+2x
@@ -9222,6 +9226,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,ARKK,ARKK,-63425000.0,74.63,-0.0029,10933663000.0,0.0,-63425000.0,-0.0334,-327003000.0,165448000.0,BALANCED,-16.836,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Disruptive Innovation Strategy,1x
 2026-12-04,ARKK,ARKK,-14393000.0,71.98,-0.0355,10919270000.0,0.0,-14393000.0,-0.012,-278811000.0,34019000.0,BALANCED,-18.2999,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Disruptive Innovation Strategy,1x
 2026-12-07,ARKK,ARKK,-231620000.0,70.2,-0.0247,10687650000.0,0.0,-231620000.0,-0.1107,-517585000.0,-213397000.0,BALANCED,-22.7671,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Disruptive Innovation Strategy,1x
+2026-12-08,ARKK,ARKK,-10641000.0,70.95,0.0107,10677009000.0,0.0,-10641000.0,-0.0029,-432334000.0,-216328000.0,BALANCED,-22.0726,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Disruptive Innovation Strategy,1x
 2025-01-14,ARMG,ARMG,391000.0,15.64,0.0,391000.0,391000.0,0.0,0.0,391000.0,391000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ARM Holdings (ARM),+2x
 2025-01-15,ARMG,ARMG,0.0,17.28,0.1045,391000.0,0.0,0.0,0.0,391000.0,391000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ARM Holdings (ARM),+2x
 2025-01-16,ARMG,ARMG,0.0,17.3,0.0013,391000.0,0.0,0.0,0.0,391000.0,391000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ARM Holdings (ARM),+2x
@@ -9699,6 +9704,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,ARMG,ARMG,-328000.0,6.57,0.0662,69577000.0,0.0,-328000.0,-0.0513,84000.0,-687000.0,BALANCED,6.7171,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ARM Holdings (ARM),+2x
 2026-12-04,ARMG,ARMG,-105000.0,5.23,-0.204,69472000.0,0.0,-105000.0,0.1292,763000.0,-918000.0,BALANCED,9.2294,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ARM Holdings (ARM),+2x
 2026-12-07,ARMG,ARMG,308000.0,4.74,-0.0937,69780000.0,308000.0,0.0,0.4034,1071000.0,-6208000.0,BALANCED,22.0855,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ARM Holdings (ARM),+2x
+2026-12-08,ARMG,ARMG,0.0,4.71,-0.0059,69780000.0,0.0,0.0,0.1457,183000.0,-4563000.0,BALANCED,13.6417,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ARM Holdings (ARM),+2x
 2025-01-14,ASMG,ASMG,384000.0,15.35,0.0,384000.0,384000.0,0.0,0.0,384000.0,384000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ASML Holding (ASML),+2x
 2025-01-15,ASMG,ASMG,0.0,14.93,-0.0275,384000.0,0.0,0.0,0.0,384000.0,384000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ASML Holding (ASML),+2x
 2025-01-16,ASMG,ASMG,0.0,15.91,0.0656,384000.0,0.0,0.0,0.0,384000.0,384000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ASML Holding (ASML),+2x
@@ -10176,6 +10182,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,ASMG,ASMG,-261000.0,26.11,0.0861,1962000.0,0.0,-261000.0,-0.9221,-381000.0,-1264000.0,BALANCED,-37.0518,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ASML Holding (ASML),+2x
 2026-12-04,ASMG,ASMG,-122000.0,24.38,-0.0663,1840000.0,0.0,-122000.0,-0.5674,-503000.0,-1386000.0,BALANCED,-30.1859,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ASML Holding (ASML),+2x
 2026-12-07,ASMG,ASMG,-124000.0,24.74,0.0151,1716000.0,0.0,-124000.0,-0.6082,-627000.0,-923000.0,BALANCED,-33.2042,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ASML Holding (ASML),+2x
+2026-12-08,ASMG,ASMG,492000.0,24.59,-0.0063,2208000.0,492000.0,0.0,3.3636,-135000.0,-431000.0,ACCUMULATION,76.0895,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ASML Holding (ASML),+2x
 2025-07-14,ASTX,BATS:ASTX,3096000.0,353.76,0.0,3096000.0,3096000.0,0.0,0.0,3096000.0,3096000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",AST SpaceMobile (ASTS),+2x
 2025-07-15,ASTX,BATS:ASTX,5190000.0,401.76,0.1357,8286000.0,5190000.0,0.0,0.0,8286000.0,8286000.0,BALANCED,14.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",AST SpaceMobile (ASTS),+2x
 2025-07-16,ASTX,BATS:ASTX,1949000.0,425.28,0.0586,10235000.0,1949000.0,0.0,0.0,10235000.0,10235000.0,BALANCED,16.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",AST SpaceMobile (ASTS),+2x
@@ -11107,6 +11114,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,AVGX,AVGX,-982000.0,32.72,0.0215,-24166000.0,0.0,-982000.0,-0.1311,-1253000.0,-21954000.0,BALANCED,-15.2777,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Broadcom (AVGO),+2x
 2026-12-04,AVGX,AVGX,-1930000.0,27.57,-0.1574,-26096000.0,0.0,-1930000.0,-0.4968,-2912000.0,-23884000.0,BALANCED,-26.4201,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Broadcom (AVGO),+2x
 2026-12-07,AVGX,AVGX,4217000.0,26.35,-0.0443,-21879000.0,4217000.0,0.0,1.8668,1305000.0,-17146000.0,ACCUMULATION,58.6691,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Broadcom (AVGO),+2x
+2026-12-08,AVGX,AVGX,800000.0,26.65,0.0114,-21079000.0,800000.0,0.0,0.5274,2105000.0,-16346000.0,BALANCED,27.1844,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Broadcom (AVGO),+2x
 2026-04-24,AXTX,AXTX,128000.0,102.32,0.0,128000.0,128000.0,0.0,0.0,128000.0,128000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",AXT Inc (AXTI),+2x
 2026-04-27,AXTX,AXTX,49377000.0,86.04,-0.1589,49505000.0,49377000.0,0.0,0.0,49505000.0,49505000.0,BALANCED,14.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",AXT Inc (AXTI),+2x
 2026-04-28,AXTX,AXTX,5360000.0,82.44,-0.0419,54865000.0,5360000.0,0.0,0.0,54865000.0,54865000.0,BALANCED,16.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",AXT Inc (AXTI),+2x
@@ -12267,6 +12275,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,BABX,BABX,-815000.0,10.19,-0.0225,147605000.0,0.0,-815000.0,-0.4806,-815000.0,11185000.0,BALANCED,-24.0161,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Alibaba (BABA),+2x
 2026-12-04,BABX,BABX,0.0,9.74,-0.044,147605000.0,0.0,0.0,-0.1373,-815000.0,10527000.0,BALANCED,-13.4314,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Alibaba (BABA),+2x
 2026-12-07,BABX,BABX,-1597000.0,9.98,0.0248,146008000.0,0.0,-1597000.0,-0.7794,-2412000.0,9691000.0,BALANCED,-31.4844,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Alibaba (BABA),+2x
+2026-12-08,BABX,BABX,-1212000.0,10.1,0.0115,144796000.0,0.0,-1212000.0,-0.5983,-3624000.0,11656000.0,BALANCED,-28.9579,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Alibaba (BABA),+2x
 2025-11-13,BEX,BEX,159000.0,15.86,0.0,159000.0,159000.0,0.0,0.0,159000.0,159000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Bloom Energy (BE),+2x
 2025-11-14,BEX,BEX,4048000.0,18.4,0.1606,4207000.0,4048000.0,0.0,0.0,4207000.0,4207000.0,BALANCED,14.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Bloom Energy (BE),+2x
 2025-11-17,BEX,BEX,421000.0,16.82,-0.0858,4628000.0,421000.0,0.0,0.0,4628000.0,4628000.0,BALANCED,16.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Bloom Energy (BE),+2x
@@ -15266,6 +15275,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,BIB,BIB,660000.0,65.98,0.005,-532206000.0,660000.0,0.0,0.7038,660000.0,-569000.0,BALANCED,29.5958,"2. Technology, Semiconductor & Thematic (Bull)",Biotech,+2x
 2026-12-04,BIB,BIB,0.0,66.94,0.0145,-532206000.0,0.0,0.0,-0.0634,660000.0,-569000.0,BALANCED,8.4141,"2. Technology, Semiconductor & Thematic (Bull)",Biotech,+2x
 2026-12-07,BIB,BIB,0.0,65.65,-0.0193,-532206000.0,0.0,0.0,0.025,660000.0,-1747000.0,BALANCED,10.6254,"2. Technology, Semiconductor & Thematic (Bull)",Biotech,+2x
+2026-12-08,BIB,BIB,0.0,64.18,-0.0224,-532206000.0,0.0,0.0,0.025,660000.0,-2989000.0,BALANCED,10.6254,"2. Technology, Semiconductor & Thematic (Bull)",Biotech,+2x
 2024-04-02,BITU,BITU,357000.0,35.66,0.0,357000.0,357000.0,0.0,0.0,357000.0,357000.0,BALANCED,12.0,"7. Fixed Income, Currencies & Crypto (Bull)",Bitcoin,+2x
 2024-04-03,BITU,BITU,1421000.0,35.53,-0.0036,1778000.0,1421000.0,0.0,0.0,1778000.0,1778000.0,BALANCED,14.0,"7. Fixed Income, Currencies & Crypto (Bull)",Bitcoin,+2x
 2024-04-04,BITU,BITU,20742000.0,38.41,0.081,22520000.0,20742000.0,0.0,0.0,22520000.0,22520000.0,BALANCED,16.0,"7. Fixed Income, Currencies & Crypto (Bull)",Bitcoin,+2x
@@ -15940,6 +15950,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,BITU,BITU,0.0,5.54,-0.2405,1004197000.0,0.0,0.0,-0.2878,3321000.0,14224000.0,BALANCED,2.8055,"7. Fixed Income, Currencies & Crypto (Bull)",Bitcoin,+2x
 2026-12-04,BITU,BITU,13055000.0,4.75,-0.1438,1017252000.0,13055000.0,0.0,4.3794,17559000.0,27279000.0,ACCUMULATION,100.0,"7. Fixed Income, Currencies & Crypto (Bull)",Bitcoin,+2x
 2026-12-07,BITU,BITU,3860000.0,4.54,-0.0435,1021112000.0,3860000.0,0.0,1.0242,21419000.0,32718000.0,BALANCED,39.605,"7. Fixed Income, Currencies & Crypto (Bull)",Bitcoin,+2x
+2026-12-08,BITU,BITU,10351000.0,4.5,-0.0089,1031463000.0,10351000.0,0.0,2.7405,27266000.0,43069000.0,ACCUMULATION,84.5133,"7. Fixed Income, Currencies & Crypto (Bull)",Bitcoin,+2x
 2023-06-27,BITX,BITX,-1000.0,15.459,0.0,-1000.0,0.0,-1000.0,0.0,-1000.0,-1000.0,BALANCED,-12.0,"7. Fixed Income, Currencies & Crypto (Bull)",Bitcoin,+2x
 2023-06-28,BITX,BITX,-48000.0,14.88,-0.0375,-49000.0,0.0,-48000.0,0.0,-49000.0,-49000.0,BALANCED,-14.0,"7. Fixed Income, Currencies & Crypto (Bull)",Bitcoin,+2x
 2023-06-29,BITX,BITX,2000.0,15.38,0.0336,-47000.0,2000.0,0.0,0.0,-47000.0,-47000.0,BALANCED,-8.0,"7. Fixed Income, Currencies & Crypto (Bull)",Bitcoin,+2x
@@ -16806,6 +16817,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,BITX,BITX,0.0,7.18,-0.2399,78005000.0,0.0,0.0,0.267,-675000.0,-33135000.0,BALANCED,-3.3244,"7. Fixed Income, Currencies & Crypto (Bull)",Bitcoin,+2x
 2026-12-04,BITX,BITX,44376000.0,6.16,-0.1415,122381000.0,44376000.0,0.0,4.4019,48933000.0,14879000.0,ACCUMULATION,100.0,"7. Fixed Income, Currencies & Crypto (Bull)",Bitcoin,+2x
 2026-12-07,BITX,BITX,7796000.0,5.91,-0.0418,130177000.0,7796000.0,0.0,0.7676,56729000.0,28169000.0,BALANCED,33.1903,"7. Fixed Income, Currencies & Crypto (Bull)",Bitcoin,+2x
+2026-12-08,BITX,BITX,43974000.0,5.85,-0.0099,174151000.0,43974000.0,0.0,3.2914,96146000.0,72143000.0,ACCUMULATION,98.2843,"7. Fixed Income, Currencies & Crypto (Bull)",Bitcoin,+2x
 2016-01-04,BRZU,BRZU,0.0,361.2,-0.1074,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,8. International / Country (Bull),Brazil,+2x
 2016-01-05,BRZU,BRZU,0.0,376.25,0.042,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,8. International / Country (Bull),Brazil,+2x
 2016-01-06,BRZU,BRZU,0.0,359.45,-0.0446,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,8. International / Country (Bull),Brazil,+2x
@@ -19528,6 +19540,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,BRZU,BRZU,0.0,64.02,-0.0529,186281000.0,0.0,0.0,-0.1432,0.0,-8841000.0,BALANCED,-3.5789,8. International / Country (Bull),Brazil,+2x
 2026-12-04,BRZU,BRZU,0.0,63.13,-0.0139,186281000.0,0.0,0.0,-0.1432,0.0,-8841000.0,BALANCED,-3.5789,8. International / Country (Bull),Brazil,+2x
 2026-12-07,BRZU,BRZU,0.0,62.56,-0.0091,186281000.0,0.0,0.0,-0.1432,0.0,-8841000.0,BALANCED,-3.5789,8. International / Country (Bull),Brazil,+2x
+2026-12-08,BRZU,BRZU,0.0,61.21,-0.0215,186281000.0,0.0,0.0,0.2214,0.0,-8841000.0,BALANCED,5.5338,8. International / Country (Bull),Brazil,+2x
 2020-01-02,CHAU,CHAU,11000.0,25.44,0.0,11000.0,11000.0,0.0,0.0,11000.0,11000.0,BALANCED,12.0,8. International / Country (Bull),China A-Shares,+2x
 2020-01-03,CHAU,CHAU,-144000.0,24.82,-0.0244,-133000.0,0.0,-144000.0,0.0,-133000.0,-133000.0,BALANCED,-12.0,8. International / Country (Bull),China A-Shares,+2x
 2020-01-06,CHAU,CHAU,0.0,24.86,0.0016,-133000.0,0.0,0.0,0.0,-133000.0,-133000.0,BALANCED,-10.0,8. International / Country (Bull),China A-Shares,+2x
@@ -21271,6 +21284,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,CHAU,CHAU,0.0,16.84,-0.0098,6140000.0,0.0,0.0,-0.0458,-1709000.0,-2502000.0,BALANCED,-11.1442,8. International / Country (Bull),China A-Shares,+2x
 2026-12-04,CHAU,CHAU,0.0,16.41,-0.0258,6140000.0,0.0,0.0,-0.0458,-1709000.0,-2502000.0,BALANCED,-11.1442,8. International / Country (Bull),China A-Shares,+2x
 2026-12-07,CHAU,CHAU,-809000.0,16.19,-0.0133,5331000.0,0.0,-809000.0,-1.3101,-2518000.0,-3311000.0,BALANCED,-44.7526,8. International / Country (Bull),China A-Shares,+2x
+2026-12-08,CHAU,CHAU,0.0,16.3,0.0067,5331000.0,0.0,0.0,-0.0007,-809000.0,-3311000.0,BALANCED,-10.0175,8. International / Country (Bull),China A-Shares,+2x
 2026-02-19,COHX,COHX,269000.0,26.91,0.0,269000.0,269000.0,0.0,0.0,269000.0,269000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Coherent Corp (COHR),+2x
 2026-02-20,COHX,COHX,0.0,30.54,0.1347,269000.0,0.0,0.0,0.0,269000.0,269000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Coherent Corp (COHR),+2x
 2026-02-23,COHX,COHX,0.0,30.7,0.0054,269000.0,0.0,0.0,0.0,269000.0,269000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Coherent Corp (COHR),+2x
@@ -22044,6 +22058,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,CONI,CONI,-1332000.0,66.62,0.197,-22768000.0,0.0,-1332000.0,-1.5927,-2504000.0,-7965000.0,DISTRIBUTION,-51.818,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Coinbase Global,-2x
 2026-12-04,CONI,CONI,-748000.0,74.84,0.1234,-23516000.0,0.0,-748000.0,-0.6506,-1523000.0,-7925000.0,BALANCED,-30.2657,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Coinbase Global,-2x
 2026-12-07,CONI,CONI,629000.0,62.91,-0.1594,-22887000.0,629000.0,0.0,1.4171,-894000.0,-7296000.0,BALANCED,27.4276,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Coinbase Global,-2x
+2026-12-08,CONI,CONI,0.0,62.73,-0.0029,-22887000.0,0.0,0.0,0.4367,-894000.0,-7296000.0,BALANCED,0.9174,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Coinbase Global,-2x
 2022-08-09,CONL,CONL,630000.0,20.99,0.0,630000.0,630000.0,0.0,0.0,630000.0,630000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Coinbase (COIN),+2x
 2022-08-10,CONL,CONL,0.0,23.32,0.1106,630000.0,0.0,0.0,0.0,630000.0,630000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Coinbase (COIN),+2x
 2022-08-11,CONL,CONL,0.0,19.59,-0.1599,630000.0,0.0,0.0,0.0,630000.0,630000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Coinbase (COIN),+2x
@@ -23132,6 +23147,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,CONL,CONL,8154000.0,1.38,-0.1984,1442211000.0,8154000.0,0.0,0.7683,5244000.0,7409000.0,BALANCED,31.2068,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Coinbase (COIN),+2x
 2026-12-04,CONL,CONL,6887000.0,1.2,-0.1259,1449098000.0,6887000.0,0.0,0.5998,10998000.0,6317000.0,BALANCED,28.995,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Coinbase (COIN),+2x
 2026-12-07,CONL,CONL,4327000.0,1.39,0.1577,1453425000.0,4327000.0,0.0,0.2823,16407000.0,12291000.0,BALANCED,23.058,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Coinbase (COIN),+2x
+2026-12-08,CONL,CONL,5088000.0,1.39,0.0018,1458513000.0,5088000.0,0.0,0.4299,23701000.0,29228000.0,BALANCED,28.7473,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Coinbase (COIN),+2x
 2025-09-18,COTG,COTG,366000.0,14.66,0.0,366000.0,366000.0,0.0,0.0,366000.0,366000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Costco (COST),+2x
 2025-09-19,COTG,COTG,0.0,14.61,-0.0035,366000.0,0.0,0.0,0.0,366000.0,366000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Costco (COST),+2x
 2025-09-22,COTG,COTG,0.0,14.36,-0.0169,366000.0,0.0,0.0,0.0,366000.0,366000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Costco (COST),+2x
@@ -23439,6 +23455,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,COTG,COTG,0.0,17.32,0.0088,2031000.0,0.0,0.0,0.61,0.0,-3481000.0,BALANCED,15.2492,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Costco (COST),+2x
 2026-12-04,COTG,COTG,-440000.0,17.62,0.0172,1591000.0,0.0,-440000.0,-0.7144,-440000.0,-3921000.0,BALANCED,-29.8598,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Costco (COST),+2x
 2026-12-07,COTG,COTG,0.0,17.35,-0.0153,1591000.0,0.0,0.0,0.6051,-440000.0,-3308000.0,BALANCED,5.1264,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Costco (COST),+2x
+2026-12-08,COTG,COTG,0.0,17.0,-0.0201,1591000.0,0.0,0.0,0.6051,-440000.0,-3308000.0,BALANCED,5.1264,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Costco (COST),+2x
 2016-12-19,COWZ,BATS:COWZ,2510000.0,25.1,0.0,2510000.0,2510000.0,0.0,0.0,2510000.0,2510000.0,BALANCED,12.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Pacer US Cash Cows 100 Index,1x
 2016-12-20,COWZ,BATS:COWZ,0.0,25.19,0.0037,2510000.0,0.0,0.0,0.0,2510000.0,2510000.0,BALANCED,10.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Pacer US Cash Cows 100 Index,1x
 2016-12-21,COWZ,BATS:COWZ,0.0,25.03,-0.0061,2510000.0,0.0,0.0,0.0,2510000.0,2510000.0,BALANCED,10.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Pacer US Cash Cows 100 Index,1x
@@ -25943,6 +25960,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,COWZ,BATS:COWZ,-3487000.0,69.73,0.0025,12454011000.0,0.0,-3487000.0,-0.4191,-3551000.0,-58199000.0,BALANCED,-24.4766,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Pacer US Cash Cows 100 Index,1x
 2026-12-04,COWZ,BATS:COWZ,-17504000.0,70.0,0.0039,12436507000.0,0.0,-17504000.0,-1.6861,-17589000.0,-75703000.0,DISTRIBUTION,-58.1514,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Pacer US Cash Cows 100 Index,1x
 2026-12-07,COWZ,BATS:COWZ,0.0,69.17,-0.0118,12436507000.0,0.0,0.0,0.0046,-17589000.0,-68756000.0,BALANCED,-9.885,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Pacer US Cash Cows 100 Index,1x
+2026-12-08,COWZ,BATS:COWZ,17341000.0,69.34,0.0025,12453848000.0,17341000.0,0.0,1.5587,-10607000.0,-47886000.0,ACCUMULATION,30.9664,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Pacer US Cash Cows 100 Index,1x
 2025-09-17,CRDU,CRDU,879000.0,18.84,0.0,879000.0,879000.0,0.0,0.0,879000.0,879000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Credo Technology (CRDO),+2x
 2025-09-18,CRDU,CRDU,1376000.0,20.64,0.0954,2255000.0,1376000.0,0.0,0.0,2255000.0,2255000.0,BALANCED,14.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Credo Technology (CRDO),+2x
 2025-09-19,CRDU,CRDU,666000.0,19.9725,-0.0322,2921000.0,666000.0,0.0,0.0,2921000.0,2921000.0,BALANCED,16.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Credo Technology (CRDO),+2x
@@ -27943,6 +27961,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,CRWL,CRWL,-7795000.0,97.44,0.2694,-16322000.0,0.0,-7795000.0,-4.0041,-7248000.0,-1167000.0,DISTRIBUTION,-100.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",CrowdStrike (CRWD),+2x
 2026-12-04,CRWL,CRWL,-1884000.0,94.21,-0.0332,-18206000.0,0.0,-1884000.0,-0.8368,-10408000.0,-2391000.0,BALANCED,-34.9212,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",CrowdStrike (CRWD),+2x
 2026-12-07,CRWL,CRWL,0.0,78.76,-0.1639,-18206000.0,0.0,0.0,0.1465,-10408000.0,-4581000.0,BALANCED,-6.3387,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",CrowdStrike (CRWD),+2x
+2026-12-08,CRWL,CRWL,0.0,86.26,0.0952,-18206000.0,0.0,0.0,0.1288,-9679000.0,-4581000.0,BALANCED,-6.7789,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",CrowdStrike (CRWD),+2x
 2025-11-13,CSEX,CSEX,188000.0,18.75,0.0,188000.0,188000.0,0.0,0.0,188000.0,188000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Celestica (CLS),+2x
 2025-11-14,CSEX,CSEX,632000.0,21.06,0.1233,820000.0,632000.0,0.0,0.0,820000.0,820000.0,BALANCED,14.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Celestica (CLS),+2x
 2025-11-17,CSEX,CSEX,730000.0,20.85,-0.0099,1550000.0,730000.0,0.0,0.0,1550000.0,1550000.0,BALANCED,16.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Celestica (CLS),+2x
@@ -30936,6 +30955,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,CURE,ARCX:CURE,0.0,157.75,-0.0196,-403347000.0,0.0,0.0,0.1826,-8045000.0,-8045000.0,BALANCED,-5.4356,3. Sector Specific Leveraged (Bull),Health Care Select,+3x
 2026-12-04,CURE,ARCX:CURE,0.0,165.08,0.0465,-403347000.0,0.0,0.0,0.1826,-8045000.0,-8045000.0,BALANCED,-5.4356,3. Sector Specific Leveraged (Bull),Health Care Select,+3x
 2026-12-07,CURE,ARCX:CURE,0.0,164.81,-0.0016,-403347000.0,0.0,0.0,0.1826,-8045000.0,-8045000.0,BALANCED,-5.4356,3. Sector Specific Leveraged (Bull),Health Care Select,+3x
+2026-12-08,CURE,ARCX:CURE,0.0,164.24,-0.0035,-403347000.0,0.0,0.0,0.1826,-8045000.0,-8045000.0,BALANCED,-5.4356,3. Sector Specific Leveraged (Bull),Health Care Select,+3x
 2020-01-02,CWEB,CWEB,0.0,315.9,0.0,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"2. Technology, Semiconductor & Thematic (Bull)",China Internet,+2x
 2020-01-03,CWEB,CWEB,-17000.0,309.7,-0.0196,-17000.0,0.0,-17000.0,0.0,-17000.0,-17000.0,BALANCED,-12.0,"2. Technology, Semiconductor & Thematic (Bull)",China Internet,+2x
 2020-01-06,CWEB,CWEB,-17000.0,312.2,0.0081,-34000.0,0.0,-17000.0,0.0,-34000.0,-34000.0,BALANCED,-14.0,"2. Technology, Semiconductor & Thematic (Bull)",China Internet,+2x
@@ -32679,6 +32699,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,CWEB,CWEB,4758000.0,13.59,-0.0351,8910000.0,4758000.0,0.0,1.6033,-11242000.0,-19643000.0,ACCUMULATION,32.0835,"2. Technology, Semiconductor & Thematic (Bull)",China Internet,+2x
 2026-12-04,CWEB,CWEB,6591000.0,13.18,-0.0304,15501000.0,6591000.0,0.0,1.9189,10647000.0,-12119000.0,ACCUMULATION,61.9734,"2. Technology, Semiconductor & Thematic (Bull)",China Internet,+2x
 2026-12-07,CWEB,CWEB,0.0,13.75,0.0435,15501000.0,0.0,0.0,0.1921,10647000.0,-12119000.0,BALANCED,14.8013,"2. Technology, Semiconductor & Thematic (Bull)",China Internet,+2x
+2026-12-08,CWEB,CWEB,0.0,14.17,0.0305,15501000.0,0.0,0.0,0.1196,11349000.0,-12119000.0,BALANCED,12.9903,"2. Technology, Semiconductor & Thematic (Bull)",China Internet,+2x
 2025-07-14,CWVX,CWVX,1357000.0,113.05,0.0,1357000.0,1357000.0,0.0,0.0,1357000.0,1357000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",CoreWeave (CRWV),+2x
 2025-07-15,CWVX,CWVX,2287000.0,127.05,0.1237,3644000.0,2287000.0,0.0,0.0,3644000.0,3644000.0,BALANCED,14.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",CoreWeave (CRWV),+2x
 2025-07-16,CWVX,CWVX,5127000.0,131.45,0.0346,8771000.0,5127000.0,0.0,0.0,8771000.0,8771000.0,BALANCED,16.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",CoreWeave (CRWV),+2x
@@ -35425,6 +35446,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,DFEN,ARCX:DFEN,-2713000.0,54.26,0.0443,-76312000.0,0.0,-2713000.0,-0.1966,-7908000.0,-40634000.0,BALANCED,-18.9149,"2. Technology, Semiconductor & Thematic (Bull)",Aerospace & Defense,+3x
 2026-12-04,DFEN,ARCX:DFEN,0.0,52.91,-0.0248,-76312000.0,0.0,0.0,0.6045,-7908000.0,-38357000.0,BALANCED,5.1126,"2. Technology, Semiconductor & Thematic (Bull)",Aerospace & Defense,+3x
 2026-12-07,DFEN,ARCX:DFEN,0.0,50.17,-0.0518,-76312000.0,0.0,0.0,0.6045,-7908000.0,-35818000.0,BALANCED,5.1126,"2. Technology, Semiconductor & Thematic (Bull)",Aerospace & Defense,+3x
+2026-12-08,DFEN,ARCX:DFEN,0.0,51.38,0.0241,-76312000.0,0.0,0.0,0.6045,-7908000.0,-33201000.0,BALANCED,5.1126,"2. Technology, Semiconductor & Thematic (Bull)",Aerospace & Defense,+3x
 2016-01-04,DIG,DIG,0.0,37.3375,-0.0023,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,3. Sector Specific Leveraged (Bull),Oil & Gas,+2x
 2016-01-05,DIG,DIG,0.0,37.65,0.0084,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,3. Sector Specific Leveraged (Bull),Oil & Gas,+2x
 2016-01-06,DIG,DIG,2784000.0,34.8,-0.0757,2784000.0,2784000.0,0.0,0.0,2784000.0,2784000.0,BALANCED,12.0,3. Sector Specific Leveraged (Bull),Oil & Gas,+2x
@@ -38149,6 +38171,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,DIG,DIG,0.0,65.9,-0.0252,-342538000.0,0.0,0.0,0.0849,0.0,-3197000.0,BALANCED,2.1233,3. Sector Specific Leveraged (Bull),Oil & Gas,+2x
 2026-12-04,DIG,DIG,0.0,66.06,0.0024,-342538000.0,0.0,0.0,0.0849,0.0,-3197000.0,BALANCED,2.1233,3. Sector Specific Leveraged (Bull),Oil & Gas,+2x
 2026-12-07,DIG,DIG,0.0,65.21,-0.0129,-342538000.0,0.0,0.0,0.0849,0.0,0.0,BALANCED,2.1233,3. Sector Specific Leveraged (Bull),Oil & Gas,+2x
+2026-12-08,DIG,DIG,0.0,65.54,0.0051,-342538000.0,0.0,0.0,0.0849,0.0,0.0,BALANCED,2.1233,3. Sector Specific Leveraged (Bull),Oil & Gas,+2x
 2025-02-13,DLLL,DLLL,714000.0,2.9762,0.0,714000.0,714000.0,0.0,0.0,714000.0,714000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Dell Technologies (DELL),+2x
 2025-02-14,DLLL,DLLL,0.0,3.1925,0.0729,714000.0,0.0,0.0,0.0,714000.0,714000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Dell Technologies (DELL),+2x
 2025-02-18,DLLL,DLLL,282000.0,3.525,0.1038,996000.0,282000.0,0.0,0.0,996000.0,996000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Dell Technologies (DELL),+2x
@@ -38606,6 +38629,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,DLLL,DLLL,635000.0,12.69,0.1063,123447000.0,635000.0,0.0,-0.3077,-10426000.0,60458000.0,BALANCED,-15.6933,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Dell Technologies (DELL),+2x
 2026-12-04,DLLL,DLLL,-788000.0,11.26,-0.1127,122659000.0,0.0,-788000.0,-0.5749,-10850000.0,54688000.0,BALANCED,-26.3731,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Dell Technologies (DELL),+2x
 2026-12-07,DLLL,DLLL,-8737000.0,9.93,-0.1184,113922000.0,0.0,-8737000.0,-1.8831,-19782000.0,23410000.0,DISTRIBUTION,-61.0774,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Dell Technologies (DELL),+2x
+2026-12-08,DLLL,DLLL,0.0,10.39,0.0467,113922000.0,0.0,0.0,-0.3668,-14512000.0,21513000.0,BALANCED,-19.1703,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Dell Technologies (DELL),+2x
 2016-01-04,DPST,DPST,0.0,591.8,-0.0793,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,3. Sector Specific Leveraged (Bull),Regional Banking,+3x
 2016-01-05,DPST,DPST,0.0,593.2,0.0022,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,3. Sector Specific Leveraged (Bull),Regional Banking,+3x
 2016-01-06,DPST,DPST,0.0,574.8,-0.0311,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,3. Sector Specific Leveraged (Bull),Regional Banking,+3x
@@ -41328,6 +41352,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,DPST,DPST,9483000.0,94.83,-0.0623,-630805000.0,9483000.0,0.0,1.9948,14540000.0,2157000.0,ACCUMULATION,63.8702,3. Sector Specific Leveraged (Bull),Regional Banking,+3x
 2026-12-04,DPST,DPST,9394000.0,93.94,-0.0094,-621411000.0,9394000.0,0.0,1.8005,23934000.0,23582000.0,ACCUMULATION,61.0126,3. Sector Specific Leveraged (Bull),Regional Banking,+3x
 2026-12-07,DPST,DPST,0.0,88.93,-0.0534,-621411000.0,0.0,0.0,-0.0948,23934000.0,23582000.0,BALANCED,7.629,3. Sector Specific Leveraged (Bull),Regional Banking,+3x
+2026-12-08,DPST,DPST,4433000.0,88.66,-0.003,-616978000.0,4433000.0,0.0,0.9419,28367000.0,28015000.0,BALANCED,35.5464,3. Sector Specific Leveraged (Bull),Regional Banking,+3x
 2016-01-04,DRN,DRN,0.0,18.165,-0.0382,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,3. Sector Specific Leveraged (Bull),MSCI US REIT,+3x
 2016-01-05,DRN,DRN,-3853000.0,19.265,0.0606,-3853000.0,0.0,-3853000.0,0.0,-3853000.0,-3853000.0,BALANCED,-12.0,3. Sector Specific Leveraged (Bull),MSCI US REIT,+3x
 2016-01-06,DRN,DRN,-3811000.0,19.055,-0.0109,-7664000.0,0.0,-3811000.0,0.0,-7664000.0,-7664000.0,BALANCED,-14.0,3. Sector Specific Leveraged (Bull),MSCI US REIT,+3x
@@ -44047,6 +44072,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,DRN,DRN,0.0,9.91,0.0075,-120726000.0,0.0,0.0,0.3102,-29000.0,-6281000.0,BALANCED,-2.246,3. Sector Specific Leveraged (Bull),MSCI US REIT,+3x
 2026-12-04,DRN,DRN,-1531000.0,10.21,0.03,-122257000.0,0.0,-1531000.0,-1.0467,-553000.0,-4792000.0,BALANCED,-38.1679,3. Sector Specific Leveraged (Bull),MSCI US REIT,+3x
 2026-12-07,DRN,DRN,1512000.0,10.08,-0.0127,-120745000.0,1512000.0,0.0,1.6094,-19000.0,-2228000.0,ACCUMULATION,32.2361,3. Sector Specific Leveraged (Bull),MSCI US REIT,+3x
+2026-12-08,DRN,DRN,1502000.0,10.01,-0.0065,-119243000.0,1502000.0,0.0,1.4959,1483000.0,322000.0,BALANCED,51.3977,3. Sector Specific Leveraged (Bull),MSCI US REIT,+3x
 2016-01-04,EDC,EDC,-2113000.0,42.28,-0.0821,-2113000.0,0.0,-2113000.0,0.0,-2113000.0,-2113000.0,BALANCED,-12.0,8. International / Country (Bull),Emerging Markets,+3x
 2016-01-05,EDC,EDC,532000.0,42.56,0.0066,-1581000.0,532000.0,0.0,0.0,-1581000.0,-1581000.0,BALANCED,-8.0,8. International / Country (Bull),Emerging Markets,+3x
 2016-01-06,EDC,EDC,0.0,40.08,-0.0584,-1581000.0,0.0,0.0,0.0,-1581000.0,-1581000.0,BALANCED,-10.0,8. International / Country (Bull),Emerging Markets,+3x
@@ -46775,6 +46801,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,EDC,EDC,0.0,52.29,0.0292,-94504000.0,0.0,0.0,-0.2545,82000.0,7838000.0,BALANCED,3.638,8. International / Country (Bull),Emerging Markets,+3x
 2026-12-04,EDC,EDC,-4856000.0,48.56,-0.0712,-99360000.0,0.0,-4856000.0,-2.9172,-4774000.0,400000.0,DISTRIBUTION,-84.9305,8. International / Country (Bull),Emerging Markets,+3x
 2026-12-07,EDC,EDC,0.0,45.84,-0.0561,-99360000.0,0.0,0.0,-0.0712,-2256000.0,-2403000.0,BALANCED,-11.7793,8. International / Country (Bull),Emerging Markets,+3x
+2026-12-08,EDC,EDC,0.0,46.74,0.0198,-99360000.0,0.0,0.0,-0.0115,-4856000.0,-5142000.0,BALANCED,-10.2885,8. International / Country (Bull),Emerging Markets,+3x
 2016-01-04,ERX,ERX,0.0,234.6,-0.0007,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,3. Sector Specific Leveraged (Bull),Energy Select,+2x
 2016-01-05,ERX,ERX,0.0,237.3,0.0115,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,3. Sector Specific Leveraged (Bull),Energy Select,+2x
 2016-01-06,ERX,ERX,-1044000.0,208.8,-0.12,-1044000.0,0.0,-1044000.0,0.0,-1044000.0,-1044000.0,BALANCED,-12.0,3. Sector Specific Leveraged (Bull),Energy Select,+2x
@@ -49500,6 +49527,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,ERX,ERX,0.0,102.17,-0.0252,-1097551000.0,0.0,0.0,0.2038,-10266000.0,-15275000.0,BALANCED,-4.9055,3. Sector Specific Leveraged (Bull),Energy Select,+2x
 2026-12-04,ERX,ERX,0.0,102.42,0.0024,-1097551000.0,0.0,0.0,0.2038,-10266000.0,-15275000.0,BALANCED,-4.9055,3. Sector Specific Leveraged (Bull),Energy Select,+2x
 2026-12-07,ERX,ERX,5060000.0,101.12,-0.0128,-1092491000.0,5060000.0,0.0,0.9873,-186000.0,-15227000.0,BALANCED,16.6833,3. Sector Specific Leveraged (Bull),Energy Select,+2x
+2026-12-08,ERX,ERX,0.0,101.63,0.005,-1092491000.0,0.0,0.0,0.1732,-186000.0,-15227000.0,BALANCED,-5.6696,3. Sector Specific Leveraged (Bull),Energy Select,+2x
 2024-06-04,ETHU,ETHU,-5000.0,309.0,0.0,-5000.0,0.0,-5000.0,0.0,-5000.0,-5000.0,BALANCED,-12.0,"7. Fixed Income, Currencies & Crypto (Bull)",Ether,+2x
 2024-06-05,ETHU,ETHU,0.0,322.4,0.0434,-5000.0,0.0,0.0,0.0,-5000.0,-5000.0,BALANCED,-10.0,"7. Fixed Income, Currencies & Crypto (Bull)",Ether,+2x
 2024-06-06,ETHU,ETHU,0.0,307.2,-0.0471,-5000.0,0.0,0.0,0.0,-5000.0,-5000.0,BALANCED,-10.0,"7. Fixed Income, Currencies & Crypto (Bull)",Ether,+2x
@@ -50130,6 +50158,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,ETHU,ETHU,1315000.0,10.11,-0.0704,87706000.0,1315000.0,0.0,-0.0461,5286000.0,49076000.0,BALANCED,12.8475,"7. Fixed Income, Currencies & Crypto (Bull)",Ether,+2x
 2026-12-04,ETHU,ETHU,20726000.0,9.13,-0.0971,108432000.0,20726000.0,0.0,2.8543,29911000.0,59807000.0,ACCUMULATION,87.3578,"7. Fixed Income, Currencies & Crypto (Bull)",Ether,+2x
 2026-12-07,ETHU,ETHU,2548000.0,8.22,-0.0996,110980000.0,2548000.0,0.0,0.0715,32459000.0,72582000.0,BALANCED,19.7871,"7. Fixed Income, Currencies & Crypto (Bull)",Ether,+2x
+2026-12-08,ETHU,ETHU,12553000.0,7.94,-0.0336,123533000.0,12553000.0,0.0,1.5103,50413000.0,84038000.0,ACCUMULATION,57.7574,"7. Fixed Income, Currencies & Crypto (Bull)",Ether,+2x
 2020-01-02,EURL,EURL,0.0,35.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,8. International / Country (Bull),Europe,+3x
 2020-01-03,EURL,EURL,0.0,33.72,-0.0366,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,8. International / Country (Bull),Europe,+3x
 2020-01-06,EURL,EURL,4000.0,34.02,0.0089,4000.0,4000.0,0.0,0.0,4000.0,4000.0,BALANCED,12.0,8. International / Country (Bull),Europe,+3x
@@ -51873,6 +51902,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,EURL,EURL,0.0,40.1,-0.0034,12000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,8. International / Country (Bull),Europe,+3x
 2026-12-04,EURL,EURL,0.0,39.82,-0.0071,12000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,8. International / Country (Bull),Europe,+3x
 2026-12-07,EURL,EURL,0.0,40.65,0.0209,12000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,8. International / Country (Bull),Europe,+3x
+2026-12-08,EURL,EURL,4051000.0,40.51,-0.0034,4063000.0,4051000.0,0.0,5.2947,4051000.0,4051000.0,ACCUMULATION,100.0,8. International / Country (Bull),Europe,+3x
 2016-01-04,FAS,FAS,-4106000.0,27.38,-0.0583,-4106000.0,0.0,-4106000.0,0.0,-4106000.0,-4106000.0,BALANCED,-12.0,3. Sector Specific Leveraged (Bull),Financials Select,+3x
 2016-01-05,FAS,FAS,0.0,27.69,0.0113,-4106000.0,0.0,0.0,0.0,-4106000.0,-4106000.0,BALANCED,-10.0,3. Sector Specific Leveraged (Bull),Financials Select,+3x
 2016-01-06,FAS,FAS,9284000.0,26.53,-0.0419,5178000.0,9284000.0,0.0,0.0,5178000.0,5178000.0,BALANCED,12.0,3. Sector Specific Leveraged (Bull),Financials Select,+3x
@@ -54595,6 +54625,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,FAS,FAS,0.0,161.43,-0.0314,-4214752000.0,0.0,0.0,0.356,-33129000.0,-137882000.0,BALANCED,-1.1005,3. Sector Specific Leveraged (Bull),Financials Select,+3x
 2026-12-04,FAS,FAS,0.0,160.07,-0.0084,-4214752000.0,0.0,0.0,0.3343,-74694000.0,-129453000.0,BALANCED,-1.642,3. Sector Specific Leveraged (Bull),Financials Select,+3x
 2026-12-07,FAS,FAS,0.0,158.31,-0.011,-4214752000.0,0.0,0.0,0.3127,-9186000.0,-120668000.0,BALANCED,-2.1822,3. Sector Specific Leveraged (Bull),Financials Select,+3x
+2026-12-08,FAS,FAS,0.0,159.23,0.0058,-4214752000.0,0.0,0.0,0.3127,-49999000.0,-120668000.0,BALANCED,-2.1822,3. Sector Specific Leveraged (Bull),Financials Select,+3x
 2022-12-14,FBL,FBL,817000.0,5.446,0.0,817000.0,817000.0,0.0,0.0,817000.0,817000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Meta Platforms (META),+2x
 2022-12-15,FBL,FBL,0.0,5.078,-0.0675,817000.0,0.0,0.0,0.0,817000.0,817000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Meta Platforms (META),+2x
 2022-12-16,FBL,FBL,0.0,5.288,0.0414,817000.0,0.0,0.0,0.0,817000.0,817000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Meta Platforms (META),+2x
@@ -55594,6 +55625,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,FBL,FBL,-453000.0,22.64,-0.0583,127511000.0,0.0,-453000.0,-0.362,-5978000.0,-9766000.0,BALANCED,-27.0491,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Meta Platforms (META),+2x
 2026-12-04,FBL,FBL,0.0,22.49,-0.0066,127511000.0,0.0,0.0,-0.1122,-5978000.0,-9766000.0,BALANCED,-12.8055,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Meta Platforms (META),+2x
 2026-12-07,FBL,FBL,-1214000.0,24.28,0.0797,126297000.0,0.0,-1214000.0,-0.6279,-6730000.0,-16054000.0,BALANCED,-27.6964,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Meta Platforms (META),+2x
+2026-12-08,FBL,FBL,0.0,25.03,0.0306,126297000.0,0.0,0.0,0.0046,-4071000.0,-13880000.0,BALANCED,-9.8846,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Meta Platforms (META),+2x
 2020-12-03,GDXD,ARCX:GDXD,4137000.0,51720.0,0.0,4137000.0,4137000.0,0.0,0.0,4137000.0,4137000.0,BALANCED,12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Gold Miners,-3x
 2020-12-04,GDXD,ARCX:GDXD,0.0,52760.0,0.0204,4137000.0,0.0,0.0,0.0,4137000.0,4137000.0,BALANCED,10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Gold Miners,-3x
 2020-12-07,GDXD,ARCX:GDXD,0.0,47120.0,-0.1069,4137000.0,0.0,0.0,0.0,4137000.0,4137000.0,BALANCED,10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Gold Miners,-3x
@@ -60028,6 +60060,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,GGLL,GGLL,10108000.0,67.39,0.0003,895937000.0,10108000.0,0.0,-0.0054,77455000.0,-21898000.0,BALANCED,15.8647,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Alphabet (GOOGL),+2x
 2026-12-04,GGLL,GGLL,14493000.0,64.41,-0.0441,910430000.0,14493000.0,0.0,0.0684,94962000.0,28699000.0,BALANCED,19.7107,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Alphabet (GOOGL),+2x
 2026-12-07,GGLL,GGLL,14752000.0,65.56,0.0178,925182000.0,14752000.0,0.0,0.0734,109714000.0,60246000.0,BALANCED,21.8355,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Alphabet (GOOGL),+2x
+2026-12-08,GGLL,GGLL,12817000.0,64.09,-0.0225,937999000.0,12817000.0,0.0,0.027,69012000.0,53022000.0,BALANCED,22.6761,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Alphabet (GOOGL),+2x
 2016-01-04,GLL,GLL,0.0,444.0,-0.0422,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Gold,-2x
 2016-01-05,GLL,GLL,0.0,448.28,0.0096,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Gold,-2x
 2016-01-06,GLL,GLL,0.0,436.24,-0.0268,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Gold,-2x
@@ -62754,6 +62787,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,GLL,GLL,0.0,30.15,-0.0497,55991000.0,0.0,0.0,0.275,-12941000.0,-50501000.0,BALANCED,-3.124,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Gold,-2x
 2026-12-04,GLL,GLL,0.0,29.96,-0.0064,55991000.0,0.0,0.0,0.275,-3359000.0,-50501000.0,BALANCED,-3.124,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Gold,-2x
 2026-12-07,GLL,GLL,2994000.0,29.94,-0.0006,58985000.0,2994000.0,0.0,0.9069,-365000.0,-35791000.0,BALANCED,14.6713,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Gold,-2x
+2026-12-08,GLL,GLL,-7437000.0,29.75,-0.0064,51548000.0,0.0,-7437000.0,-1.1761,-1270000.0,-45781000.0,BALANCED,-41.4017,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Gold,-2x
 2026-03-10,GLWG,GLWG,416000.0,16.65,0.0,416000.0,416000.0,0.0,0.0,416000.0,416000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Corning (GLW),+2x
 2026-03-11,GLWG,GLWG,2022000.0,15.55,-0.0661,2438000.0,2022000.0,0.0,0.0,2438000.0,2438000.0,BALANCED,14.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Corning (GLW),+2x
 2026-03-12,GLWG,GLWG,-377000.0,15.08,-0.0306,2061000.0,0.0,-377000.0,0.0,2061000.0,2061000.0,BALANCED,8.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Corning (GLW),+2x
@@ -62943,6 +62977,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,GLWG,GLWG,0.0,6.84,0.0668,180270000.0,0.0,0.0,0.5385,-5392000.0,-25287000.0,BALANCED,3.463,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Corning (GLW),+2x
 2026-12-04,GLWG,GLWG,-1395000.0,6.07,-0.113,178875000.0,0.0,-1395000.0,-0.3457,-3131000.0,-26156000.0,BALANCED,-20.6425,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Corning (GLW),+2x
 2026-12-07,GLWG,GLWG,381000.0,5.44,-0.1038,179256000.0,381000.0,0.0,0.8079,-1014000.0,-19819000.0,BALANCED,12.1964,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Corning (GLW),+2x
+2026-12-08,GLWG,GLWG,0.0,5.41,-0.0051,179256000.0,0.0,0.0,0.5372,-1014000.0,-17513000.0,BALANCED,3.4309,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Corning (GLW),+2x
 2024-01-11,GOOX,GOOX,-1000.0,24.94,0.0,-1000.0,0.0,-1000.0,0.0,-1000.0,-1000.0,BALANCED,-12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Alphabet (GOOGL),+2x
 2024-01-12,GOOX,GOOX,0.0,25.168,0.0091,-1000.0,0.0,0.0,0.0,-1000.0,-1000.0,BALANCED,-10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Alphabet (GOOGL),+2x
 2024-01-16,GOOX,GOOX,0.0,25.057,-0.0044,-1000.0,0.0,0.0,0.0,-1000.0,-1000.0,BALANCED,-10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Alphabet (GOOGL),+2x
@@ -65439,6 +65474,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,HIBL,HIBL,0.0,69.35,0.0568,-66406000.0,0.0,0.0,-0.1312,9930000.0,15387000.0,BALANCED,6.721,"2. Technology, Semiconductor & Thematic (Bull)",S&P 500 High Beta,+3x
 2026-12-04,HIBL,HIBL,0.0,61.64,-0.1111,-66406000.0,0.0,0.0,-0.1688,9930000.0,15387000.0,BALANCED,5.7794,"2. Technology, Semiconductor & Thematic (Bull)",S&P 500 High Beta,+3x
 2026-12-07,HIBL,HIBL,-5576000.0,55.76,-0.0954,-71982000.0,0.0,-5576000.0,-1.5313,4354000.0,9811000.0,DISTRIBUTION,-30.283,"2. Technology, Semiconductor & Thematic (Bull)",S&P 500 High Beta,+3x
+2026-12-08,HIBL,HIBL,0.0,56.25,0.0086,-71982000.0,0.0,0.0,-0.0426,986000.0,9811000.0,BALANCED,8.9358,"2. Technology, Semiconductor & Thematic (Bull)",S&P 500 High Beta,+3x
 2025-03-21,HOOG,HOOG,386000.0,15.45,0.0,386000.0,386000.0,0.0,0.0,386000.0,386000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Robinhood (HOOD),+2x
 2025-03-24,HOOG,HOOG,0.0,18.24,0.1799,386000.0,0.0,0.0,0.0,386000.0,386000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Robinhood (HOOD),+2x
 2025-03-25,HOOG,HOOG,0.0,18.07,-0.0091,386000.0,0.0,0.0,0.0,386000.0,386000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Robinhood (HOOD),+2x
@@ -65870,6 +65906,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,HOOG,HOOG,0.0,12.13,-0.0593,84472000.0,0.0,0.0,-0.297,197000.0,7552000.0,BALANCED,2.5747,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Robinhood (HOOD),+2x
 2026-12-04,HOOG,HOOG,0.0,10.75,-0.1142,84472000.0,0.0,0.0,-0.2409,-645000.0,7552000.0,BALANCED,-16.0221,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Robinhood (HOOD),+2x
 2026-12-07,HOOG,HOOG,0.0,10.75,0.0004,84472000.0,0.0,0.0,-0.2616,-645000.0,6303000.0,BALANCED,-16.5408,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Robinhood (HOOD),+2x
+2026-12-08,HOOG,HOOG,0.0,10.83,0.008,84472000.0,0.0,0.0,-0.2616,-645000.0,6303000.0,BALANCED,-16.5408,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Robinhood (HOOD),+2x
 2024-01-10,IBIT,XNMS:IBIT,10450000.0,26.12,0.0,10450000.0,10450000.0,0.0,0.0,10450000.0,10450000.0,BALANCED,12.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Bitcoin (Spot),1x
 2024-01-11,IBIT,XNMS:IBIT,0.0,26.59,0.0177,10450000.0,0.0,0.0,0.0,10450000.0,10450000.0,BALANCED,10.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Bitcoin (Spot),1x
 2024-01-12,IBIT,XNMS:IBIT,104737000.0,24.94,-0.0621,115187000.0,104737000.0,0.0,0.0,115187000.0,115187000.0,BALANCED,12.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Bitcoin (Spot),1x
@@ -66599,6 +66636,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,IBIT,XNMS:IBIT,193664000.0,29.52,-0.1256,61351275000.0,193664000.0,0.0,1.7184,-1272990000.0,-4875567000.0,ACCUMULATION,34.9608,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Bitcoin (Spot),1x
 2026-12-04,IBIT,XNMS:IBIT,-388631000.0,27.29,-0.0756,60962644000.0,0.0,-388631000.0,-0.9245,-1333095000.0,-5073182000.0,BALANCED,-35.1132,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Bitcoin (Spot),1x
 2026-12-07,IBIT,XNMS:IBIT,-521560000.0,26.94,-0.0129,60441084000.0,0.0,-521560000.0,-1.4697,-1536660000.0,-5490133000.0,BALANCED,-50.7414,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Bitcoin (Spot),1x
+2026-12-08,IBIT,XNMS:IBIT,-119689000.0,26.96,0.0006,60321395000.0,0.0,-119689000.0,0.4131,-1229195000.0,-5212125000.0,BALANCED,-5.6726,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Bitcoin (Spot),1x
 2016-01-04,INDL,INDL,-1887000.0,50.32,-0.0598,-1887000.0,0.0,-1887000.0,0.0,-1887000.0,-1887000.0,BALANCED,-12.0,8. International / Country (Bull),India,+2x
 2016-01-05,INDL,INDL,0.0,52.04,0.0342,-1887000.0,0.0,0.0,0.0,-1887000.0,-1887000.0,BALANCED,-10.0,8. International / Country (Bull),India,+2x
 2016-01-06,INDL,INDL,-1243000.0,49.72,-0.0444,-3130000.0,0.0,-1243000.0,0.0,-3130000.0,-3130000.0,BALANCED,-12.0,8. International / Country (Bull),India,+2x
@@ -69321,6 +69359,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,INDL,INDL,0.0,49.29,-0.0108,-143922000.0,0.0,0.0,0.3053,0.0,-7239000.0,BALANCED,7.6315,8. International / Country (Bull),India,+2x
 2026-12-04,INDL,INDL,-2470000.0,49.4,0.0022,-146392000.0,0.0,-2470000.0,-1.8963,-2470000.0,-9709000.0,DISTRIBUTION,-59.4063,8. International / Country (Bull),India,+2x
 2026-12-07,INDL,INDL,0.0,50.13,0.0147,-146392000.0,0.0,0.0,0.3607,-2470000.0,-9709000.0,BALANCED,-0.982,8. International / Country (Bull),India,+2x
+2026-12-08,INDL,INDL,0.0,50.59,0.0093,-146392000.0,0.0,0.0,0.3607,-2470000.0,-9709000.0,BALANCED,-0.982,8. International / Country (Bull),India,+2x
 2025-02-13,INTW,INTW,859000.0,3.58,0.0,859000.0,859000.0,0.0,0.0,859000.0,859000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Intel (INTC),+2x
 2025-02-14,INTW,INTW,5423000.0,3.3888,-0.0532,6282000.0,5423000.0,0.0,0.0,6282000.0,6282000.0,BALANCED,14.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Intel (INTC),+2x
 2025-02-18,INTW,INTW,1435000.0,4.4838,0.3229,7717000.0,1435000.0,0.0,0.0,7717000.0,7717000.0,BALANCED,16.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Intel (INTC),+2x
@@ -69778,6 +69817,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,INTW,INTW,11138000.0,6.29,0.0842,287654000.0,11138000.0,0.0,0.3775,-9449000.0,-48553000.0,BALANCED,1.4365,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Intel (INTC),+2x
 2026-12-04,INTW,INTW,3496000.0,5.38,-0.1452,291150000.0,3496000.0,0.0,-0.0066,-1118000.0,-34210000.0,BALANCED,-6.1651,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Intel (INTC),+2x
 2026-12-07,INTW,INTW,-2376000.0,4.85,-0.0986,288774000.0,0.0,-2376000.0,-0.294,9627000.0,-33725000.0,BALANCED,0.6509,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Intel (INTC),+2x
+2026-12-08,INTW,INTW,815000.0,4.8,-0.0108,289589000.0,815000.0,0.0,-0.137,11622000.0,-24402000.0,BALANCED,8.5739,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Intel (INTC),+2x
 2025-10-23,IREX,IREX,289000.0,1039.32,0.0,289000.0,289000.0,0.0,0.0,289000.0,289000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",IREN (IREN),+2x
 2025-10-24,IREX,IREX,0.0,1301.04,0.2517,289000.0,0.0,0.0,0.0,289000.0,289000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",IREN (IREN),+2x
 2025-10-27,IREX,IREX,5967000.0,1385.64,0.0651,6256000.0,5967000.0,0.0,0.0,6256000.0,6256000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",IREN (IREN),+2x
@@ -72791,6 +72831,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,JNUG,JNUG,0.0,101.09,0.0378,865587000.0,0.0,0.0,-0.4317,4678000.0,23127000.0,BALANCED,-0.7927,"6. Commodities, Energy & Volatility (Bull)",Junior Gold Miners,+2x
 2026-12-04,JNUG,JNUG,5248000.0,104.95,0.0382,870835000.0,5248000.0,0.0,0.5913,9926000.0,28375000.0,BALANCED,26.7832,"6. Commodities, Energy & Volatility (Bull)",Junior Gold Miners,+2x
 2026-12-07,JNUG,JNUG,-5225000.0,104.51,-0.0042,865610000.0,0.0,-5225000.0,-1.4046,4701000.0,23150000.0,BALANCED,-27.1152,"6. Commodities, Energy & Volatility (Bull)",Junior Gold Miners,+2x
+2026-12-08,JNUG,JNUG,0.0,102.39,-0.0203,865610000.0,0.0,0.0,-0.3819,23000.0,23150000.0,BALANCED,0.4532,"6. Commodities, Energy & Volatility (Bull)",Junior Gold Miners,+2x
 2016-01-04,KORU,KORU,0.0,10.44,-0.0702,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,8. International / Country (Bull),South Korea,+3x
 2016-01-05,KORU,KORU,0.0,10.575,0.0129,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,8. International / Country (Bull),South Korea,+3x
 2016-01-06,KORU,KORU,0.0,9.945,-0.0598,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,8. International / Country (Bull),South Korea,+3x
@@ -75521,6 +75562,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,KORU,KORU,-34977000.0,8.86,0.1386,931092000.0,0.0,-34977000.0,-0.8152,-86363000.0,82359000.0,BALANCED,-38.3794,8. International / Country (Bull),South Korea,+3x
 2026-12-04,KORU,KORU,-35428000.0,7.62,-0.1396,895664000.0,0.0,-35428000.0,-0.8009,-133635000.0,16435000.0,BALANCED,-40.0216,8. International / Country (Bull),South Korea,+3x
 2026-12-07,KORU,KORU,-1051000.0,7.01,-0.0805,894613000.0,0.0,-1051000.0,0.0421,-114355000.0,-154720000.0,BALANCED,-20.9465,8. International / Country (Bull),South Korea,+3x
+2026-12-08,KORU,KORU,13226000.0,7.35,0.0488,907839000.0,13226000.0,0.0,0.3772,-68340000.0,-163142000.0,BALANCED,1.4301,8. International / Country (Bull),South Korea,+3x
 2016-01-04,LABU,LABU,0.0,1518.4,-0.1027,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"2. Technology, Semiconductor & Thematic (Bull)",S&P Biotech,+3x
 2016-01-05,LABU,LABU,1847000.0,1477.6,-0.0268,1847000.0,1847000.0,0.0,0.0,1847000.0,1847000.0,BALANCED,12.0,"2. Technology, Semiconductor & Thematic (Bull)",S&P Biotech,+3x
 2016-01-06,LABU,LABU,6442000.0,1288.8,-0.1282,8289000.0,6442000.0,0.0,0.0,8289000.0,8289000.0,BALANCED,14.0,"2. Technology, Semiconductor & Thematic (Bull)",S&P Biotech,+3x
@@ -78248,6 +78290,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,LABU,LABU,-27225000.0,272.25,0.0064,619327000.0,0.0,-27225000.0,-2.4889,-52013000.0,-52291000.0,DISTRIBUTION,-74.2225,"2. Technology, Semiconductor & Thematic (Bull)",S&P Biotech,+3x
 2026-12-04,LABU,LABU,0.0,271.93,-0.0012,619327000.0,0.0,0.0,0.3064,-39844000.0,-41068000.0,BALANCED,-2.3401,"2. Technology, Semiconductor & Thematic (Bull)",S&P Biotech,+3x
 2026-12-07,LABU,LABU,0.0,257.28,-0.0538,619327000.0,0.0,0.0,0.2706,-27225000.0,-53295000.0,BALANCED,-3.2349,"2. Technology, Semiconductor & Thematic (Bull)",S&P Biotech,+3x
+2026-12-08,LABU,LABU,0.0,238.31,-0.0738,619327000.0,0.0,0.0,0.2706,-27225000.0,-41507000.0,BALANCED,-3.2349,"2. Technology, Semiconductor & Thematic (Bull)",S&P Biotech,+3x
 2025-08-12,LABX,LABX,285000.0,14.25,0.0,285000.0,285000.0,0.0,0.0,285000.0,285000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Astera Labs (ALAB),+2x
 2025-08-13,LABX,LABX,435000.0,14.49,0.0169,720000.0,435000.0,0.0,0.0,720000.0,720000.0,BALANCED,14.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Astera Labs (ALAB),+2x
 2025-08-14,LABX,LABX,3932000.0,14.045,-0.0308,4652000.0,3932000.0,0.0,0.0,4652000.0,4652000.0,BALANCED,16.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Astera Labs (ALAB),+2x
@@ -79384,6 +79427,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,LLYX,LLYX,337000.0,33.74,-0.0281,-31406000.0,337000.0,0.0,0.0334,312000.0,3330000.0,BALANCED,12.8348,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Eli Lilly (LLY),+2x
 2026-12-04,LLYX,LLYX,-706000.0,35.32,0.0467,-32112000.0,0.0,-706000.0,0.0619,-1410000.0,1967000.0,BALANCED,-10.4527,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Eli Lilly (LLY),+2x
 2026-12-07,LLYX,LLYX,-2132000.0,35.53,0.0061,-34244000.0,0.0,-2132000.0,-0.0143,-3542000.0,-165000.0,BALANCED,-14.3563,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Eli Lilly (LLY),+2x
+2026-12-08,LLYX,LLYX,0.0,35.3,-0.0065,-34244000.0,0.0,0.0,0.0244,-3542000.0,536000.0,BALANCED,-9.3907,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Eli Lilly (LLY),+2x
 2025-08-20,LRCU,LRCU,251000.0,8.37,0.0,251000.0,251000.0,0.0,0.0,251000.0,251000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Lam Research (LRCX),+2x
 2025-08-21,LRCU,LRCU,0.0,8.2433,-0.0152,251000.0,0.0,0.0,0.0,251000.0,251000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Lam Research (LRCX),+2x
 2025-08-22,LRCU,LRCU,256000.0,8.52,0.0337,507000.0,256000.0,0.0,0.0,507000.0,507000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Lam Research (LRCX),+2x
@@ -79989,6 +80033,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,LULG,LULG,0.0,4.09,-0.0153,13660000.0,0.0,0.0,0.2072,1607000.0,-375000.0,BALANCED,15.1789,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Lululemon (LULU),+2x
 2026-12-04,LULG,LULG,0.0,4.04,-0.0124,13660000.0,0.0,0.0,0.2246,1788000.0,46000.0,BALANCED,15.616,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Lululemon (LULU),+2x
 2026-12-07,LULG,LULG,0.0,3.59,-0.1111,13660000.0,0.0,0.0,0.1713,1788000.0,800000.0,BALANCED,14.2832,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Lululemon (LULU),+2x
+2026-12-08,LULG,LULG,0.0,3.53,-0.0165,13660000.0,0.0,0.0,0.1713,1788000.0,1176000.0,BALANCED,14.2832,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Lululemon (LULU),+2x
 2023-04-11,MAGS,BATS:MAGS,1466000.0,24.44,0.0,1466000.0,1466000.0,0.0,0.0,1466000.0,1466000.0,BALANCED,12.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Magnificent Seven Index,1x
 2023-04-12,MAGS,BATS:MAGS,0.0,24.3,-0.0058,1466000.0,0.0,0.0,0.0,1466000.0,1466000.0,BALANCED,10.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Magnificent Seven Index,1x
 2023-04-13,MAGS,BATS:MAGS,0.0,25.07,0.0319,1466000.0,0.0,0.0,0.0,1466000.0,1466000.0,BALANCED,10.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Magnificent Seven Index,1x
@@ -80905,6 +80950,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,MAGS,BATS:MAGS,29522000.0,67.1,-0.0114,4184134000.0,29522000.0,0.0,0.6048,197639000.0,83193000.0,BALANCED,37.121,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Magnificent Seven Index,1x
 2026-12-04,MAGS,BATS:MAGS,-15040000.0,65.39,-0.0254,4169094000.0,0.0,-15040000.0,-0.0234,181933000.0,-21475000.0,BALANCED,7.4148,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Magnificent Seven Index,1x
 2026-12-07,MAGS,BATS:MAGS,-106475000.0,64.53,-0.0132,4062619000.0,0.0,-106475000.0,-1.3532,40950000.0,-121878000.0,BALANCED,-27.8295,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Magnificent Seven Index,1x
+2026-12-08,MAGS,BATS:MAGS,-119146000.0,65.11,0.0089,3943473000.0,0.0,-119146000.0,-1.4455,-164987000.0,-49645000.0,BALANCED,-52.1386,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",Magnificent Seven Index,1x
 2024-03-01,MAGX,MAGX,262000.0,26.2,0.0,262000.0,262000.0,0.0,0.0,262000.0,262000.0,BALANCED,12.0,"2. Technology, Semiconductor & Thematic (Bull)",Magnificent Seven,+2x
 2024-03-04,MAGX,MAGX,0.0,25.74,-0.0176,262000.0,0.0,0.0,0.0,262000.0,262000.0,BALANCED,10.0,"2. Technology, Semiconductor & Thematic (Bull)",Magnificent Seven,+2x
 2024-03-05,MAGX,MAGX,746000.0,24.87,-0.0336,1008000.0,746000.0,0.0,0.0,1008000.0,1008000.0,BALANCED,12.0,"2. Technology, Semiconductor & Thematic (Bull)",Magnificent Seven,+2x
@@ -81600,6 +81646,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,MAGX,MAGX,0.0,52.13,-0.0243,33134000.0,0.0,0.0,0.0716,0.0,-496000.0,BALANCED,1.7893,"2. Technology, Semiconductor & Thematic (Bull)",Magnificent Seven,+2x
 2026-12-04,MAGX,MAGX,0.0,49.53,-0.0499,33134000.0,0.0,0.0,0.0716,0.0,1611000.0,BALANCED,1.7893,"2. Technology, Semiconductor & Thematic (Bull)",Magnificent Seven,+2x
 2026-12-07,MAGX,MAGX,0.0,48.16,-0.0276,33134000.0,0.0,0.0,0.0716,0.0,0.0,BALANCED,1.7893,"2. Technology, Semiconductor & Thematic (Bull)",Magnificent Seven,+2x
+2026-12-08,MAGX,MAGX,0.0,48.99,0.0172,33134000.0,0.0,0.0,0.0716,0.0,0.0,BALANCED,1.7893,"2. Technology, Semiconductor & Thematic (Bull)",Magnificent Seven,+2x
 2024-06-06,METU,XNMS:METU,-1000.0,26.739,0.0,-1000.0,0.0,-1000.0,0.0,-1000.0,-1000.0,BALANCED,-12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Meta Platforms (META),+2x
 2024-06-07,METU,XNMS:METU,-1000.0,26.639,-0.0037,-2000.0,0.0,-1000.0,0.0,-2000.0,-2000.0,BALANCED,-14.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Meta Platforms (META),+2x
 2024-06-10,METU,XNMS:METU,-6000.0,27.62,0.0368,-8000.0,0.0,-6000.0,0.0,-8000.0,-8000.0,BALANCED,-16.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Meta Platforms (META),+2x
@@ -82229,6 +82276,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,METU,XNMS:METU,-3269000.0,21.8,-0.0584,-7339000.0,0.0,-3269000.0,-0.396,20431000.0,-9255000.0,BALANCED,-1.8995,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Meta Platforms (META),+2x
 2026-12-04,METU,XNMS:METU,4330000.0,21.65,-0.0066,-3009000.0,4330000.0,0.0,0.4613,24761000.0,-4925000.0,BALANCED,23.5318,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Meta Platforms (META),+2x
 2026-12-07,METU,XNMS:METU,0.0,23.37,0.0793,-3009000.0,0.0,0.0,0.0013,24761000.0,313000.0,BALANCED,10.0314,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Meta Platforms (META),+2x
+2026-12-08,METU,XNMS:METU,-3613000.0,24.08,0.0306,-6622000.0,0.0,-3613000.0,-0.3607,25803000.0,1937000.0,BALANCED,-1.0163,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Meta Platforms (META),+2x
 2020-01-02,MEXX,MEXX,-5000.0,29.808,0.0,-5000.0,0.0,-5000.0,0.0,-5000.0,-5000.0,BALANCED,-12.0,8. International / Country (Bull),Mexico,+3x
 2020-01-03,MEXX,MEXX,0.0,28.992,-0.0274,-5000.0,0.0,0.0,0.0,-5000.0,-5000.0,BALANCED,-10.0,8. International / Country (Bull),Mexico,+3x
 2020-01-06,MEXX,MEXX,0.0,29.472,0.0166,-5000.0,0.0,0.0,0.0,-5000.0,-5000.0,BALANCED,-10.0,8. International / Country (Bull),Mexico,+3x
@@ -83972,6 +84020,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,MEXX,MEXX,0.0,23.87,-0.0484,-4479000.0,0.0,0.0,-0.0094,1232000.0,88000.0,BALANCED,9.7651,8. International / Country (Bull),Mexico,+3x
 2026-12-04,MEXX,MEXX,0.0,23.45,-0.0172,-4479000.0,0.0,0.0,-0.0094,0.0,88000.0,BALANCED,-0.2349,8. International / Country (Bull),Mexico,+3x
 2026-12-07,MEXX,MEXX,-1145000.0,22.9,-0.0234,-5624000.0,0.0,-1145000.0,-2.9513,-1145000.0,-1057000.0,DISTRIBUTION,-85.7837,8. International / Country (Bull),Mexico,+3x
+2026-12-08,MEXX,MEXX,0.0,22.82,-0.0036,-5624000.0,0.0,0.0,0.0937,-1145000.0,-1057000.0,BALANCED,-7.6575,8. International / Country (Bull),Mexico,+3x
 2020-01-02,MIDU,MIDU,0.0,49.52,0.0,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,1. Broad Market Equity Index (Bull),S&P MidCap 400,+3x
 2020-01-03,MIDU,MIDU,0.0,48.73,-0.016,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,1. Broad Market Equity Index (Bull),S&P MidCap 400,+3x
 2020-01-06,MIDU,MIDU,-3000.0,48.72,-0.0002,-3000.0,0.0,-3000.0,0.0,-3000.0,-3000.0,BALANCED,-12.0,1. Broad Market Equity Index (Bull),S&P MidCap 400,+3x
@@ -85715,6 +85764,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,MIDU,MIDU,0.0,61.88,0.0235,5848000.0,0.0,0.0,-0.1247,2927000.0,3295000.0,BALANCED,6.8826,1. Broad Market Equity Index (Bull),S&P MidCap 400,+3x
 2026-12-04,MIDU,MIDU,-3057000.0,61.14,-0.0119,2791000.0,0.0,-3057000.0,-2.9085,-3057000.0,238000.0,DISTRIBUTION,-84.7116,1. Broad Market Equity Index (Bull),S&P MidCap 400,+3x
 2026-12-07,MIDU,MIDU,2911000.0,58.22,-0.0477,5702000.0,2911000.0,0.0,2.3789,-146000.0,3149000.0,ACCUMULATION,51.4721,1. Broad Market Equity Index (Bull),S&P MidCap 400,+3x
+2026-12-08,MIDU,MIDU,0.0,58.16,-0.0011,5702000.0,0.0,0.0,-0.089,-146000.0,3149000.0,BALANCED,-12.2247,1. Broad Market Equity Index (Bull),S&P MidCap 400,+3x
 2024-03-18,MSFL,MSFL,753000.0,25.11,0.0,753000.0,753000.0,0.0,0.0,753000.0,753000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Microsoft (MSFT),+2x
 2024-03-19,MSFL,MSFL,0.0,25.59,0.0193,753000.0,0.0,0.0,0.0,753000.0,753000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Microsoft (MSFT),+2x
 2024-03-20,MSFL,MSFL,0.0,26.04,0.0177,753000.0,0.0,0.0,0.0,753000.0,753000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Microsoft (MSFT),+2x
@@ -86400,6 +86450,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,MSFL,MSFL,0.0,21.16,-0.0398,22917000.0,0.0,0.0,0.0067,-2003000.0,-6177000.0,BALANCED,-9.8314,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Microsoft (MSFT),+2x
 2026-12-04,MSFL,MSFL,392000.0,19.59,-0.074,23309000.0,392000.0,0.0,0.0158,-1611000.0,-5510000.0,BALANCED,-7.6043,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Microsoft (MSFT),+2x
 2026-12-07,MSFL,MSFL,0.0,20.33,0.0378,23309000.0,0.0,0.0,0.1146,-1150000.0,-5220000.0,BALANCED,-7.1356,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Microsoft (MSFT),+2x
+2026-12-08,MSFL,MSFL,0.0,21.95,0.0795,23309000.0,0.0,0.0,0.008,-1150000.0,-4665000.0,BALANCED,-9.8,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Microsoft (MSFT),+2x
 2022-09-07,MSFU,XNMS:MSFU,1000.0,25.713,0.0,1000.0,1000.0,0.0,0.0,1000.0,1000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Microsoft (MSFT),+2x
 2022-09-08,MSFU,XNMS:MSFU,0.0,25.71,-0.0001,1000.0,0.0,0.0,0.0,1000.0,1000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Microsoft (MSFT),+2x
 2022-09-09,MSFU,XNMS:MSFU,2000.0,26.688,0.038,3000.0,2000.0,0.0,0.0,3000.0,3000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Microsoft (MSFT),+2x
@@ -87468,6 +87519,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,MSFU,XNMS:MSFU,14252000.0,31.67,-0.0399,-191365000.0,14252000.0,0.0,2.0015,15556000.0,-69003000.0,ACCUMULATION,64.0365,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Microsoft (MSFT),+2x
 2026-12-04,MSFU,XNMS:MSFU,10264000.0,29.33,-0.0741,-181101000.0,10264000.0,0.0,1.4531,31121000.0,-20567000.0,BALANCED,52.3263,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Microsoft (MSFT),+2x
 2026-12-07,MSFU,XNMS:MSFU,9891000.0,30.43,0.0378,-171210000.0,9891000.0,0.0,1.3229,41012000.0,-1971000.0,BALANCED,51.0728,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Microsoft (MSFT),+2x
+2026-12-08,MSFU,XNMS:MSFU,0.0,32.86,0.0796,-171210000.0,0.0,0.0,0.2936,42654000.0,-931000.0,BALANCED,17.3389,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Microsoft (MSFT),+2x
 2022-08-25,MSOX,MSOX,1616000.0,646.4,0.0,1616000.0,1616000.0,0.0,0.0,1616000.0,1616000.0,BALANCED,12.0,"2. Technology, Semiconductor & Thematic (Bull)",U.S. Cannabis,+2x
 2022-08-26,MSOX,MSOX,0.0,616.6,-0.0462,1616000.0,0.0,0.0,0.0,1616000.0,1616000.0,BALANCED,10.0,"2. Technology, Semiconductor & Thematic (Bull)",U.S. Cannabis,+2x
 2022-08-29,MSOX,MSOX,0.0,671.8,0.0895,1616000.0,0.0,0.0,0.0,1616000.0,1616000.0,BALANCED,10.0,"2. Technology, Semiconductor & Thematic (Bull)",U.S. Cannabis,+2x
@@ -88533,6 +88585,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,MSOX,MSOX,1100000.0,1.41,-0.0336,224942000.0,1100000.0,0.0,3.0352,1100000.0,2185000.0,ACCUMULATION,87.8792,"2. Technology, Semiconductor & Thematic (Bull)",U.S. Cannabis,+2x
 2026-12-04,MSOX,MSOX,4752000.0,1.31,-0.0716,229694000.0,4752000.0,0.0,4.9462,5852000.0,6937000.0,ACCUMULATION,100.0,"2. Technology, Semiconductor & Thematic (Bull)",U.S. Cannabis,+2x
 2026-12-07,MSOX,MSOX,0.0,1.26,-0.0359,229694000.0,0.0,0.0,-0.3051,5852000.0,6937000.0,BALANCED,2.3723,"2. Technology, Semiconductor & Thematic (Bull)",U.S. Cannabis,+2x
+2026-12-08,MSOX,MSOX,0.0,1.25,-0.0127,229694000.0,0.0,0.0,-0.3051,5852000.0,6937000.0,BALANCED,2.3723,"2. Technology, Semiconductor & Thematic (Bull)",U.S. Cannabis,+2x
 2024-09-18,MSTU,BATS:MSTU,255000.0,255.0,0.0,255000.0,255000.0,0.0,0.0,255000.0,255000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",MicroStrategy (MSTR),+2x
 2024-09-19,MSTU,BATS:MSTU,22868000.0,300.9,0.18,23123000.0,22868000.0,0.0,0.0,23123000.0,23123000.0,BALANCED,14.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",MicroStrategy (MSTR),+2x
 2024-09-20,MSTU,BATS:MSTU,0.0,301.2,0.001,23123000.0,0.0,0.0,0.0,23123000.0,23123000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",MicroStrategy (MSTR),+2x
@@ -89672,6 +89725,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,MSTX,MSTX,-9475000.0,3.18,-0.3108,258429000.0,0.0,-9475000.0,-0.7992,-4808000.0,-2855000.0,BALANCED,-31.981,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",MicroStrategy (MSTR),+2x
 2026-12-04,MSTX,MSTX,4649000.0,2.58,-0.1877,263078000.0,4649000.0,0.0,0.3487,3052000.0,8717000.0,BALANCED,20.7181,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",MicroStrategy (MSTR),+2x
 2026-12-07,MSTX,MSTX,7375000.0,2.63,0.0198,270453000.0,7375000.0,0.0,0.5461,16933000.0,33256000.0,BALANCED,27.6524,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",MicroStrategy (MSTR),+2x
+2026-12-08,MSTX,MSTX,2422000.0,2.58,-0.0216,272875000.0,2422000.0,0.0,0.0837,18304000.0,34893000.0,BALANCED,18.0932,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",MicroStrategy (MSTR),+2x
 2024-09-18,MSTZ,BATS:MSTZ,245000.0,489.0,0.0,245000.0,245000.0,0.0,0.0,245000.0,245000.0,BALANCED,12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),MicroStrategy (Bitcoin Pullback Hedge),-2x
 2024-09-19,MSTZ,BATS:MSTZ,0.0,400.8,-0.1805,245000.0,0.0,0.0,0.0,245000.0,245000.0,BALANCED,10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),MicroStrategy (Bitcoin Pullback Hedge),-2x
 2024-09-20,MSTZ,BATS:MSTZ,0.0,400.2,-0.0015,245000.0,0.0,0.0,0.0,245000.0,245000.0,BALANCED,10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),MicroStrategy (Bitcoin Pullback Hedge),-2x
@@ -90751,6 +90805,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,MULL,MULL,-38799000.0,10.26,0.1148,-79763000.0,0.0,-38799000.0,-1.2797,-68481000.0,-40623000.0,BALANCED,-45.9923,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Micron Technology (MU),+2x
 2026-12-04,MULL,MULL,-4477000.0,9.33,-0.0913,-84240000.0,0.0,-4477000.0,-0.0912,-65894000.0,-58211000.0,BALANCED,-18.2812,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Micron Technology (MU),+2x
 2026-12-07,MULL,MULL,-484000.0,8.07,-0.1352,-84724000.0,0.0,-484000.0,0.0317,-56495000.0,-120780000.0,BALANCED,-17.2086,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Micron Technology (MU),+2x
+2026-12-08,MULL,MULL,75198000.0,7.75,-0.0389,-9526000.0,75198000.0,0.0,2.4443,409000.0,-24667000.0,ACCUMULATION,73.1078,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Micron Technology (MU),+2x
 2024-10-10,MUU,MUU,11000.0,1.3486,0.0,11000.0,11000.0,0.0,0.0,11000.0,11000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Micron Technology,+2x
 2024-10-11,MUU,MUU,-0.0,1.3794,0.0228,11000.0,-0.0,-0.0,0.0,11000.0,11000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Micron Technology,+2x
 2024-10-14,MUU,MUU,-6000.0,1.414,0.0251,5000.0,0.0,-6000.0,0.0,5000.0,5000.0,BALANCED,8.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Micron Technology,+2x
@@ -91691,6 +91746,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,MVLL,MVLL,-15248000.0,10.23,0.0975,74933000.0,0.0,-15248000.0,-0.2212,-5269000.0,-5865000.0,BALANCED,-19.5295,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Marvell Technology (MRVL),+2x
 2026-12-04,MVLL,MVLL,-7027000.0,9.01,-0.1196,67906000.0,0.0,-7027000.0,-0.1078,-9402000.0,-7324000.0,BALANCED,-18.6955,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Marvell Technology (MRVL),+2x
 2026-12-07,MVLL,MVLL,-4697000.0,8.39,-0.069,63209000.0,0.0,-4697000.0,0.0655,-12106000.0,-24222000.0,BALANCED,-16.3627,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Marvell Technology (MRVL),+2x
+2026-12-08,MVLL,MVLL,20977000.0,8.39,0.0004,84186000.0,20977000.0,0.0,1.5486,-11310000.0,-4069000.0,ACCUMULATION,30.7148,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Marvell Technology (MRVL),+2x
 2016-01-04,NAIL,NAIL,0.0,25.54,-0.0912,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"2. Technology, Semiconductor & Thematic (Bull)",Homebuilders,+3x
 2016-01-05,NAIL,NAIL,0.0,25.71,0.0067,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"2. Technology, Semiconductor & Thematic (Bull)",Homebuilders,+3x
 2016-01-06,NAIL,NAIL,0.0,23.95,-0.0685,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"2. Technology, Semiconductor & Thematic (Bull)",Homebuilders,+3x
@@ -94413,6 +94469,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,NAIL,NAIL,-3314000.0,33.14,0.0014,153070000.0,0.0,-3314000.0,0.2938,-20301000.0,-62399000.0,BALANCED,-4.654,"2. Technology, Semiconductor & Thematic (Bull)",Homebuilders,+3x
 2026-12-04,NAIL,NAIL,1693000.0,33.86,0.0215,154763000.0,1693000.0,0.0,0.6304,-1621000.0,-33640000.0,BALANCED,7.7608,"2. Technology, Semiconductor & Thematic (Bull)",Homebuilders,+3x
 2026-12-07,NAIL,NAIL,-1628000.0,32.56,-0.0382,153135000.0,0.0,-1628000.0,0.3368,-3249000.0,-35268000.0,BALANCED,-3.5791,"2. Technology, Semiconductor & Thematic (Bull)",Homebuilders,+3x
+2026-12-08,NAIL,NAIL,0.0,30.66,-0.0586,153135000.0,0.0,0.0,0.4654,-3249000.0,-35268000.0,BALANCED,1.6351,"2. Technology, Semiconductor & Thematic (Bull)",Homebuilders,+3x
 2025-09-10,NEBX,NEBX,1654000.0,15.7567,0.0,1654000.0,1654000.0,0.0,0.0,1654000.0,1654000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Nebius Group (NBIS),+2x
 2025-09-11,NEBX,NEBX,9674000.0,14.3333,-0.0903,11328000.0,9674000.0,0.0,0.0,11328000.0,11328000.0,BALANCED,14.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Nebius Group (NBIS),+2x
 2025-09-12,NEBX,NEBX,5306000.0,14.15,-0.0127,16634000.0,5306000.0,0.0,0.0,16634000.0,16634000.0,BALANCED,16.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Nebius Group (NBIS),+2x
@@ -95277,6 +95334,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,NFXL,NFXL,3929000.0,9.82,-0.0143,-15989000.0,3929000.0,0.0,1.5949,6591000.0,-9767000.0,ACCUMULATION,53.8731,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Netflix,+2x
 2026-12-04,NFXL,NFXL,5764000.0,9.22,-0.0611,-10225000.0,5764000.0,0.0,2.0828,14654000.0,-85000.0,ACCUMULATION,68.0704,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Netflix,+2x
 2026-12-07,NFXL,NFXL,4531000.0,9.54,0.0343,-5694000.0,4531000.0,0.0,1.4996,19185000.0,5584000.0,BALANCED,55.4903,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Netflix,+2x
+2026-12-08,NFXL,NFXL,485000.0,9.69,0.0159,-5209000.0,485000.0,0.0,0.0376,20438000.0,6069000.0,BALANCED,20.9391,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Netflix,+2x
 2025-07-16,NOWL,NOWL,757000.0,25.25,0.0,757000.0,757000.0,0.0,0.0,757000.0,757000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ServiceNow (NOW),+2x
 2025-07-17,NOWL,NOWL,0.0,24.83,-0.0164,757000.0,0.0,0.0,0.0,757000.0,757000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ServiceNow (NOW),+2x
 2025-07-18,NOWL,NOWL,0.0,25.03,0.0079,757000.0,0.0,0.0,0.0,757000.0,757000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ServiceNow (NOW),+2x
@@ -95630,6 +95688,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,NOWL,NOWL,903000.0,2.44,-0.0515,23591000.0,903000.0,0.0,0.0137,-2466000.0,-38923000.0,BALANCED,-7.6563,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ServiceNow (NOW),+2x
 2026-12-04,NOWL,NOWL,-1781000.0,2.25,-0.0764,21810000.0,0.0,-1781000.0,-0.0369,-4247000.0,-33110000.0,BALANCED,-12.9236,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ServiceNow (NOW),+2x
 2026-12-07,NOWL,NOWL,440000.0,2.2,-0.0239,22250000.0,440000.0,0.0,0.0006,-1507000.0,-19288000.0,BALANCED,-7.9853,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ServiceNow (NOW),+2x
+2026-12-08,NOWL,NOWL,-890000.0,2.34,0.0638,21360000.0,0.0,-890000.0,0.1578,-1328000.0,-17206000.0,BALANCED,-8.0548,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",ServiceNow (NOW),+2x
 2016-01-04,NUGT,ARCX:NUGT,0.0,105.72,0.0852,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"6. Commodities, Energy & Volatility (Bull)",Gold Miners,+2x
 2016-01-05,NUGT,ARCX:NUGT,-3880000.0,103.48,-0.0214,-3880000.0,0.0,-3880000.0,0.0,-3880000.0,-3880000.0,BALANCED,-12.0,"6. Commodities, Energy & Volatility (Bull)",Gold Miners,+2x
 2016-01-06,NUGT,ARCX:NUGT,-4079000.0,108.76,0.0513,-7959000.0,0.0,-4079000.0,0.0,-7959000.0,-7959000.0,BALANCED,-14.0,"6. Commodities, Energy & Volatility (Bull)",Gold Miners,+2x
@@ -98352,6 +98411,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,NUGT,ARCX:NUGT,-5900000.0,118.0,0.0373,-1245857000.0,0.0,-5900000.0,-0.9727,-33736000.0,1213000.0,BALANCED,-40.3184,"6. Commodities, Energy & Volatility (Bull)",Gold Miners,+2x
 2026-12-04,NUGT,ARCX:NUGT,-12315000.0,123.15,0.0437,-1258172000.0,0.0,-12315000.0,-1.7361,-46051000.0,-11102000.0,DISTRIBUTION,-61.4014,"6. Commodities, Energy & Volatility (Bull)",Gold Miners,+2x
 2026-12-07,NUGT,ARCX:NUGT,0.0,121.17,-0.0161,-1258172000.0,0.0,0.0,-0.0049,-46051000.0,-11102000.0,BALANCED,-10.1231,"6. Commodities, Energy & Volatility (Bull)",Gold Miners,+2x
+2026-12-08,NUGT,ARCX:NUGT,0.0,119.06,-0.0174,-1258172000.0,0.0,0.0,0.0265,-29591000.0,-11102000.0,BALANCED,-9.3379,"6. Commodities, Energy & Volatility (Bull)",Gold Miners,+2x
 2023-08-23,NVD,NVD,744000.0,620.0,0.0,744000.0,744000.0,0.0,0.0,744000.0,744000.0,BALANCED,12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),NVIDIA (Single-Stock Tactical Short),-2x
 2023-08-24,NVD,NVD,0.0,619.25,-0.0011,744000.0,0.0,0.0,0.0,744000.0,744000.0,BALANCED,10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),NVIDIA (Single-Stock Tactical Short),-2x
 2023-08-25,NVD,NVD,0.0,641.75,0.0363,744000.0,0.0,0.0,0.0,744000.0,744000.0,BALANCED,10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),NVIDIA (Single-Stock Tactical Short),-2x
@@ -99179,6 +99239,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,NVD,NVD,3709000.0,4.58,0.0154,238977000.0,3709000.0,0.0,0.2366,10767000.0,-11903000.0,BALANCED,23.9138,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),NVIDIA (Single-Stock Tactical Short),-2x
 2026-12-04,NVD,NVD,6305000.0,5.3,0.1569,245282000.0,6305000.0,0.0,0.3624,24745000.0,-19609000.0,BALANCED,29.0609,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),NVIDIA (Single-Stock Tactical Short),-2x
 2026-12-07,NVD,NVD,-6614000.0,5.91,0.1147,238668000.0,0.0,-6614000.0,-0.2763,12466000.0,-9588000.0,BALANCED,1.0919,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),NVIDIA (Single-Stock Tactical Short),-2x
+2026-12-08,NVD,NVD,-4139000.0,6.0,0.0157,234529000.0,0.0,-4139000.0,-0.145,1606000.0,13463000.0,BALANCED,2.3744,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),NVIDIA (Single-Stock Tactical Short),-2x
 2022-12-14,NVDL,NVDL,758000.0,1.4044,0.0,758000.0,758000.0,0.0,0.0,758000.0,758000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",NVIDIA (NVDA),+2x
 2022-12-15,NVDL,NVDL,0.0,1.3178,-0.0615,758000.0,0.0,0.0,0.0,758000.0,758000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",NVIDIA (NVDA),+2x
 2022-12-16,NVDL,NVDL,0.0,1.2722,-0.0347,758000.0,0.0,0.0,0.0,758000.0,758000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",NVIDIA (NVDA),+2x
@@ -100178,6 +100239,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,NVDL,NVDL,6332000.0,13.76,-0.0155,-314088000.0,6332000.0,0.0,-0.0975,-127616000.0,720264000.0,BALANCED,-10.4368,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",NVIDIA (NVDA),+2x
 2026-12-04,NVDL,NVDL,86461000.0,11.61,-0.1568,-227627000.0,86461000.0,0.0,0.4027,-34967000.0,782087000.0,BALANCED,4.0683,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",NVIDIA (NVDA),+2x
 2026-12-07,NVDL,NVDL,152788000.0,10.27,-0.1152,-74839000.0,152788000.0,0.0,1.0548,176144000.0,809680000.0,BALANCED,42.37,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",NVIDIA (NVDA),+2x
+2026-12-08,NVDL,NVDL,9903000.0,10.11,-0.0158,-64936000.0,9903000.0,0.0,-0.2533,219971000.0,642492000.0,BALANCED,11.6664,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",NVIDIA (NVDA),+2x
 2023-09-13,NVDU,NVDU,0.0,25.513,0.0,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",NVIDIA,+2x
 2023-09-14,NVDU,NVDU,1000.0,25.61,0.0038,1000.0,1000.0,0.0,0.0,1000.0,1000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",NVIDIA,+2x
 2023-09-15,NVDU,NVDU,-3000.0,24.173,-0.0561,-2000.0,0.0,-3000.0,0.0,-2000.0,-2000.0,BALANCED,-12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",NVIDIA,+2x
@@ -101732,6 +101794,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-02,NVDX,NVDX,102797000.0,7.86,-0.0101,91529000.0,102797000.0,0.0,4.0966,106215000.0,240346000.0,ACCUMULATION,100.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",NVIDIA (NVDA),+2x
 2026-12-03,NVDX,NVDX,-16791000.0,7.74,-0.0155,74738000.0,0.0,-16791000.0,-1.0043,74797000.0,213954000.0,BALANCED,-17.1086,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",NVIDIA (NVDA),+2x
 2026-12-04,NVDX,NVDX,-102785000.0,6.51,-0.1582,-28047000.0,0.0,-102785000.0,-3.4415,-27988000.0,107760000.0,DISTRIBUTION,-100.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",NVIDIA (NVDA),+2x
+2026-12-07,NVDX,NVDX,2422000.0,5.77,-0.1146,-25625000.0,2422000.0,0.0,-0.0469,-20232000.0,110939000.0,BALANCED,-9.1732,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",NVIDIA (NVDA),+2x
 2025-09-10,NVTX,NVTX,877000.0,25.05,0.0,877000.0,877000.0,0.0,0.0,877000.0,877000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Navitas Semiconductor (NVTS),+2x
 2025-09-11,NVTX,NVTX,0.0,28.92,0.1544,877000.0,0.0,0.0,0.0,877000.0,877000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Navitas Semiconductor (NVTS),+2x
 2025-09-12,NVTX,NVTX,594000.0,29.72,0.0278,1471000.0,594000.0,0.0,0.0,1471000.0,1471000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Navitas Semiconductor (NVTS),+2x
@@ -102507,6 +102570,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,ORCX,ORCX,0.0,10.07,0.0089,555903000.0,0.0,0.0,0.0476,1650000.0,1070000.0,BALANCED,11.1892,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Oracle (ORCL),+2x
 2026-12-04,ORCX,ORCX,0.0,8.16,-0.1898,555903000.0,0.0,0.0,0.0476,2250000.0,3010000.0,BALANCED,11.1892,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Oracle (ORCL),+2x
 2026-12-07,ORCX,ORCX,1848000.0,7.7,-0.0562,557751000.0,1848000.0,0.0,0.7095,4098000.0,5473000.0,BALANCED,29.7382,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Oracle (ORCL),+2x
+2026-12-08,ORCX,ORCX,7113000.0,8.08,0.0498,564864000.0,7113000.0,0.0,2.388,9759000.0,13764000.0,ACCUMULATION,73.6988,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Oracle (ORCL),+2x
 2025-03-21,PANG,PANG,368000.0,14.7,0.0,368000.0,368000.0,0.0,0.0,368000.0,368000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Palo Alto Networks (PANW),+2x
 2025-03-24,PANG,PANG,0.0,15.1,0.0268,368000.0,0.0,0.0,0.0,368000.0,368000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Palo Alto Networks (PANW),+2x
 2025-03-25,PANG,PANG,0.0,15.93,0.0555,368000.0,0.0,0.0,0.0,368000.0,368000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Palo Alto Networks (PANW),+2x
@@ -102938,6 +103002,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,PANG,PANG,0.0,46.53,0.283,488000.0,0.0,0.0,-0.0373,-845000.0,-17000.0,BALANCED,-10.9333,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Palo Alto Networks (PANW),+2x
 2026-12-04,PANG,PANG,-949000.0,47.45,0.0198,-461000.0,0.0,-949000.0,-0.6689,-1493000.0,-966000.0,BALANCED,-28.7226,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Palo Alto Networks (PANW),+2x
 2026-12-07,PANG,PANG,0.0,45.1,-0.0494,-461000.0,0.0,0.0,0.0083,-1493000.0,-966000.0,BALANCED,-9.7916,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Palo Alto Networks (PANW),+2x
+2026-12-08,PANG,PANG,483000.0,48.26,0.0699,22000.0,483000.0,0.0,0.332,-1010000.0,-483000.0,BALANCED,0.3011,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Palo Alto Networks (PANW),+2x
 2020-01-02,PILL,PILL,0.0,25.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,3. Sector Specific Leveraged (Bull),Pharmaceuticals,+3x
 2020-01-03,PILL,PILL,0.0,23.9,-0.044,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,3. Sector Specific Leveraged (Bull),Pharmaceuticals,+3x
 2020-01-06,PILL,PILL,-6000.0,24.097,0.0082,-6000.0,0.0,-6000.0,0.0,-6000.0,-6000.0,BALANCED,-12.0,3. Sector Specific Leveraged (Bull),Pharmaceuticals,+3x
@@ -104681,6 +104746,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,PILL,PILL,0.0,18.05,-0.0041,-65000.0,0.0,0.0,-0.0184,-829000.0,1764000.0,BALANCED,-10.46,3. Sector Specific Leveraged (Bull),Pharmaceuticals,+3x
 2026-12-04,PILL,PILL,0.0,18.27,0.0122,-65000.0,0.0,0.0,-0.0184,-829000.0,1764000.0,BALANCED,-10.46,3. Sector Specific Leveraged (Bull),Pharmaceuticals,+3x
 2026-12-07,PILL,PILL,0.0,17.21,-0.0581,-65000.0,0.0,0.0,-0.0184,-829000.0,1764000.0,BALANCED,-10.46,3. Sector Specific Leveraged (Bull),Pharmaceuticals,+3x
+2026-12-08,PILL,PILL,0.0,16.02,-0.0693,-65000.0,0.0,0.0,-0.0184,0.0,-829000.0,BALANCED,-0.46,3. Sector Specific Leveraged (Bull),Pharmaceuticals,+3x
 2024-12-12,PLTD,PLTD,5000.0,24.21,0.0,5000.0,5000.0,0.0,0.0,5000.0,5000.0,BALANCED,12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Palantir Technologies,-1x
 2024-12-13,PLTD,PLTD,-5000.0,23.294,-0.0378,0.0,0.0,-5000.0,0.0,0.0,0.0,BALANCED,-2.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Palantir Technologies,-1x
 2024-12-16,PLTD,PLTD,0.0,23.4,0.0046,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Palantir Technologies,-1x
@@ -105179,6 +105245,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,PLTD,PLTD,0.0,4.69,0.0117,-25138000.0,0.0,0.0,0.1346,0.0,-645000.0,BALANCED,3.3638,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Palantir Technologies,-1x
 2026-12-04,PLTD,PLTD,-838000.0,4.79,0.0218,-25976000.0,0.0,-838000.0,-0.2274,-838000.0,1927000.0,BALANCED,-17.6848,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Palantir Technologies,-1x
 2026-12-07,PLTD,PLTD,-1200000.0,4.8,0.0023,-27176000.0,0.0,-1200000.0,-0.3673,-2038000.0,727000.0,BALANCED,-23.1826,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Palantir Technologies,-1x
+2026-12-08,PLTD,PLTD,0.0,4.61,-0.0386,-27176000.0,0.0,0.0,0.1417,-2038000.0,6285000.0,BALANCED,-6.4584,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Palantir Technologies,-1x
 2024-12-11,PLTU,PLTU,3000.0,26.21,0.0,3000.0,3000.0,0.0,0.0,3000.0,3000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Palantir Technologies,+2x
 2024-12-12,PLTU,PLTU,11000.0,26.616,0.0155,14000.0,11000.0,0.0,0.0,14000.0,14000.0,BALANCED,14.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Palantir Technologies,+2x
 2024-12-13,PLTU,PLTU,39000.0,28.71,0.0787,53000.0,39000.0,0.0,0.0,53000.0,53000.0,BALANCED,16.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Palantir Technologies,+2x
@@ -106203,6 +106270,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,PTIR,PTIR,-9867000.0,18.27,-0.0228,-284975000.0,0.0,-9867000.0,-1.2453,-24016000.0,-32308000.0,BALANCED,-47.1318,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Palantir (PLTR),+2x
 2026-12-04,PTIR,PTIR,-2448000.0,17.48,-0.0431,-287423000.0,0.0,-2448000.0,-0.2648,-21018000.0,-21011000.0,BALANCED,-24.6203,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Palantir (PLTR),+2x
 2026-12-07,PTIR,PTIR,0.0,17.41,-0.0045,-287423000.0,0.0,0.0,0.0389,-21018000.0,-43971000.0,BALANCED,-9.0278,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Palantir (PLTR),+2x
+2026-12-08,PTIR,PTIR,4123000.0,18.74,0.0768,-283300000.0,4123000.0,0.0,0.5746,-14549000.0,-35442000.0,BALANCED,6.3662,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Palantir (PLTR),+2x
 2025-04-28,QBTX,QBTX,250000.0,33.28,0.0,250000.0,250000.0,0.0,0.0,250000.0,250000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",D-Wave Quantum (QBTS),+2x
 2025-04-29,QBTX,QBTX,0.0,29.92,-0.101,250000.0,0.0,0.0,0.0,250000.0,250000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",D-Wave Quantum (QBTS),+2x
 2025-04-30,QBTX,QBTX,655000.0,29.12,-0.0265,905000.0,655000.0,0.0,0.0,905000.0,905000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",D-Wave Quantum (QBTS),+2x
@@ -107069,6 +107137,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,QCML,QCML,0.0,14.2,0.0399,101406000.0,0.0,0.0,0.3149,0.0,-2268000.0,BALANCED,7.8714,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Qualcomm (QCOM),+2x
 2026-12-04,QCML,QCML,0.0,13.0,-0.0845,101406000.0,0.0,0.0,0.3149,0.0,-1292000.0,BALANCED,7.8714,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Qualcomm (QCOM),+2x
 2026-12-07,QCML,QCML,0.0,12.03,-0.0749,101406000.0,0.0,0.0,0.2876,0.0,-1292000.0,BALANCED,7.1901,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Qualcomm (QCOM),+2x
+2026-12-08,QCML,QCML,607000.0,12.14,0.0095,102013000.0,607000.0,0.0,0.7682,607000.0,-685000.0,BALANCED,31.2045,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Qualcomm (QCOM),+2x
 2016-01-04,QLD,QLD,-3755000.0,4.6938,-0.0412,-3755000.0,0.0,-3755000.0,0.0,-3755000.0,-3755000.0,BALANCED,-12.0,1. Broad Market Equity Index (Bull),NASDAQ-100,+2x
 2016-01-05,QLD,QLD,-14932000.0,4.6662,-0.0059,-18687000.0,0.0,-14932000.0,0.0,-18687000.0,-18687000.0,BALANCED,-14.0,1. Broad Market Equity Index (Bull),NASDAQ-100,+2x
 2016-01-06,QLD,QLD,0.0,4.5819,-0.0181,-18687000.0,0.0,0.0,0.0,-18687000.0,-18687000.0,BALANCED,-10.0,1. Broad Market Equity Index (Bull),NASDAQ-100,+2x
@@ -109794,6 +109863,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,QLD,QLD,0.0,76.44,0.0177,1551863000.0,0.0,0.0,-0.0147,91544000.0,625627000.0,BALANCED,9.6325,1. Broad Market Equity Index (Bull),NASDAQ-100,+2x
 2026-12-04,QLD,QLD,-28978000.0,72.45,-0.0522,1522885000.0,0.0,-28978000.0,-0.2013,44645000.0,625542000.0,BALANCED,2.9665,1. Broad Market Equity Index (Bull),NASDAQ-100,+2x
 2026-12-07,QLD,QLD,3504000.0,70.08,-0.0327,1526389000.0,3504000.0,0.0,-0.0239,-17964000.0,573430000.0,BALANCED,-8.5965,1. Broad Market Equity Index (Bull),NASDAQ-100,+2x
+2026-12-08,QLD,QLD,0.0,71.32,0.0176,1526389000.0,0.0,0.0,-0.0421,-17964000.0,565508000.0,BALANCED,-11.0531,1. Broad Market Equity Index (Bull),NASDAQ-100,+2x
 2020-10-13,QQQM,QQQM,297488000.0,120.93,0.0,297488000.0,297488000.0,0.0,0.0,297488000.0,297488000.0,BALANCED,12.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",NASDAQ-100 Index,1x
 2020-10-14,QQQM,QQQM,0.0,119.95,-0.0081,297488000.0,0.0,0.0,0.0,297488000.0,297488000.0,BALANCED,10.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",NASDAQ-100 Index,1x
 2020-10-15,QQQM,QQQM,0.0,119.08,-0.0072,297488000.0,0.0,0.0,0.0,297488000.0,297488000.0,BALANCED,10.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",NASDAQ-100 Index,1x
@@ -112023,6 +112093,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,QQQU,ARCX:QQQU,-1316000.0,52.64,-0.0233,33954000.0,0.0,-1316000.0,-1.8558,-1316000.0,-4160000.0,DISTRIBUTION,-58.3943,"2. Technology, Semiconductor & Thematic (Bull)",Magnificent Seven,+2x
 2026-12-04,QQQU,ARCX:QQQU,0.0,49.95,-0.0512,33954000.0,0.0,0.0,0.3045,-1316000.0,-4160000.0,BALANCED,-2.3873,"2. Technology, Semiconductor & Thematic (Bull)",Magnificent Seven,+2x
 2026-12-07,QQQU,ARCX:QQQU,0.0,48.74,-0.0241,33954000.0,0.0,0.0,0.3045,-1316000.0,-1316000.0,BALANCED,-2.3873,"2. Technology, Semiconductor & Thematic (Bull)",Magnificent Seven,+2x
+2026-12-08,QQQU,ARCX:QQQU,0.0,49.64,0.0184,33954000.0,0.0,0.0,0.3045,-1316000.0,-1316000.0,BALANCED,-2.3873,"2. Technology, Semiconductor & Thematic (Bull)",Magnificent Seven,+2x
 2020-01-02,RETL,RETL,-3000.0,11.012,0.0,-3000.0,0.0,-3000.0,0.0,-3000.0,-3000.0,BALANCED,-12.0,3. Sector Specific Leveraged (Bull),Retail,+3x
 2020-01-03,RETL,RETL,1000.0,10.8,-0.0193,-2000.0,1000.0,0.0,0.0,-2000.0,-2000.0,BALANCED,-8.0,3. Sector Specific Leveraged (Bull),Retail,+3x
 2020-01-06,RETL,RETL,-1000.0,10.904,0.0096,-3000.0,0.0,-1000.0,0.0,-3000.0,-3000.0,BALANCED,-12.0,3. Sector Specific Leveraged (Bull),Retail,+3x
@@ -113766,6 +113837,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,RETL,RETL,0.0,7.97,-0.0319,4558000.0,0.0,0.0,0.3909,0.0,-3158000.0,BALANCED,9.7724,3. Sector Specific Leveraged (Bull),Retail,+3x
 2026-12-04,RETL,RETL,406000.0,8.1,0.0159,4964000.0,406000.0,0.0,1.0134,406000.0,-2309000.0,BALANCED,37.3361,3. Sector Specific Leveraged (Bull),Retail,+3x
 2026-12-07,RETL,RETL,0.0,7.83,-0.034,4964000.0,0.0,0.0,0.2521,406000.0,-1326000.0,BALANCED,16.3032,3. Sector Specific Leveraged (Bull),Retail,+3x
+2026-12-08,RETL,RETL,0.0,7.69,-0.0185,4964000.0,0.0,0.0,0.2521,406000.0,-1326000.0,BALANCED,16.3032,3. Sector Specific Leveraged (Bull),Retail,+3x
 2025-06-24,RGTU,RGTU,282000.0,28.22,0.0,282000.0,282000.0,0.0,0.0,282000.0,282000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Rigetti Computing (RGTI),+2x
 2025-06-25,RGTU,RGTU,0.0,26.19,-0.0719,282000.0,0.0,0.0,0.0,282000.0,282000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Rigetti Computing (RGTI),+2x
 2025-06-26,RGTU,RGTU,0.0,26.27,0.0031,282000.0,0.0,0.0,0.0,282000.0,282000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Rigetti Computing (RGTI),+2x
@@ -114575,6 +114647,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,RKLX,RKLX,-2259000.0,10.27,0.0528,62894000.0,0.0,-2259000.0,-0.3445,-7818000.0,-6770000.0,BALANCED,-28.6127,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Rocket Lab (RKLB),+2x
 2026-12-04,RKLX,RKLX,-4848000.0,8.81,-0.1417,58046000.0,0.0,-4848000.0,-0.8279,-12368000.0,-7715000.0,BALANCED,-42.6982,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Rocket Lab (RKLB),+2x
 2026-12-07,RKLX,RKLX,-501000.0,8.35,-0.0522,57545000.0,0.0,-501000.0,-0.0168,-11097000.0,-1189000.0,BALANCED,-24.4204,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Rocket Lab (RKLB),+2x
+2026-12-08,RKLX,RKLX,-458000.0,9.15,0.0965,57087000.0,0.0,-458000.0,-0.0119,-9724000.0,-578000.0,BALANCED,-26.2973,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Rocket Lab (RKLB),+2x
 2016-01-04,ROM,ROM,0.0,1.5835,-0.0288,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"2. Technology, Semiconductor & Thematic (Bull)",U.S. Technology,+2x
 2016-01-05,ROM,ROM,0.0,1.5669,-0.0105,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"2. Technology, Semiconductor & Thematic (Bull)",U.S. Technology,+2x
 2016-01-06,ROM,ROM,0.0,1.525,-0.0267,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"2. Technology, Semiconductor & Thematic (Bull)",U.S. Technology,+2x
@@ -117295,6 +117368,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,ROM,ROM,0.0,36.84,0.0374,-565047000.0,0.0,0.0,-0.083,24000.0,-1434000.0,BALANCED,7.9261,"2. Technology, Semiconductor & Thematic (Bull)",U.S. Technology,+2x
 2026-12-04,ROM,ROM,0.0,34.07,-0.0751,-565047000.0,0.0,0.0,-0.083,24000.0,-1434000.0,BALANCED,7.9261,"2. Technology, Semiconductor & Thematic (Bull)",U.S. Technology,+2x
 2026-12-07,ROM,ROM,1302000.0,32.55,-0.0449,-563745000.0,1302000.0,0.0,1.194,2367000.0,-3441000.0,BALANCED,41.8496,"2. Technology, Semiconductor & Thematic (Bull)",U.S. Technology,+2x
+2026-12-08,ROM,ROM,-335000.0,33.48,0.0288,-564080000.0,0.0,-335000.0,-0.4513,2032000.0,-2593000.0,BALANCED,-3.2817,"2. Technology, Semiconductor & Thematic (Bull)",U.S. Technology,+2x
 2016-01-04,SCO,ARCX:SCO,13472000.0,5388.92,0.0114,13472000.0,13472000.0,0.0,0.0,13472000.0,13472000.0,BALANCED,12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Crude Oil (Bearish Commodity),-2x
 2016-01-05,SCO,ARCX:SCO,0.0,5607.48,0.0406,13472000.0,0.0,0.0,0.0,13472000.0,13472000.0,BALANCED,10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Crude Oil (Bearish Commodity),-2x
 2016-01-06,SCO,ARCX:SCO,0.0,6204.88,0.1065,13472000.0,0.0,0.0,0.0,13472000.0,13472000.0,BALANCED,10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Crude Oil (Bearish Commodity),-2x
@@ -120047,6 +120121,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,SCO,ARCX:SCO,3001000.0,20.01,0.0474,1343511000.0,3001000.0,0.0,0.68,9688000.0,-244465000.0,BALANCED,30.9988,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Crude Oil (Bearish Commodity),-2x
 2026-12-04,SCO,ARCX:SCO,0.0,20.61,0.0299,1343511000.0,0.0,0.0,0.5247,9688000.0,-186563000.0,BALANCED,23.1171,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Crude Oil (Bearish Commodity),-2x
 2026-12-07,SCO,ARCX:SCO,-5236000.0,20.94,0.0163,1338275000.0,0.0,-5236000.0,0.3202,4452000.0,-189820000.0,BALANCED,16.0061,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Crude Oil (Bearish Commodity),-2x
+2026-12-08,SCO,ARCX:SCO,-8257000.0,20.64,-0.0144,1330018000.0,0.0,-8257000.0,0.1712,-3805000.0,-181838000.0,BALANCED,-9.7199,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Crude Oil (Bearish Commodity),-2x
 2025-08-06,SHPU,XNMS:SHPU,3597000.0,35.97,0.0,3597000.0,3597000.0,0.0,0.0,3597000.0,3597000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Shopify (SHOP),+2x
 2025-08-07,SHPU,XNMS:SHPU,854000.0,34.18,-0.0499,4451000.0,854000.0,0.0,0.0,4451000.0,4451000.0,BALANCED,14.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Shopify (SHOP),+2x
 2025-08-08,SHPU,XNMS:SHPU,0.0,33.49,-0.0202,4451000.0,0.0,0.0,0.0,4451000.0,4451000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Shopify (SHOP),+2x
@@ -120389,6 +120464,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,SHPU,XNMS:SHPU,0.0,13.84,-0.0233,7191000.0,0.0,0.0,0.2391,327000.0,-684000.0,BALANCED,15.9779,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Shopify (SHOP),+2x
 2026-12-04,SHPU,XNMS:SHPU,0.0,13.98,0.0098,7191000.0,0.0,0.0,0.2391,327000.0,-284000.0,BALANCED,15.9779,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Shopify (SHOP),+2x
 2026-12-07,SHPU,XNMS:SHPU,0.0,15.03,0.0752,7191000.0,0.0,0.0,0.2391,0.0,-284000.0,BALANCED,5.9779,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Shopify (SHOP),+2x
+2026-12-08,SHPU,XNMS:SHPU,0.0,15.81,0.0518,7191000.0,0.0,0.0,0.2027,0.0,-1058000.0,BALANCED,5.0682,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Shopify (SHOP),+2x
 2024-08-22,SMCX,SMCX,938000.0,750.0,0.0,938000.0,938000.0,0.0,0.0,938000.0,938000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Super Micro (SMCI),+2x
 2024-08-23,SMCX,SMCX,0.0,770.0,0.0263,938000.0,0.0,0.0,0.0,938000.0,938000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Super Micro (SMCI),+2x
 2024-08-26,SMCX,SMCX,0.0,642.0,-0.166,938000.0,0.0,0.0,0.0,938000.0,938000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Super Micro (SMCI),+2x
@@ -120964,6 +121040,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,SMCX,SMCX,-4078000.0,4.48,0.0265,557918000.0,0.0,-4078000.0,-0.779,-13272000.0,-4000000.0,BALANCED,-39.4753,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Super Micro (SMCI),+2x
 2026-12-04,SMCX,SMCX,-6858000.0,3.99,-0.1103,551060000.0,0.0,-6858000.0,-1.1974,-17055000.0,-11506000.0,BALANCED,-51.9347,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Super Micro (SMCI),+2x
 2026-12-07,SMCX,SMCX,-246000.0,3.51,-0.119,550814000.0,0.0,-246000.0,-0.1038,-14908000.0,-10904000.0,BALANCED,-26.5939,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Super Micro (SMCI),+2x
+2026-12-08,SMCX,SMCX,755000.0,3.28,-0.0649,551569000.0,755000.0,0.0,0.0665,-10514000.0,-4645000.0,BALANCED,-6.3364,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Super Micro (SMCI),+2x
 2016-01-04,SMH,SMH,0.0,26.36,-0.012,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",MVIS US Listed Semiconductor 25 Index,1x
 2016-01-05,SMH,SMH,0.0,26.105,-0.0097,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",MVIS US Listed Semiconductor 25 Index,1x
 2016-01-06,SMH,SMH,-30495000.0,25.415,-0.0264,-30495000.0,0.0,-30495000.0,0.0,-30495000.0,-30495000.0,BALANCED,-12.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",MVIS US Listed Semiconductor 25 Index,1x
@@ -123710,6 +123787,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,SMH,SMH,-2838718000.0,469.21,0.0311,26144919000.0,0.0,-2838718000.0,-3.2018,-2995110000.0,-1645223000.0,DISTRIBUTION,-96.0449,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",MVIS US Listed Semiconductor 25 Index,1x
 2026-12-04,SMH,SMH,-286551000.0,440.85,-0.0604,25858368000.0,0.0,-286551000.0,-0.3407,-3589099000.0,-1753324000.0,BALANCED,-26.5167,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",MVIS US Listed Semiconductor 25 Index,1x
 2026-12-07,SMH,SMH,-232866000.0,423.39,-0.0396,25625502000.0,0.0,-232866000.0,-0.2483,-3889275000.0,-2659015000.0,BALANCED,-26.2076,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",MVIS US Listed Semiconductor 25 Index,1x
+2026-12-08,SMH,SMH,401824000.0,422.97,-0.001,26027326000.0,401824000.0,0.0,0.4263,-3183837000.0,-1160923000.0,BALANCED,2.6567,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",MVIS US Listed Semiconductor 25 Index,1x
 2024-08-28,SMHX,SMHX,2000.0,24.857,0.0,2000.0,2000.0,0.0,0.0,2000.0,2000.0,BALANCED,12.0,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+2x
 2024-08-29,SMHX,SMHX,0.0,24.76,-0.0039,2000.0,0.0,0.0,0.0,2000.0,2000.0,BALANCED,10.0,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+2x
 2024-08-30,SMHX,SMHX,0.0,25.23,0.019,2000.0,0.0,0.0,0.0,2000.0,2000.0,BALANCED,10.0,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+2x
@@ -124281,6 +124359,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,SMHX,SMHX,0.0,48.42,0.0296,-20423000.0,0.0,0.0,0.1686,-21528000.0,-25620000.0,BALANCED,-5.7851,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+2x
 2026-12-04,SMHX,SMHX,3393000.0,45.24,-0.0657,-17030000.0,3393000.0,0.0,0.983,995000.0,-22227000.0,BALANCED,36.5761,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+2x
 2026-12-07,SMHX,SMHX,0.0,43.51,-0.0383,-17030000.0,0.0,0.0,0.1376,995000.0,-23400000.0,BALANCED,13.4391,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+2x
+2026-12-08,SMHX,SMHX,-1090000.0,43.62,0.0024,-18120000.0,0.0,-1090000.0,-0.125,2303000.0,-19526000.0,BALANCED,4.8751,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+2x
 2024-08-21,SMST,SMST,0.0,366.42,0.0,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),MicroStrategy (MSTR),-2x
 2024-08-22,SMST,SMST,0.0,395.16,0.0784,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),MicroStrategy (MSTR),-2x
 2024-08-23,SMST,SMST,0.0,323.72,-0.1808,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),MicroStrategy (MSTR),-2x
@@ -125584,6 +125663,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,SNOU,SNOU,0.0,43.23,-0.1019,-3449000.0,0.0,0.0,0.5095,0.0,-2689000.0,BALANCED,12.7367,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Snowflake,+2x
 2026-12-04,SNOU,SNOU,922000.0,46.1,0.0665,-2527000.0,922000.0,0.0,3.3521,922000.0,-1345000.0,ACCUMULATION,95.8033,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Snowflake,+2x
 2026-12-07,SNOU,SNOU,0.0,42.73,-0.0731,-2527000.0,0.0,0.0,0.2526,922000.0,-1345000.0,BALANCED,16.3145,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Snowflake,+2x
+2026-12-08,SNOU,SNOU,0.0,47.48,0.1111,-2527000.0,0.0,0.0,0.2526,922000.0,-1345000.0,BALANCED,16.3145,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Snowflake,+2x
 2026-01-27,SNXX,SNXX,261000.0,3.2662,0.0,261000.0,261000.0,0.0,0.0,261000.0,261000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",SanDisk (SNDK),+2x
 2026-01-28,SNXX,SNXX,0.0,3.8912,0.1915,261000.0,0.0,0.0,0.0,261000.0,261000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",SanDisk (SNDK),+2x
 2026-01-29,SNXX,SNXX,117829000.0,4.0625,0.0442,118090000.0,117829000.0,0.0,0.0,118090000.0,118090000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",SanDisk (SNDK),+2x
@@ -126280,6 +126360,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,SOFX,SOFX,0.0,4.59,-0.0442,5270000.0,0.0,0.0,0.2248,999000.0,-128000.0,BALANCED,15.6194,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",SoFi Technologies (SOFI),+2x
 2026-12-04,SOFX,SOFX,-3915000.0,4.21,-0.0822,1355000.0,0.0,-3915000.0,-2.6115,-3596000.0,-1473000.0,DISTRIBUTION,-77.2869,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",SoFi Technologies (SOFI),+2x
 2026-12-07,SOFX,SOFX,-40000.0,4.04,-0.0394,1315000.0,0.0,-40000.0,0.2282,-3866000.0,-272000.0,BALANCED,-8.2945,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",SoFi Technologies (SOFI),+2x
+2026-12-08,SOFX,SOFX,0.0,4.29,0.0608,1315000.0,0.0,0.0,0.2576,-3235000.0,-272000.0,BALANCED,-3.56,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",SoFi Technologies (SOFI),+2x
 2016-01-04,SOXL,ARCX:SOXL,0.0,1.7253,-0.0327,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+3x
 2016-01-05,SOXL,ARCX:SOXL,0.0,1.6713,-0.0312,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+3x
 2016-01-06,SOXL,ARCX:SOXL,0.0,1.53,-0.0845,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+3x
@@ -129004,6 +129085,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,SOXL,ARCX:SOXL,-352455000.0,47.61,0.1316,-4454313000.0,0.0,-352455000.0,-0.5481,-871706000.0,3177725000.0,BALANCED,-29.7028,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+3x
 2026-12-04,SOXL,ARCX:SOXL,-574729000.0,38.17,-0.1982,-5029042000.0,0.0,-574729000.0,-0.7128,-2003439000.0,82744000.0,BALANCED,-35.8196,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+3x
 2026-12-07,SOXL,ARCX:SOXL,363461000.0,33.33,-0.1268,-4665581000.0,363461000.0,0.0,0.2516,-2052744000.0,513667000.0,BALANCED,-1.7103,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+3x
+2026-12-08,SOXL,ARCX:SOXL,413124000.0,32.64,-0.0206,-4252457000.0,413124000.0,0.0,0.2866,-495737000.0,1816078000.0,BALANCED,1.164,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+3x
 2016-01-04,SOXS,ARCX:SOXS,-2076000.0,498240000.0,0.0326,-2076000.0,0.0,-2076000.0,0.0,-2076000.0,-2076000.0,BALANCED,-12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Semiconductors (Cycle Downturn),-3x
 2016-01-05,SOXS,ARCX:SOXS,0.0,513720000.0,0.031,-2076000.0,0.0,0.0,0.0,-2076000.0,-2076000.0,BALANCED,-10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Semiconductors (Cycle Downturn),-3x
 2016-01-06,SOXS,ARCX:SOXS,2321000.0,557040000.0,0.0843,245000.0,2321000.0,0.0,0.0,245000.0,245000.0,BALANCED,12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Semiconductors (Cycle Downturn),-3x
@@ -131757,6 +131839,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,SOXS,ARCX:SOXS,36894000.0,38.84,-0.1316,7314076000.0,36894000.0,0.0,0.3071,210696000.0,-4019029000.0,BALANCED,23.6763,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Semiconductors (Cycle Downturn),-3x
 2026-12-04,SOXS,ARCX:SOXS,188515000.0,46.55,0.1986,7502591000.0,188515000.0,0.0,0.6066,689353000.0,-2077926000.0,BALANCED,33.1658,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Semiconductors (Cycle Downturn),-3x
 2026-12-07,SOXS,ARCX:SOXS,-327844000.0,52.46,0.1269,7174747000.0,0.0,-327844000.0,-0.3502,415190000.0,-2008532000.0,BALANCED,-0.7558,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Semiconductors (Cycle Downturn),-3x
+2026-12-08,SOXS,ARCX:SOXS,-58894000.0,53.54,0.0207,7115853000.0,0.0,-58894000.0,0.1799,341782000.0,-376994000.0,BALANCED,10.4986,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Semiconductors (Cycle Downturn),-3x
 2016-01-04,SPMO,SPMO,0.0,25.58,-0.019,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",S&P 500 Momentum Index,1x
 2016-01-05,SPMO,SPMO,0.0,25.66,0.0033,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",S&P 500 Momentum Index,1x
 2016-01-06,SPMO,SPMO,0.0,25.47,-0.0074,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",S&P 500 Momentum Index,1x
@@ -137243,6 +137326,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,SPXL,SPXL,-24457000.0,244.57,0.0018,-1594407000.0,0.0,-24457000.0,-0.3592,162328000.0,393309000.0,BALANCED,-2.9799,1. Broad Market Equity Index (Bull),S&P 500,+3x
 2026-12-04,SPXL,SPXL,0.0,233.68,-0.0445,-1594407000.0,0.0,0.0,-0.013,-36663000.0,232920000.0,BALANCED,-10.3249,1. Broad Market Equity Index (Bull),S&P 500,+3x
 2026-12-07,SPXL,SPXL,-22651000.0,226.51,-0.0307,-1617058000.0,0.0,-22651000.0,-0.3168,-59314000.0,210269000.0,BALANCED,-19.9207,1. Broad Market Equity Index (Bull),S&P 500,+3x
+2026-12-08,SPXL,SPXL,22971000.0,229.71,0.0141,-1594087000.0,22971000.0,0.0,0.2928,-36343000.0,128836000.0,BALANCED,-0.6801,1. Broad Market Equity Index (Bull),S&P 500,+3x
 2016-01-04,SPXS,ARCX:SPXS,1767000.0,8835.0,0.0452,1767000.0,1767000.0,0.0,0.0,1767000.0,1767000.0,BALANCED,12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),S&P 500 (Primary Market Hedge),-3x
 2016-01-05,SPXS,ARCX:SPXS,0.0,8780.0,-0.0061,1767000.0,0.0,0.0,0.0,1767000.0,1767000.0,BALANCED,10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),S&P 500 (Primary Market Hedge),-3x
 2016-01-06,SPXS,ARCX:SPXS,0.0,9120.0,0.0383,1767000.0,0.0,0.0,0.0,1767000.0,1767000.0,BALANCED,10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),S&P 500 (Primary Market Hedge),-3x
@@ -139995,6 +140079,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,SPXS,ARCX:SPXS,5299000.0,26.49,-0.0017,1438101000.0,5299000.0,0.0,0.2971,-761000.0,-122272000.0,BALANCED,3.4282,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),S&P 500 (Primary Market Hedge),-3x
 2026-12-04,SPXS,ARCX:SPXS,2769000.0,27.69,0.0451,1440870000.0,2769000.0,0.0,0.1995,14469000.0,-116748000.0,BALANCED,22.9886,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),S&P 500 (Primary Market Hedge),-3x
 2026-12-07,SPXS,ARCX:SPXS,-11417000.0,28.54,0.0308,1429453000.0,0.0,-11417000.0,-0.2644,12559000.0,-128165000.0,BALANCED,1.391,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),S&P 500 (Primary Market Hedge),-3x
+2026-12-08,SPXS,ARCX:SPXS,-14073000.0,28.15,-0.0139,1415380000.0,0.0,-14073000.0,-0.3328,-14768000.0,-100763000.0,BALANCED,-22.3212,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),S&P 500 (Primary Market Hedge),-3x
 2016-01-04,SQQQ,XNMS:SQQQ,-7940000.0,198500.0,0.0615,-7940000.0,0.0,-7940000.0,0.0,-7940000.0,-7940000.0,BALANCED,-12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),NASDAQ-100 (Primary Tech Hedge),-3x
 2016-01-05,SQQQ,XNMS:SQQQ,0.0,200300.0,0.0091,-7940000.0,0.0,0.0,0.0,-7940000.0,-7940000.0,BALANCED,-10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),NASDAQ-100 (Primary Tech Hedge),-3x
 2016-01-06,SQQQ,XNMS:SQQQ,-16456000.0,205700.0,0.027,-24396000.0,0.0,-16456000.0,0.0,-24396000.0,-24396000.0,BALANCED,-12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),NASDAQ-100 (Primary Tech Hedge),-3x
@@ -142740,6 +142825,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,SQQQ,XNMS:SQQQ,8288000.0,41.44,-0.0265,14634842000.0,8288000.0,0.0,0.5565,-163734000.0,-506437000.0,BALANCED,9.9131,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),NASDAQ-100 (Primary Tech Hedge),-3x
 2026-12-04,SQQQ,XNMS:SQQQ,109539000.0,44.71,0.0788,14744381000.0,109539000.0,0.0,1.9635,103859000.0,-394421000.0,ACCUMULATION,67.0869,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),NASDAQ-100 (Primary Tech Hedge),-3x
 2026-12-07,SQQQ,XNMS:SQQQ,-168899000.0,46.92,0.0494,14575482000.0,0.0,-168899000.0,-1.9572,64997000.0,-577599000.0,DISTRIBUTION,-40.9302,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),NASDAQ-100 (Primary Tech Hedge),-3x
+2026-12-08,SQQQ,XNMS:SQQQ,38826000.0,45.68,-0.0264,14614308000.0,38826000.0,0.0,0.8627,45224000.0,-446847000.0,BALANCED,33.5669,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),NASDAQ-100 (Primary Tech Hedge),-3x
 2016-01-04,SSO,ARCX:SSO,-36684000.0,7.6425,-0.03,-36684000.0,0.0,-36684000.0,0.0,-36684000.0,-36684000.0,BALANCED,-12.0,1. Broad Market Equity Index (Bull),S&P 500,+2x
 2016-01-05,SSO,ARCX:SSO,0.0,7.6725,0.0039,-36684000.0,0.0,0.0,0.0,-36684000.0,-36684000.0,BALANCED,-10.0,1. Broad Market Equity Index (Bull),S&P 500,+2x
 2016-01-06,SSO,ARCX:SSO,0.0,7.4762,-0.0256,-36684000.0,0.0,0.0,0.0,-36684000.0,-36684000.0,BALANCED,-10.0,1. Broad Market Equity Index (Bull),S&P 500,+2x
@@ -145464,6 +145550,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,SSO,ARCX:SSO,9586000.0,63.91,0.0011,-2489710000.0,9586000.0,0.0,0.3458,6291000.0,-1038500000.0,BALANCED,20.6459,1. Broad Market Equity Index (Bull),S&P 500,+2x
 2026-12-04,SSO,ARCX:SSO,12402000.0,62.01,-0.0297,-2477308000.0,12402000.0,0.0,0.3619,31106000.0,-241893000.0,BALANCED,23.0482,1. Broad Market Equity Index (Bull),S&P 500,+2x
 2026-12-07,SSO,ARCX:SSO,0.0,60.76,-0.0202,-2477308000.0,0.0,0.0,0.2823,2824000.0,-292991000.0,BALANCED,17.0586,1. Broad Market Equity Index (Bull),S&P 500,+2x
+2026-12-08,SSO,ARCX:SSO,-45989000.0,61.32,0.0092,-2523297000.0,0.0,-45989000.0,-0.0104,-24001000.0,-325608000.0,BALANCED,-12.2599,1. Broad Market Equity Index (Bull),S&P 500,+2x
 2026-04-24,STXX,STXX,249000.0,24.88,0.0,249000.0,249000.0,0.0,0.0,249000.0,249000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Seagate Technology (STX),+2x
 2026-04-27,STXX,STXX,0.0,25.69,0.0323,249000.0,0.0,0.0,0.0,249000.0,249000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Seagate Technology (STX),+2x
 2026-04-28,STXX,STXX,1453000.0,24.22,-0.0572,1702000.0,1453000.0,0.0,0.0,1702000.0,1702000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Seagate Technology (STX),+2x
@@ -146800,6 +146887,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,SVIX,SVIX,-28171000.0,20.71,-0.0043,116605000.0,0.0,-28171000.0,-1.0107,-90845000.0,282314000.0,BALANCED,-41.2676,"6. Commodities, Energy & Volatility (Bull)",S&P 500 VIX (Long Vol Compression),-1x
 2026-12-04,SVIX,SVIX,-63391000.0,19.33,-0.067,53214000.0,0.0,-63391000.0,-1.7779,-183055000.0,228644000.0,DISTRIBUTION,-62.4486,"6. Commodities, Energy & Volatility (Bull)",S&P 500 VIX (Long Vol Compression),-1x
 2026-12-07,SVIX,SVIX,-4199000.0,18.26,-0.0554,49015000.0,0.0,-4199000.0,-0.3047,-193883000.0,155024000.0,BALANCED,-27.6165,"6. Commodities, Energy & Volatility (Bull)",S&P 500 VIX (Long Vol Compression),-1x
+2026-12-08,SVIX,SVIX,-10275000.0,19.03,0.0423,38740000.0,0.0,-10275000.0,-0.445,-142443000.0,74817000.0,BALANCED,-33.1247,"6. Commodities, Energy & Volatility (Bull)",S&P 500 VIX (Long Vol Compression),-1x
 2016-01-04,SVXY,SVXY,9633000.0,48.17,-0.0521,9633000.0,9633000.0,0.0,0.0,9633000.0,9633000.0,BALANCED,12.0,"6. Commodities, Energy & Volatility (Bull)",S&P 500 VIX (Long Vol Compression),-0.5x
 2016-01-05,SVXY,SVXY,41602000.0,48.94,0.0162,51235000.0,41602000.0,0.0,0.0,51235000.0,51235000.0,BALANCED,14.0,"6. Commodities, Energy & Volatility (Bull)",S&P 500 VIX (Long Vol Compression),-0.5x
 2016-01-06,SVXY,SVXY,9437000.0,47.19,-0.0359,60672000.0,9437000.0,0.0,0.0,60672000.0,60672000.0,BALANCED,16.0,"6. Commodities, Energy & Volatility (Bull)",S&P 500 VIX (Long Vol Compression),-0.5x
@@ -149524,6 +149612,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,SVXY,SVXY,0.0,56.29,-0.0009,-461271000.0,0.0,0.0,-0.2799,11268000.0,81829000.0,BALANCED,3.0022,"6. Commodities, Energy & Volatility (Bull)",S&P 500 VIX (Long Vol Compression),-0.5x
 2026-12-04,SVXY,SVXY,5424000.0,54.24,-0.0363,-455847000.0,5424000.0,0.0,0.3533,16692000.0,87253000.0,BALANCED,20.8315,"6. Commodities, Energy & Volatility (Bull)",S&P 500 VIX (Long Vol Compression),-0.5x
 2026-12-07,SVXY,SVXY,0.0,52.8,-0.0267,-455847000.0,0.0,0.0,-0.3159,16692000.0,79036000.0,BALANCED,2.1021,"6. Commodities, Energy & Volatility (Bull)",S&P 500 VIX (Long Vol Compression),-0.5x
+2026-12-08,SVXY,SVXY,0.0,53.96,0.022,-455847000.0,0.0,0.0,-0.3159,16692000.0,64422000.0,BALANCED,2.1021,"6. Commodities, Energy & Volatility (Bull)",S&P 500 VIX (Long Vol Compression),-0.5x
 2022-05-03,TARK,TARK,3107000.0,77.675,0.0,3107000.0,3107000.0,0.0,0.0,3107000.0,3107000.0,BALANCED,12.0,"2. Technology, Semiconductor & Thematic (Bull)",ARKK Innovation,+2x
 2022-05-04,TARK,TARK,1712000.0,85.625,0.1024,4819000.0,1712000.0,0.0,0.0,4819000.0,4819000.0,BALANCED,14.0,"2. Technology, Semiconductor & Thematic (Bull)",ARKK Innovation,+2x
 2022-05-05,TARK,TARK,703000.0,70.325,-0.1786,5522000.0,703000.0,0.0,0.0,5522000.0,5522000.0,BALANCED,16.0,"2. Technology, Semiconductor & Thematic (Bull)",ARKK Innovation,+2x
@@ -153401,6 +153490,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,TECL,TECL,75685000.0,126.14,0.056,-2425828000.0,75685000.0,0.0,0.1728,32368000.0,214794000.0,BALANCED,18.3197,"2. Technology, Semiconductor & Thematic (Bull)",Technology Select,+3x
 2026-12-04,TECL,TECL,156664000.0,111.9,-0.1129,-2269164000.0,156664000.0,0.0,0.3704,233565000.0,345463000.0,BALANCED,25.2604,"2. Technology, Semiconductor & Thematic (Bull)",Technology Select,+3x
 2026-12-07,TECL,TECL,-20875000.0,104.37,-0.0673,-2290039000.0,0.0,-20875000.0,-0.0851,253109000.0,367846000.0,BALANCED,5.8723,"2. Technology, Semiconductor & Thematic (Bull)",Technology Select,+3x
+2026-12-08,TECL,TECL,5445000.0,108.89,0.0433,-2284594000.0,5445000.0,0.0,-0.023,264699000.0,227042000.0,BALANCED,11.4238,"2. Technology, Semiconductor & Thematic (Bull)",Technology Select,+3x
 2025-05-14,TEMT,TEMT,2897000.0,79.02,0.0,2897000.0,2897000.0,0.0,0.0,2897000.0,2897000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Tempus AI (TEM),+2x
 2025-05-15,TEMT,TEMT,4665000.0,73.65,-0.0679,7562000.0,4665000.0,0.0,0.0,7562000.0,7562000.0,BALANCED,14.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Tempus AI (TEM),+2x
 2025-05-16,TEMT,TEMT,402000.0,80.43,0.0918,7964000.0,402000.0,0.0,0.0,7964000.0,7964000.0,BALANCED,16.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Tempus AI (TEM),+2x
@@ -156545,6 +156635,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,TLT,TLT,303423000.0,79.85,0.0011,58455384000.0,303423000.0,0.0,0.5303,1242727000.0,1684359000.0,BALANCED,27.2563,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",ICE U.S. Treasury 20+ Year Bond Index,1x
 2026-12-04,TLT,TLT,-24139000.0,80.46,0.0077,58431245000.0,0.0,-24139000.0,-0.2305,1137270000.0,1480033000.0,BALANCED,2.238,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",ICE U.S. Treasury 20+ Year Bond Index,1x
 2026-12-07,TLT,TLT,-128961000.0,80.6,0.0017,58302284000.0,0.0,-128961000.0,-0.5046,1130542000.0,1555760000.0,BALANCED,-6.6151,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",ICE U.S. Treasury 20+ Year Bond Index,1x
+2026-12-08,TLT,TLT,-208895000.0,80.34,-0.0032,58093389000.0,0.0,-208895000.0,-0.6653,1568532000.0,1559871000.0,BALANCED,-12.6333,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",ICE U.S. Treasury 20+ Year Bond Index,1x
 2016-01-04,TMF,TMF,0.0,191.025,0.0173,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"7. Fixed Income, Currencies & Crypto (Bull)",20+ Year Treasury,+3x
 2016-01-05,TMF,TMF,-3774000.0,188.725,-0.0121,-3774000.0,0.0,-3774000.0,0.0,-3774000.0,-3774000.0,BALANCED,-12.0,"7. Fixed Income, Currencies & Crypto (Bull)",20+ Year Treasury,+3x
 2016-01-06,TMF,TMF,0.0,196.35,0.0404,-3774000.0,0.0,0.0,0.0,-3774000.0,-3774000.0,BALANCED,-10.0,"7. Fixed Income, Currencies & Crypto (Bull)",20+ Year Treasury,+3x
@@ -159273,6 +159364,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,TMF,TMF,0.0,28.03,0.0023,4932911000.0,0.0,0.0,0.7695,-73137000.0,-147895000.0,BALANCED,9.2383,"7. Fixed Income, Currencies & Crypto (Bull)",20+ Year Treasury,+3x
 2026-12-04,TMF,TMF,0.0,28.68,0.0232,4932911000.0,0.0,0.0,0.7196,-74599000.0,-144874000.0,BALANCED,7.9904,"7. Fixed Income, Currencies & Crypto (Bull)",20+ Year Treasury,+3x
 2026-12-07,TMF,TMF,5760000.0,28.8,0.0042,4938671000.0,5760000.0,0.0,1.1804,-33456000.0,-131552000.0,BALANCED,21.5097,"7. Fixed Income, Currencies & Crypto (Bull)",20+ Year Treasury,+3x
+2026-12-08,TMF,TMF,-1426000.0,28.53,-0.0096,4937245000.0,0.0,-1426000.0,0.4689,-16642000.0,-131526000.0,BALANCED,-0.2763,"7. Fixed Income, Currencies & Crypto (Bull)",20+ Year Treasury,+3x
 2016-01-04,TMV,TMV,0.0,68.475,-0.0175,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),20+ Year Treasury (Yield Spike / Inflation),-3x
 2016-01-05,TMV,TMV,0.0,69.3,0.012,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),20+ Year Treasury (Yield Spike / Inflation),-3x
 2016-01-06,TMV,TMV,0.0,66.5,-0.0405,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),20+ Year Treasury (Yield Spike / Inflation),-3x
@@ -162001,6 +162093,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,TMV,TMV,0.0,45.15,-0.0021,-435899000.0,0.0,0.0,0.0692,-4525000.0,-24128000.0,BALANCED,-8.2691,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),20+ Year Treasury (Yield Spike / Inflation),-3x
 2026-12-04,TMV,TMV,0.0,44.13,-0.0226,-435899000.0,0.0,0.0,0.064,-4525000.0,-22017000.0,BALANCED,-8.4012,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),20+ Year Treasury (Yield Spike / Inflation),-3x
 2026-12-07,TMV,TMV,0.0,43.96,-0.004,-435899000.0,0.0,0.0,0.064,-4525000.0,-22017000.0,BALANCED,-8.4012,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),20+ Year Treasury (Yield Spike / Inflation),-3x
+2026-12-08,TMV,TMV,0.0,44.39,0.0098,-435899000.0,0.0,0.0,0.0587,-4525000.0,-17630000.0,BALANCED,-8.5319,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),20+ Year Treasury (Yield Spike / Inflation),-3x
 2016-01-04,TNA,TNA,-17769000.0,29.615,-0.072,-17769000.0,0.0,-17769000.0,0.0,-17769000.0,-17769000.0,BALANCED,-12.0,1. Broad Market Equity Index (Bull),Russell 2000,+3x
 2016-01-05,TNA,TNA,0.0,29.76,0.0049,-17769000.0,0.0,0.0,0.0,-17769000.0,-17769000.0,BALANCED,-10.0,1. Broad Market Equity Index (Bull),Russell 2000,+3x
 2016-01-06,TNA,TNA,0.0,28.47,-0.0434,-17769000.0,0.0,0.0,0.0,-17769000.0,-17769000.0,BALANCED,-10.0,1. Broad Market Equity Index (Bull),Russell 2000,+3x
@@ -164729,6 +164822,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,TNA,TNA,2717000.0,54.35,-0.0029,-2513275000.0,2717000.0,0.0,0.5729,-76984000.0,-105442000.0,BALANCED,6.323,1. Broad Market Equity Index (Bull),Russell 2000,+3x
 2026-12-04,TNA,TNA,5393000.0,53.93,-0.0076,-2507882000.0,5393000.0,0.0,0.7089,-39966000.0,-110809000.0,BALANCED,11.7224,1. Broad Market Equity Index (Bull),Russell 2000,+3x
 2026-12-07,TNA,TNA,-12798000.0,51.19,-0.0508,-2520680000.0,0.0,-12798000.0,-0.5616,-23765000.0,-100041000.0,BALANCED,-26.039,1. Broad Market Equity Index (Bull),Russell 2000,+3x
+2026-12-08,TNA,TNA,5068000.0,50.68,-0.01,-2515612000.0,5068000.0,0.0,0.7129,-18697000.0,-74778000.0,BALANCED,9.8223,1. Broad Market Equity Index (Bull),Russell 2000,+3x
 2016-01-04,TQQQ,TQQQ,-16071000.0,2.2321,-0.0616,-16071000.0,0.0,-16071000.0,0.0,-16071000.0,-16071000.0,BALANCED,-12.0,1. Broad Market Equity Index (Bull),NASDAQ-100,+3x
 2016-01-05,TQQQ,TQQQ,90236000.0,2.2117,-0.0091,74165000.0,90236000.0,0.0,0.0,74165000.0,74165000.0,BALANCED,12.0,1. Broad Market Equity Index (Bull),NASDAQ-100,+3x
 2016-01-06,TQQQ,TQQQ,0.0,2.1519,-0.027,74165000.0,0.0,0.0,0.0,74165000.0,74165000.0,BALANCED,10.0,1. Broad Market Equity Index (Bull),NASDAQ-100,+3x
@@ -167458,6 +167552,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,TQQQ,TQQQ,-96542000.0,53.63,0.0266,-5598642000.0,0.0,-96542000.0,-0.837,302862000.0,3657822000.0,BALANCED,-14.9252,1. Broad Market Equity Index (Bull),NASDAQ-100,+3x
 2026-12-04,TQQQ,TQQQ,-108766000.0,49.44,-0.0782,-5707408000.0,0.0,-108766000.0,-0.8462,-390929000.0,3242149000.0,BALANCED,-37.156,1. Broad Market Equity Index (Bull),NASDAQ-100,+3x
 2026-12-07,TQQQ,TQQQ,-23498000.0,47.0,-0.0494,-5730906000.0,0.0,-23498000.0,-0.5388,-285421000.0,2347786000.0,BALANCED,-31.4706,1. Broad Market Equity Index (Bull),NASDAQ-100,+3x
+2026-12-08,TQQQ,TQQQ,84425000.0,48.24,0.0265,-5646481000.0,84425000.0,0.0,-0.1964,-251484000.0,2388993000.0,BALANCED,-12.9109,1. Broad Market Equity Index (Bull),NASDAQ-100,+3x
 2022-08-09,TSLL,TSLL,6621000.0,24.08,0.0,6621000.0,6621000.0,0.0,0.0,6621000.0,6621000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Tesla (TSLA),+2x
 2022-08-10,TSLL,TSLL,0.0,25.48,0.0582,6621000.0,0.0,0.0,0.0,6621000.0,6621000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Tesla (TSLA),+2x
 2022-08-11,TSLL,TSLL,3058000.0,24.47,-0.0397,9679000.0,3058000.0,0.0,0.0,9679000.0,9679000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Tesla (TSLA),+2x
@@ -168550,6 +168645,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,TSLL,TSLL,5075000.0,11.94,0.0006,1542425000.0,5075000.0,0.0,0.6438,-109648000.0,-167315000.0,BALANCED,8.096,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Tesla (TSLA),+2x
 2026-12-04,TSLL,TSLL,35917000.0,11.14,-0.0673,1578342000.0,35917000.0,0.0,1.39,-64439000.0,-151203000.0,BALANCED,28.7496,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Tesla (TSLA),+2x
 2026-12-07,TSLL,TSLL,50093000.0,8.83,-0.2074,1628435000.0,50093000.0,0.0,1.6294,17706000.0,-167573000.0,ACCUMULATION,56.7338,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Tesla (TSLA),+2x
+2026-12-08,TSLL,TSLL,60397000.0,8.66,-0.019,1688832000.0,60397000.0,0.0,1.8115,139846000.0,-106190000.0,ACCUMULATION,63.2884,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Tesla (TSLA),+2x
 2022-07-14,TSLQ,TSLQ,35000.0,894.852,0.0,35000.0,35000.0,0.0,0.0,35000.0,35000.0,BALANCED,12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Tesla,-1x
 2022-07-15,TSLQ,TSLQ,152000.0,889.38,-0.0061,187000.0,152000.0,0.0,0.0,187000.0,187000.0,BALANCED,14.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Tesla,-1x
 2022-07-18,TSLQ,TSLQ,420000.0,887.22,-0.0024,607000.0,420000.0,0.0,0.0,607000.0,607000.0,BALANCED,16.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Tesla,-1x
@@ -170480,6 +170576,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,TSLR,TSLR,-2489000.0,20.74,0.0006,-4510000.0,0.0,-2489000.0,-0.0277,-3111000.0,-3207000.0,BALANCED,-12.6916,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Tesla,+2x
 2026-12-04,TSLR,TSLR,0.0,19.34,-0.0673,-4510000.0,0.0,0.0,0.0127,-3111000.0,-4735000.0,BALANCED,-9.6832,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Tesla,+2x
 2026-12-07,TSLR,TSLR,-613000.0,15.33,-0.2075,-5123000.0,0.0,-613000.0,0.1016,-3724000.0,-3482000.0,BALANCED,-9.4599,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Tesla,+2x
+2026-12-08,TSLR,TSLR,0.0,15.04,-0.0188,-5123000.0,0.0,0.0,0.0067,-3102000.0,-3482000.0,BALANCED,-9.833,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Tesla,+2x
 2023-10-19,TSLT,TSLT,610000.0,20.34,0.0,610000.0,610000.0,0.0,0.0,610000.0,610000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Tesla (TSLA),+2x
 2023-10-20,TSLT,TSLT,0.0,20.34,0.0,610000.0,0.0,0.0,0.0,610000.0,610000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Tesla (TSLA),+2x
 2023-10-23,TSLT,TSLT,0.0,18.83,-0.0743,610000.0,0.0,0.0,0.0,610000.0,610000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Tesla (TSLA),+2x
@@ -172049,6 +172146,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-02,TSLZ,TSLZ,2095000.0,7.23,-0.0522,203018000.0,2095000.0,0.0,1.9448,-525000.0,-6853000.0,ACCUMULATION,40.6188,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Tesla (Single-Stock Tactical Short),-2x
 2026-12-03,TSLZ,TSLZ,2671000.0,7.22,-0.0008,205689000.0,2671000.0,0.0,2.1772,2146000.0,-3247000.0,ACCUMULATION,68.4291,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Tesla (Single-Stock Tactical Short),-2x
 2026-12-04,TSLZ,TSLZ,-693000.0,7.7,0.0669,204996000.0,0.0,-693000.0,-0.5935,1453000.0,-3940000.0,BALANCED,-6.8377,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Tesla (Single-Stock Tactical Short),-2x
+2026-12-07,TSLZ,TSLZ,-1581000.0,9.3,0.2072,203415000.0,0.0,-1581000.0,-1.2695,2492000.0,-3580000.0,BALANCED,-25.7386,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Tesla (Single-Stock Tactical Short),-2x
 2024-11-11,TSMU,TSMU,749000.0,24.97,0.0,749000.0,749000.0,0.0,0.0,749000.0,749000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Taiwan Semi (TSM),+2x
 2024-11-12,TSMU,TSMU,0.0,24.34,-0.0251,749000.0,0.0,0.0,0.0,749000.0,749000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Taiwan Semi (TSM),+2x
 2024-11-13,TSMU,TSMU,0.0,23.03,-0.0538,749000.0,0.0,0.0,0.0,749000.0,749000.0,BALANCED,10.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Taiwan Semi (TSM),+2x
@@ -172569,6 +172667,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,TSMU,TSMU,0.0,47.83,0.029,16795000.0,0.0,0.0,-0.2928,0.0,1464000.0,BALANCED,-7.3202,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Taiwan Semi (TSM),+2x
 2026-12-04,TSMU,TSMU,0.0,43.28,-0.0951,16795000.0,0.0,0.0,-0.2928,0.0,1464000.0,BALANCED,-7.3202,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Taiwan Semi (TSM),+2x
 2026-12-07,TSMU,TSMU,0.0,39.01,-0.0986,16795000.0,0.0,0.0,-0.2928,0.0,1464000.0,BALANCED,-7.3202,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Taiwan Semi (TSM),+2x
+2026-12-08,TSMU,TSMU,0.0,38.27,-0.0191,16795000.0,0.0,0.0,-0.2232,0.0,1464000.0,BALANCED,-5.5803,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Taiwan Semi (TSM),+2x
 2016-01-04,TYD,TYD,0.0,45.16,0.0093,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"7. Fixed Income, Currencies & Crypto (Bull)",7-10 Year Treasury,+3x
 2016-01-05,TYD,TYD,0.0,45.12,-0.0009,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"7. Fixed Income, Currencies & Crypto (Bull)",7-10 Year Treasury,+3x
 2016-01-06,TYD,TYD,0.0,45.93,0.018,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"7. Fixed Income, Currencies & Crypto (Bull)",7-10 Year Treasury,+3x
@@ -175296,6 +175395,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,TYD,TYD,0.0,20.8,-0.001,45454000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"7. Fixed Income, Currencies & Crypto (Bull)",7-10 Year Treasury,+3x
 2026-12-04,TYD,TYD,0.0,21.12,0.0154,45454000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"7. Fixed Income, Currencies & Crypto (Bull)",7-10 Year Treasury,+3x
 2026-12-07,TYD,TYD,0.0,21.17,0.0027,45454000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"7. Fixed Income, Currencies & Crypto (Bull)",7-10 Year Treasury,+3x
+2026-12-08,TYD,TYD,0.0,21.1,-0.0036,45454000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"7. Fixed Income, Currencies & Crypto (Bull)",7-10 Year Treasury,+3x
 2016-01-04,TZA,TZA,-12004000.0,19208.0,0.0718,-12004000.0,0.0,-12004000.0,0.0,-12004000.0,-12004000.0,BALANCED,-12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Russell 2000 (Small-Cap Risk-Off),-3x
 2016-01-05,TZA,TZA,2388000.0,19108.0,-0.0052,-9616000.0,2388000.0,0.0,0.0,-9616000.0,-9616000.0,BALANCED,-8.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Russell 2000 (Small-Cap Risk-Off),-3x
 2016-01-06,TZA,TZA,0.0,19932.0,0.0432,-9616000.0,0.0,0.0,0.0,-9616000.0,-9616000.0,BALANCED,-10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Russell 2000 (Small-Cap Risk-Off),-3x
@@ -178025,6 +178125,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,TZA,TZA,0.0,46.83,0.0031,1924098000.0,0.0,0.0,0.1226,45067000.0,904000.0,BALANCED,13.0645,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Russell 2000 (Small-Cap Risk-Off),-3x
 2026-12-04,TZA,TZA,-7074000.0,47.16,0.0072,1917024000.0,0.0,-7074000.0,-0.4675,16266000.0,-1249000.0,BALANCED,-3.6872,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Russell 2000 (Small-Cap Risk-Off),-3x
 2026-12-07,TZA,TZA,0.0,49.61,0.0519,1917024000.0,0.0,0.0,0.15,18678000.0,-1249000.0,BALANCED,13.75,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Russell 2000 (Small-Cap Risk-Off),-3x
+2026-12-08,TZA,TZA,0.0,50.1,0.01,1917024000.0,0.0,0.0,0.15,13933000.0,1025000.0,BALANCED,13.75,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Russell 2000 (Small-Cap Risk-Off),-3x
 2024-09-04,UBRL,UBRL,49073000.0,24.74,0.0,49073000.0,49073000.0,0.0,0.0,49073000.0,49073000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Uber Technologies (UBER),+2x
 2024-09-05,UBRL,UBRL,-47893000.0,24.51,-0.0091,1180000.0,0.0,-47893000.0,0.0,1180000.0,1180000.0,BALANCED,8.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Uber Technologies (UBER),+2x
 2024-09-06,UBRL,UBRL,0.0,23.34,-0.0478,1180000.0,0.0,0.0,0.0,1180000.0,1180000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Uber Technologies (UBER),+2x
@@ -178593,6 +178694,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,UBRL,UBRL,0.0,11.31,-0.0241,24614000.0,0.0,0.0,0.3729,-345000.0,-3063000.0,BALANCED,-0.6773,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Uber Technologies (UBER),+2x
 2026-12-04,UBRL,UBRL,0.0,11.03,-0.0247,24614000.0,0.0,0.0,0.3729,-345000.0,-3063000.0,BALANCED,-0.6773,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Uber Technologies (UBER),+2x
 2026-12-07,UBRL,UBRL,0.0,10.79,-0.0217,24614000.0,0.0,0.0,0.3729,0.0,-3063000.0,BALANCED,9.3227,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Uber Technologies (UBER),+2x
+2026-12-08,UBRL,UBRL,0.0,10.29,-0.0466,24614000.0,0.0,0.0,0.3729,0.0,-3063000.0,BALANCED,9.3227,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Uber Technologies (UBER),+2x
 2016-01-04,UCO,ARCX:UCO,0.0,155.375,-0.0117,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"6. Commodities, Energy & Volatility (Bull)",Crude Oil,+2x
 2016-01-05,UCO,ARCX:UCO,0.0,149.125,-0.0406,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"6. Commodities, Energy & Volatility (Bull)",Crude Oil,+2x
 2016-01-06,UCO,ARCX:UCO,0.0,133.25,-0.1065,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"6. Commodities, Energy & Volatility (Bull)",Crude Oil,+2x
@@ -181312,6 +181414,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,UCO,ARCX:UCO,0.0,49.76,-0.0474,-3283409000.0,0.0,0.0,-0.138,7451000.0,-6294000.0,BALANCED,6.5491,"6. Commodities, Energy & Volatility (Bull)",Crude Oil,+2x
 2026-12-04,UCO,ARCX:UCO,-4829000.0,48.29,-0.0296,-3288238000.0,0.0,-4829000.0,-0.7655,-2217000.0,-8466000.0,BALANCED,-31.1367,"6. Commodities, Energy & Volatility (Bull)",Crude Oil,+2x
 2026-12-07,UCO,ARCX:UCO,0.0,47.52,-0.0159,-3288238000.0,0.0,0.0,-0.1185,-2217000.0,-13925000.0,BALANCED,-12.9624,"6. Commodities, Energy & Volatility (Bull)",Crude Oil,+2x
+2026-12-08,UCO,ARCX:UCO,0.0,48.21,0.0146,-3288238000.0,0.0,0.0,-0.0287,-2217000.0,-13925000.0,BALANCED,-10.7184,"6. Commodities, Energy & Volatility (Bull)",Crude Oil,+2x
 2016-01-04,UDOW,UDOW,-12306000.0,7.6912,-0.0469,-12306000.0,0.0,-12306000.0,0.0,-12306000.0,-12306000.0,BALANCED,-12.0,1. Broad Market Equity Index (Bull),Dow Jones 30,+3x
 2016-01-05,UDOW,UDOW,18489000.0,7.7038,0.0016,6183000.0,18489000.0,0.0,0.0,6183000.0,6183000.0,BALANCED,12.0,1. Broad Market Equity Index (Bull),Dow Jones 30,+3x
 2016-01-06,UDOW,UDOW,0.0,7.3712,-0.0432,6183000.0,0.0,0.0,0.0,6183000.0,6183000.0,BALANCED,10.0,1. Broad Market Equity Index (Bull),Dow Jones 30,+3x
@@ -184040,6 +184143,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,UDOW,UDOW,-12396000.0,61.98,-0.0054,-813665000.0,0.0,-12396000.0,-1.386,-18351000.0,-32604000.0,BALANCED,-46.6488,1. Broad Market Equity Index (Bull),Dow Jones 30,+3x
 2026-12-04,UDOW,UDOW,0.0,60.49,-0.0241,-813665000.0,0.0,0.0,0.2632,-9280000.0,-42203000.0,BALANCED,-3.4201,1. Broad Market Equity Index (Bull),Dow Jones 30,+3x
 2026-12-07,UDOW,UDOW,0.0,59.3,-0.0196,-813665000.0,0.0,0.0,0.2213,-9280000.0,-35897000.0,BALANCED,-4.4666,1. Broad Market Equity Index (Bull),Dow Jones 30,+3x
+2026-12-08,UDOW,UDOW,-6041000.0,60.41,0.0186,-819706000.0,0.0,-6041000.0,-0.6084,-15321000.0,-41938000.0,BALANCED,-27.2099,1. Broad Market Equity Index (Bull),Dow Jones 30,+3x
 2016-01-04,UGL,UGL,0.0,7.7425,0.0418,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"6. Commodities, Energy & Volatility (Bull)",Gold,+2x
 2016-01-05,UGL,UGL,0.0,7.6675,-0.0097,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"6. Commodities, Energy & Volatility (Bull)",Gold,+2x
 2016-01-06,UGL,UGL,0.0,7.8725,0.0267,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"6. Commodities, Energy & Volatility (Bull)",Gold,+2x
@@ -186761,6 +186865,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,UGL,UGL,0.0,36.14,0.0497,164976000.0,0.0,0.0,0.0352,-6648000.0,5912000.0,BALANCED,-9.1189,"6. Commodities, Energy & Volatility (Bull)",Gold,+2x
 2026-12-04,UGL,UGL,0.0,36.39,0.0067,164976000.0,0.0,0.0,0.0352,3620000.0,12517000.0,BALANCED,10.8811,"6. Commodities, Energy & Volatility (Bull)",Gold,+2x
 2026-12-07,UGL,UGL,3642000.0,36.42,0.001,168618000.0,3642000.0,0.0,0.572,-1284000.0,18319000.0,BALANCED,6.301,"6. Commodities, Energy & Volatility (Bull)",Gold,+2x
+2026-12-08,UGL,UGL,-9165000.0,36.66,0.0066,159453000.0,0.0,-9165000.0,-1.2943,-2080000.0,4748000.0,BALANCED,-44.3586,"6. Commodities, Energy & Volatility (Bull)",Gold,+2x
 2016-01-04,UPRO,UPRO,-44895000.0,9.9767,-0.0453,-44895000.0,0.0,-44895000.0,0.0,-44895000.0,-44895000.0,BALANCED,-12.0,1. Broad Market Equity Index (Bull),S&P 500,+3x
 2016-01-05,UPRO,UPRO,36126000.0,10.035,0.0058,-8769000.0,36126000.0,0.0,0.0,-8769000.0,-8769000.0,BALANCED,-8.0,1. Broad Market Equity Index (Bull),S&P 500,+3x
 2016-01-06,UPRO,UPRO,0.0,9.65,-0.0384,-8769000.0,0.0,0.0,0.0,-8769000.0,-8769000.0,BALANCED,-10.0,1. Broad Market Equity Index (Bull),S&P 500,+3x
@@ -189487,6 +189592,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,UPRO,UPRO,0.0,127.77,0.0017,-2142209000.0,0.0,0.0,-0.2834,6639000.0,187758000.0,BALANCED,2.9144,1. Broad Market Equity Index (Bull),S&P 500,+3x
 2026-12-04,UPRO,UPRO,12209000.0,122.09,-0.0445,-2130000000.0,12209000.0,0.0,0.1882,24964000.0,174403000.0,BALANCED,16.7057,1. Broad Market Equity Index (Bull),S&P 500,+3x
 2026-12-07,UPRO,UPRO,5917000.0,118.34,-0.0307,-2124083000.0,5917000.0,0.0,-0.0776,30881000.0,90062000.0,BALANCED,12.0606,1. Broad Market Equity Index (Bull),S&P 500,+3x
+2026-12-08,UPRO,UPRO,0.0,120.0,0.014,-2124083000.0,0.0,0.0,-0.3202,30881000.0,90062000.0,BALANCED,1.9945,1. Broad Market Equity Index (Bull),S&P 500,+3x
 2025-06-11,UPSX,UPSX,1269000.0,126.85,0.0,1269000.0,1269000.0,0.0,0.0,1269000.0,1269000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Upstart Holdings (UPST),+2x
 2025-06-12,UPSX,UPSX,562000.0,112.35,-0.1146,1831000.0,562000.0,0.0,0.0,1831000.0,1831000.0,BALANCED,14.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Upstart Holdings (UPST),+2x
 2025-06-13,UPSX,UPSX,203000.0,101.7,-0.0946,2034000.0,203000.0,0.0,0.0,2034000.0,2034000.0,BALANCED,16.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Upstart Holdings (UPST),+2x
@@ -192592,6 +192698,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,URE,URE,0.0,66.98,0.005,-231549000.0,0.0,0.0,0.1826,0.0,0.0,BALANCED,4.5644,3. Sector Specific Leveraged (Bull),U.S. Real Estate,+2x
 2026-12-04,URE,URE,0.0,68.32,0.02,-231549000.0,0.0,0.0,0.1826,0.0,0.0,BALANCED,4.5644,3. Sector Specific Leveraged (Bull),U.S. Real Estate,+2x
 2026-12-07,URE,URE,0.0,67.74,-0.0085,-231549000.0,0.0,0.0,0.1826,0.0,0.0,BALANCED,4.5644,3. Sector Specific Leveraged (Bull),U.S. Real Estate,+2x
+2026-12-08,URE,URE,0.0,67.44,-0.0044,-231549000.0,0.0,0.0,0.1826,0.0,0.0,BALANCED,4.5644,3. Sector Specific Leveraged (Bull),U.S. Real Estate,+2x
 2016-01-04,URTY,URTY,0.0,34.525,-0.0718,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,1. Broad Market Equity Index (Bull),Russell 2000,+3x
 2016-01-05,URTY,URTY,0.0,34.7,0.0051,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,1. Broad Market Equity Index (Bull),Russell 2000,+3x
 2016-01-06,URTY,URTY,0.0,33.195,-0.0434,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,1. Broad Market Equity Index (Bull),Russell 2000,+3x
@@ -195315,6 +195422,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,URTY,URTY,0.0,63.06,-0.0029,-189506000.0,0.0,0.0,0.076,-12544000.0,-14735000.0,BALANCED,-8.099,1. Broad Market Equity Index (Bull),Russell 2000,+3x
 2026-12-04,URTY,URTY,0.0,62.63,-0.0068,-189506000.0,0.0,0.0,0.0935,-9486000.0,-17779000.0,BALANCED,-7.6625,1. Broad Market Equity Index (Bull),Russell 2000,+3x
 2026-12-07,URTY,URTY,2970000.0,59.4,-0.0516,-186536000.0,2970000.0,0.0,0.5237,-6516000.0,-17932000.0,BALANCED,5.0937,1. Broad Market Equity Index (Bull),Russell 2000,+3x
+2026-12-08,URTY,URTY,2940000.0,58.81,-0.0099,-183596000.0,2940000.0,0.0,0.5016,-3576000.0,-14992000.0,BALANCED,6.5394,1. Broad Market Equity Index (Bull),Russell 2000,+3x
 2016-01-04,USD,ARCX:USD,10518000.0,0.8765,-0.0236,10518000.0,10518000.0,0.0,0.0,10518000.0,10518000.0,BALANCED,12.0,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+2x
 2016-01-05,USD,ARCX:USD,0.0,0.8604,-0.0183,10518000.0,0.0,0.0,0.0,10518000.0,10518000.0,BALANCED,10.0,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+2x
 2016-01-06,USD,ARCX:USD,0.0,0.814,-0.054,10518000.0,0.0,0.0,0.0,10518000.0,10518000.0,BALANCED,10.0,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+2x
@@ -198036,6 +198144,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,USD,ARCX:USD,0.0,47.21,0.0429,211691000.0,0.0,0.0,-0.7258,17424000.0,94023000.0,BALANCED,-8.1459,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+2x
 2026-12-04,USD,ARCX:USD,1621000.0,40.53,-0.1415,213312000.0,1621000.0,0.0,-0.3975,13616000.0,88112000.0,BALANCED,2.0635,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+2x
 2026-12-07,USD,ARCX:USD,3312000.0,36.8,-0.092,216624000.0,3312000.0,0.0,-0.0928,16928000.0,76346000.0,BALANCED,11.6799,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+2x
+2026-12-08,USD,ARCX:USD,10539000.0,36.34,-0.0125,227163000.0,10539000.0,0.0,1.2261,22715000.0,82350000.0,BALANCED,46.6515,"2. Technology, Semiconductor & Thematic (Bull)",Semiconductors,+2x
 2022-03-30,UVIX,BATS:UVIX,0.0,153500.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"6. Commodities, Energy & Volatility (Bull)",Long VIX Short-Term Futures Index,+2x
 2022-03-31,UVIX,BATS:UVIX,378000.0,168600.0,0.0984,378000.0,378000.0,0.0,0.0,378000.0,378000.0,BALANCED,12.0,"6. Commodities, Energy & Volatility (Bull)",Long VIX Short-Term Futures Index,+2x
 2022-04-01,UVIX,BATS:UVIX,-338000.0,156450.0,-0.0721,40000.0,0.0,-338000.0,0.0,40000.0,40000.0,BALANCED,8.0,"6. Commodities, Energy & Volatility (Bull)",Long VIX Short-Term Futures Index,+2x
@@ -201912,6 +202021,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,UVXY,BATS:UVXY,2674000.0,17.83,0.0031,6808608000.0,2674000.0,0.0,0.4059,46352000.0,-74636000.0,BALANCED,28.1485,"6. Commodities, Energy & Volatility (Bull)",S&P 500 VIX,+1.5x
 2026-12-04,UVXY,BATS:UVXY,30671000.0,19.79,0.11,6839279000.0,30671000.0,0.0,1.6433,96408000.0,-48673000.0,ACCUMULATION,61.0828,"6. Commodities, Energy & Volatility (Bull)",S&P 500 VIX,+1.5x
 2026-12-07,UVXY,BATS:UVXY,6411000.0,21.37,0.0799,6845690000.0,6411000.0,0.0,0.4697,100739000.0,-26146000.0,BALANCED,33.7421,"6. Commodities, Energy & Volatility (Bull)",S&P 500 VIX,+1.5x
+2026-12-08,UVXY,BATS:UVXY,0.0,19.97,-0.0657,6845690000.0,0.0,0.0,0.132,61972000.0,-1289000.0,BALANCED,13.3008,"6. Commodities, Energy & Volatility (Bull)",S&P 500 VIX,+1.5x
 2016-01-04,UYG,UYG,0.0,22.7567,-0.0386,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,3. Sector Specific Leveraged (Bull),U.S. Financials,+2x
 2016-01-05,UYG,UYG,0.0,22.9567,0.0088,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,3. Sector Specific Leveraged (Bull),U.S. Financials,+2x
 2016-01-06,UYG,UYG,0.0,22.31,-0.0282,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,3. Sector Specific Leveraged (Bull),U.S. Financials,+2x
@@ -204637,6 +204747,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,UYG,UYG,0.0,92.65,-0.021,-944481000.0,0.0,0.0,0.3048,0.0,-6915000.0,BALANCED,7.6188,3. Sector Specific Leveraged (Bull),U.S. Financials,+2x
 2026-12-04,UYG,UYG,0.0,92.15,-0.0054,-944481000.0,0.0,0.0,0.3048,0.0,-6915000.0,BALANCED,7.6188,3. Sector Specific Leveraged (Bull),U.S. Financials,+2x
 2026-12-07,UYG,UYG,-4574000.0,91.47,-0.0073,-949055000.0,0.0,-4574000.0,-3.2091,-4574000.0,-6735000.0,DISTRIBUTION,-92.2277,3. Sector Specific Leveraged (Bull),U.S. Financials,+2x
+2026-12-08,UYG,UYG,0.0,91.83,0.0039,-949055000.0,0.0,0.0,0.3618,-4574000.0,-6735000.0,BALANCED,-0.9542,3. Sector Specific Leveraged (Bull),U.S. Financials,+2x
 2020-01-02,WANT,WANT,6000.0,36.479,0.0,6000.0,6000.0,0.0,0.0,6000.0,6000.0,BALANCED,12.0,3. Sector Specific Leveraged (Bull),Consumer Discretionary,+3x
 2020-01-03,WANT,WANT,0.0,35.666,-0.0223,6000.0,0.0,0.0,0.0,6000.0,6000.0,BALANCED,10.0,3. Sector Specific Leveraged (Bull),Consumer Discretionary,+3x
 2020-01-06,WANT,WANT,1000.0,35.911,0.0069,7000.0,1000.0,0.0,0.0,7000.0,7000.0,BALANCED,12.0,3. Sector Specific Leveraged (Bull),Consumer Discretionary,+3x
@@ -206380,6 +206491,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,WANT,WANT,0.0,42.33,-0.0132,2186000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,3. Sector Specific Leveraged (Bull),Consumer Discretionary,+3x
 2026-12-04,WANT,WANT,0.0,41.45,-0.0207,2186000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,3. Sector Specific Leveraged (Bull),Consumer Discretionary,+3x
 2026-12-07,WANT,WANT,0.0,38.71,-0.0661,2186000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,3. Sector Specific Leveraged (Bull),Consumer Discretionary,+3x
+2026-12-08,WANT,WANT,0.0,38.64,-0.0019,2186000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,3. Sector Specific Leveraged (Bull),Consumer Discretionary,+3x
 2026-01-27,WDCX,WDCX,274000.0,9.15,0.0,274000.0,274000.0,0.0,0.0,274000.0,274000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Western Digital (WDC),+2x
 2026-01-28,WDCX,WDCX,833000.0,11.1033,0.2136,1107000.0,833000.0,0.0,0.0,1107000.0,1107000.0,BALANCED,14.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Western Digital (WDC),+2x
 2026-01-29,WDCX,WDCX,23591000.0,10.9967,-0.0095,24698000.0,23591000.0,0.0,0.0,24698000.0,24698000.0,BALANCED,16.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",Western Digital (WDC),+2x
@@ -208346,6 +208458,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,WEBL,WEBL,0.0,20.74,0.0073,14936000.0,0.0,0.0,-0.3256,1138000.0,4969000.0,BALANCED,1.8595,"2. Technology, Semiconductor & Thematic (Bull)",Dow Jones Internet,+3x
 2026-12-04,WEBL,WEBL,0.0,20.28,-0.0222,14936000.0,0.0,0.0,-0.3256,2068000.0,4969000.0,BALANCED,1.8595,"2. Technology, Semiconductor & Thematic (Bull)",Dow Jones Internet,+3x
 2026-12-07,WEBL,WEBL,0.0,20.28,-0.0003,14936000.0,0.0,0.0,-0.3256,2068000.0,4969000.0,BALANCED,1.8595,"2. Technology, Semiconductor & Thematic (Bull)",Dow Jones Internet,+3x
+2026-12-08,WEBL,WEBL,-2153000.0,21.54,0.0621,12783000.0,0.0,-2153000.0,-3.3956,-1123000.0,2816000.0,DISTRIBUTION,-96.8891,"2. Technology, Semiconductor & Thematic (Bull)",Dow Jones Internet,+3x
 2025-10-23,WULX,WULX,260000.0,25.98,0.0,260000.0,260000.0,0.0,0.0,260000.0,260000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",TeraWulf (WULF),+2x
 2025-10-24,WULX,WULX,0.0,29.32,0.1286,260000.0,0.0,0.0,0.0,260000.0,260000.0,BALANCED,10.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",TeraWulf (WULF),+2x
 2025-10-27,WULX,WULX,145000.0,28.98,-0.0119,405000.0,145000.0,0.0,0.0,405000.0,405000.0,BALANCED,12.0,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",TeraWulf (WULF),+2x
@@ -211380,6 +211493,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,XBI,XBI,-61694000.0,164.52,0.0022,3888521000.0,0.0,-61694000.0,-0.4143,382574000.0,91109000.0,BALANCED,-2.358,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",S&P Biotechnology Select Industry Index,1x
 2026-12-04,XBI,XBI,-24673000.0,164.49,-0.0002,3863848000.0,0.0,-24673000.0,-0.1536,223313000.0,196406000.0,BALANCED,2.161,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",S&P Biotechnology Select Industry Index,1x
 2026-12-07,XBI,XBI,-28271000.0,161.55,-0.0179,3835577000.0,0.0,-28271000.0,-0.1834,102871000.0,137675000.0,BALANCED,-0.5842,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",S&P Biotechnology Select Industry Index,1x
+2026-12-08,XBI,XBI,-23639000.0,157.6,-0.0245,3811938000.0,0.0,-23639000.0,-0.2066,79232000.0,204223000.0,BALANCED,-3.1659,"10. Core Benchmarks, Factor Rotation & High-Beta Anchors",S&P Biotechnology Select Industry Index,1x
 2020-01-02,YANG,YANG,44000.0,715.6,0.0,44000.0,44000.0,0.0,0.0,44000.0,44000.0,BALANCED,12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),China 50 (Geopolitical / China Risk),-3x
 2020-01-03,YANG,YANG,11000.0,761.4,0.064,55000.0,11000.0,0.0,0.0,55000.0,55000.0,BALANCED,14.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),China 50 (Geopolitical / China Risk),-3x
 2020-01-06,YANG,YANG,46000.0,750.4,-0.0144,101000.0,46000.0,0.0,0.0,101000.0,101000.0,BALANCED,16.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),China 50 (Geopolitical / China Risk),-3x
@@ -213123,6 +213237,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,YANG,YANG,0.0,40.76,0.0506,-13378000.0,0.0,0.0,0.2673,-13566000.0,-26399000.0,BALANCED,-3.3174,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),China 50 (Geopolitical / China Risk),-3x
 2026-12-04,YANG,YANG,0.0,41.48,0.0178,-13378000.0,0.0,0.0,0.2333,-13566000.0,-29321000.0,BALANCED,-4.1664,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),China 50 (Geopolitical / China Risk),-3x
 2026-12-07,YANG,YANG,0.0,40.46,-0.0246,-13378000.0,0.0,0.0,0.2153,-7761000.0,-35313000.0,BALANCED,-4.6164,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),China 50 (Geopolitical / China Risk),-3x
+2026-12-08,YANG,YANG,0.0,40.28,-0.0043,-13378000.0,0.0,0.0,0.1974,-3880000.0,-30720000.0,BALANCED,-5.066,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),China 50 (Geopolitical / China Risk),-3x
 2016-01-04,YCL,YCL,0.0,55.47,0.0131,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"7. Fixed Income, Currencies & Crypto (Bull)",JPY/USD,+2x
 2016-01-05,YCL,YCL,0.0,55.82,0.0064,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"7. Fixed Income, Currencies & Crypto (Bull)",JPY/USD,+2x
 2016-01-06,YCL,YCL,0.0,56.33,0.0092,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"7. Fixed Income, Currencies & Crypto (Bull)",JPY/USD,+2x
@@ -215848,6 +215963,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,YCL,YCL,0.0,17.42,-0.0006,36033000.0,0.0,0.0,0.4916,-887000.0,-3581000.0,BALANCED,2.2891,"7. Fixed Income, Currencies & Crypto (Bull)",JPY/USD,+2x
 2026-12-04,YCL,YCL,0.0,17.46,0.0024,36033000.0,0.0,0.0,0.4916,0.0,-3581000.0,BALANCED,12.2891,"7. Fixed Income, Currencies & Crypto (Bull)",JPY/USD,+2x
 2026-12-07,YCL,YCL,0.0,17.53,0.0036,36033000.0,0.0,0.0,0.4916,0.0,-2681000.0,BALANCED,12.2891,"7. Fixed Income, Currencies & Crypto (Bull)",JPY/USD,+2x
+2026-12-08,YCL,YCL,0.0,17.43,-0.0053,36033000.0,0.0,0.0,0.4916,0.0,-1775000.0,BALANCED,12.2891,"7. Fixed Income, Currencies & Crypto (Bull)",JPY/USD,+2x
 2016-01-04,YINN,YINN,0.0,320.2,-0.097,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,8. International / Country (Bull),China 50,+3x
 2016-01-05,YINN,YINN,0.0,314.8,-0.0168,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,8. International / Country (Bull),China 50,+3x
 2016-01-06,YINN,YINN,0.0,294.2,-0.0655,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,8. International / Country (Bull),China 50,+3x
@@ -218601,6 +218717,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,YINN,YINN,0.0,18.53,-0.0504,1361947000.0,0.0,0.0,-0.1112,-2926000.0,-8912000.0,BALANCED,-12.7788,8. International / Country (Bull),China 50,+3x
 2026-12-04,YINN,YINN,-1821000.0,18.21,-0.0173,1360126000.0,0.0,-1821000.0,-0.5737,-4747000.0,-18651000.0,BALANCED,-26.3418,8. International / Country (Bull),China 50,+3x
 2026-12-07,YINN,YINN,0.0,18.66,0.0248,1360126000.0,0.0,0.0,0.0438,-4747000.0,-17365000.0,BALANCED,-8.9053,8. International / Country (Bull),China 50,+3x
+2026-12-08,YINN,YINN,0.0,18.75,0.0045,1360126000.0,0.0,0.0,0.082,-2797000.0,-17365000.0,BALANCED,-7.9502,8. International / Country (Bull),China 50,+3x
 2016-01-04,ZSL,ZSL,0.0,10062.4,-0.0261,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Silver,-2x
 2016-01-05,ZSL,ZSL,-6280000.0,10048.0,-0.0015,-6280000.0,0.0,-6280000.0,0.0,-6280000.0,-6280000.0,BALANCED,-12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Silver,-2x
 2016-01-06,ZSL,ZSL,3142000.0,10054.4,0.0007,-3138000.0,3142000.0,0.0,0.0,-3138000.0,-3138000.0,BALANCED,-8.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Silver,-2x
@@ -221323,6 +221440,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,ZSL,ZSL,0.0,42.47,-0.0742,80001000.0,0.0,0.0,0.3191,-2410000.0,-25236000.0,BALANCED,-2.0214,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Silver,-2x
 2026-12-04,ZSL,ZSL,0.0,42.95,0.0113,80001000.0,0.0,0.0,0.3191,0.0,-25236000.0,BALANCED,7.9786,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Silver,-2x
 2026-12-07,ZSL,ZSL,0.0,44.93,0.0461,80001000.0,0.0,0.0,0.2985,0.0,-36011000.0,BALANCED,7.462,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Silver,-2x
+2026-12-08,ZSL,ZSL,4435000.0,44.35,-0.0128,84436000.0,4435000.0,0.0,1.0573,4435000.0,-24600000.0,BALANCED,38.4329,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Silver,-2x
 2016-01-04,BOIL,BOIL,0.0,18360000.0,-0.0111,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"6. Commodities, Energy & Volatility (Bull)",Bloomberg Natural Gas,+2x
 2016-01-05,BOIL,BOIL,0.0,18300000.0,-0.0034,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"6. Commodities, Energy & Volatility (Bull)",Bloomberg Natural Gas,+2x
 2016-01-06,BOIL,BOIL,0.0,17410000.0,-0.0486,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"6. Commodities, Energy & Volatility (Bull)",Bloomberg Natural Gas,+2x
@@ -224053,6 +224171,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,BOIL,BOIL,-5606000.0,1869.0,0.0603,2701560000.0,0.0,-5606000.0,-0.1785,19687000.0,-184337000.0,BALANCED,1.5387,"6. Commodities, Energy & Volatility (Bull)",Bloomberg Natural Gas,+2x
 2026-12-04,BOIL,BOIL,-22405000.0,1792.0,-0.0409,2679155000.0,0.0,-22405000.0,-0.8337,-2718000.0,-179603000.0,BALANCED,-36.8432,"6. Commodities, Energy & Volatility (Bull)",Bloomberg Natural Gas,+2x
 2026-12-07,BOIL,BOIL,0.0,16.86,-0.0596,2679155000.0,0.0,0.0,0.1866,-21125000.0,-174937000.0,BALANCED,-5.3353,"6. Commodities, Energy & Volatility (Bull)",Bloomberg Natural Gas,+2x
+2026-12-08,BOIL,BOIL,13564000.0,18.09,0.073,2692719000.0,13564000.0,0.0,0.7843,-57629000.0,-116832000.0,BALANCED,11.6084,"6. Commodities, Energy & Volatility (Bull)",Bloomberg Natural Gas,+2x
 2016-01-04,KOLD,KOLD,0.0,47040.0,0.0109,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Bloomberg Natural Gas (Bearish Commodity),-2x
 2016-01-05,KOLD,KOLD,0.0,47196.6667,0.0034,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Bloomberg Natural Gas (Bearish Commodity),-2x
 2016-01-06,KOLD,KOLD,0.0,49490.0,0.0486,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Bloomberg Natural Gas (Bearish Commodity),-2x
@@ -226779,6 +226898,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,KOLD,KOLD,0.0,2680.0,-0.0601,-351669000.0,0.0,0.0,0.1274,-16791000.0,27613000.0,BALANCED,-6.816,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Bloomberg Natural Gas (Bearish Commodity),-2x
 2026-12-04,KOLD,KOLD,11160000.0,2790.0,0.0411,-340509000.0,11160000.0,0.0,1.0997,7740000.0,35508000.0,BALANCED,39.4915,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Bloomberg Natural Gas (Bearish Commodity),-2x
 2026-12-07,KOLD,KOLD,1479000.0,29.57,0.0598,-339030000.0,1479000.0,0.0,0.0911,28151000.0,36987000.0,BALANCED,16.2767,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Bloomberg Natural Gas (Bearish Commodity),-2x
+2026-12-08,KOLD,KOLD,-20562000.0,27.42,-0.0728,-359592000.0,0.0,-20562000.0,-2.1298,12037000.0,20727000.0,DISTRIBUTION,-45.2459,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Bloomberg Natural Gas (Bearish Commodity),-2x
 2016-01-04,JDST,JDST,-1349000.0,2698000000.0,-0.0922,-1349000.0,0.0,-1349000.0,0.0,-1349000.0,-1349000.0,BALANCED,-12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Junior Gold Miners (Bearish),-2x
 2016-01-05,JDST,JDST,0.0,2681000000.0,-0.0062,-1349000.0,0.0,0.0,0.0,-1349000.0,-1349000.0,BALANCED,-10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Junior Gold Miners (Bearish),-2x
 2016-01-06,JDST,JDST,0.0,2543000000.0,-0.0515,-1349000.0,0.0,0.0,0.0,-1349000.0,-1349000.0,BALANCED,-10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Junior Gold Miners (Bearish),-2x
@@ -229507,6 +229627,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,JDST,JDST,0.0,2883.0,-0.0376,409030000.0,0.0,0.0,0.3388,-1530000.0,-10647000.0,BALANCED,-1.5291,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Junior Gold Miners (Bearish),-2x
 2026-12-04,JDST,JDST,-1387000.0,2775.0,-0.0376,407643000.0,0.0,-1387000.0,-0.8054,-1387000.0,-10733000.0,BALANCED,-32.1346,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Junior Gold Miners (Bearish),-2x
 2026-12-07,JDST,JDST,0.0,27.87,0.0044,407643000.0,0.0,0.0,0.444,-1387000.0,-10733000.0,BALANCED,1.101,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Junior Gold Miners (Bearish),-2x
+2026-12-08,JDST,JDST,1421000.0,28.44,0.0205,409064000.0,1421000.0,0.0,1.6077,34000.0,-9312000.0,ACCUMULATION,52.1925,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Junior Gold Miners (Bearish),-2x
 2016-01-04,DUST,DUST,-12782000.0,188000000.0,-0.0853,-12782000.0,0.0,-12782000.0,0.0,-12782000.0,-12782000.0,BALANCED,-12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Gold Miners,-2x
 2016-01-05,DUST,DUST,6143000.0,192000000.0,0.0212,-6639000.0,6143000.0,0.0,0.0,-6639000.0,-6639000.0,BALANCED,-8.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Gold Miners,-2x
 2016-01-06,DUST,DUST,2913000.0,182125000.0,-0.0514,-3726000.0,2913000.0,0.0,0.0,-3726000.0,-3726000.0,BALANCED,-6.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Gold Miners,-2x
@@ -232229,6 +232350,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,DUST,DUST,0.0,4079.0,-0.0371,1025422000.0,0.0,0.0,0.2696,0.0,-9944000.0,BALANCED,6.7394,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Gold Miners,-2x
 2026-12-04,DUST,DUST,1952000.0,3903.0,-0.0431,1027374000.0,1952000.0,0.0,0.6205,1952000.0,-15515000.0,BALANCED,27.5133,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Gold Miners,-2x
 2026-12-07,DUST,DUST,0.0,39.67,0.0163,1027374000.0,0.0,0.0,0.2251,1952000.0,-18946000.0,BALANCED,15.628,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Gold Miners,-2x
+2026-12-08,DUST,DUST,0.0,40.36,0.0176,1027374000.0,0.0,0.0,0.211,1952000.0,-24654000.0,BALANCED,15.2755,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Gold Miners,-2x
 2016-01-04,LABD,LABD,0.0,6862000.0,0.1026,0.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),S&P Biotech (Inverse),-3x
 2016-01-05,LABD,LABD,-3522000.0,7044000.0,0.0267,-3522000.0,0.0,-3522000.0,0.0,-3522000.0,-3522000.0,BALANCED,-12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),S&P Biotech (Inverse),-3x
 2016-01-06,LABD,LABD,0.0,7946000.0,0.1281,-3522000.0,0.0,0.0,0.0,-3522000.0,-3522000.0,BALANCED,-10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),S&P Biotech (Inverse),-3x
@@ -234982,6 +235104,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,LABD,LABD,269000.0,539.0,-0.0061,503875000.0,269000.0,0.0,0.0495,881000.0,-780000.0,BALANCED,15.2381,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),S&P Biotech (Inverse),-3x
 2026-12-04,LABD,LABD,3239000.0,540.0,0.0019,507114000.0,3239000.0,0.0,0.3298,-2854000.0,18376000.0,BALANCED,4.244,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),S&P Biotech (Inverse),-3x
 2026-12-07,LABD,LABD,3415000.0,5.69,0.0541,510529000.0,3415000.0,0.0,0.3315,5233000.0,-9507000.0,BALANCED,26.2869,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),S&P Biotech (Inverse),-3x
+2026-12-08,LABD,LABD,1833000.0,6.11,0.0738,512362000.0,1833000.0,0.0,0.1369,11738000.0,6661000.0,BALANCED,23.4222,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),S&P Biotech (Inverse),-3x
 2026-07-15,AAOZ,AAOZ,315000.0,3152.0,0.0,315000.0,315000.0,0.0,0.0,315000.0,315000.0,BALANCED,12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Applied Optoelectronics (AAOI),-2x
 2026-07-16,AAOZ,AAOZ,0.0,3663.0,0.1621,315000.0,0.0,0.0,0.0,315000.0,315000.0,BALANCED,10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Applied Optoelectronics (AAOI),-2x
 2026-07-17,AAOZ,AAOZ,0.0,3504.0,-0.0433,315000.0,0.0,0.0,0.0,315000.0,315000.0,BALANCED,10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),Applied Optoelectronics (AAOI),-2x
@@ -235353,6 +235476,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,SKUU,SKUU,-4881000.0,1356.0,0.1372,154684000.0,0.0,-4881000.0,-0.7686,-14269000.0,-33659000.0,BALANCED,-31.2138,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",SK Hynix,+2x
 2026-12-04,SKUU,SKUU,0.0,1198.0,-0.1164,154684000.0,0.0,0.0,0.3947,-15730000.0,-34147000.0,BALANCED,-0.133,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",SK Hynix,+2x
 2026-12-07,SKUU,SKUU,0.0,10.59,-0.1159,154684000.0,0.0,0.0,0.3846,-8185000.0,-30219000.0,BALANCED,-0.3841,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",SK Hynix,+2x
+2026-12-08,SKUU,SKUU,6444000.0,11.11,0.049,161128000.0,6444000.0,0.0,1.8348,3471000.0,-21510000.0,ACCUMULATION,57.8695,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",SK Hynix,+2x
 2026-06-25,RAM,RAM,61301000.0,2838.0,0.0,61301000.0,61301000.0,0.0,0.0,61301000.0,61301000.0,BALANCED,12.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",DRAM Memory,+2x
 2026-06-26,RAM,RAM,251881000.0,2467.0,-0.1307,313182000.0,251881000.0,0.0,0.0,313182000.0,313182000.0,BALANCED,14.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",DRAM Memory,+2x
 2026-06-29,RAM,RAM,271233000.0,2468.0,0.0004,584415000.0,271233000.0,0.0,0.0,584415000.0,584415000.0,BALANCED,16.0,"4. Single-Stock Leveraged (Bull) — AI, Semis & High-Beta Tech",DRAM Memory,+2x
@@ -235776,6 +235900,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,BMNU,BMNU,-2137000.0,427.0,-0.1246,1227085000.0,0.0,-2137000.0,-0.3112,-1394000.0,23543000.0,BALANCED,-19.7801,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Bitmine Immersion (BMNR),+2x
 2026-12-04,BMNU,BMNU,2208000.0,368.0,-0.1389,1229293000.0,2208000.0,0.0,0.1225,5037000.0,31747000.0,BALANCED,15.0636,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Bitmine Immersion (BMNR),+2x
 2026-12-07,BMNU,BMNU,-1197000.0,3.42,-0.0707,1228096000.0,0.0,-1197000.0,-0.251,6048000.0,31205000.0,BALANCED,1.7255,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Bitmine Immersion (BMNR),+2x
+2026-12-08,BMNU,BMNU,4872000.0,3.31,-0.031,1232968000.0,4872000.0,0.0,0.3862,11070000.0,22589000.0,BALANCED,21.6551,"5. Single-Stock Leveraged (Bull) — Mega-Cap Giants, Crypto & Consumer",Bitmine Immersion (BMNR),+2x
 2025-03-20,SOLT,SOLT,1387000.0,27740.0,0.0,1387000.0,1387000.0,0.0,0.0,1387000.0,1387000.0,BALANCED,12.0,"7. Fixed Income, Currencies & Crypto (Bull)",Solana,+2x
 2025-03-21,SOLT,SOLT,415000.0,27660.0,-0.0027,1802000.0,415000.0,0.0,0.0,1802000.0,1802000.0,BALANCED,14.0,"7. Fixed Income, Currencies & Crypto (Bull)",Solana,+2x
 2025-03-24,SOLT,SOLT,0.0,34060.0,0.2318,1802000.0,0.0,0.0,0.0,1802000.0,1802000.0,BALANCED,10.0,"7. Fixed Income, Currencies & Crypto (Bull)",Solana,+2x
@@ -236208,6 +236333,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-03,SOLT,SOLT,-1154000.0,2308.0,-0.1147,902446000.0,0.0,-1154000.0,-0.6834,7595000.0,15967000.0,BALANCED,-9.0842,"7. Fixed Income, Currencies & Crypto (Bull)",Solana,+2x
 2026-12-04,SOLT,SOLT,0.0,1905.0,-0.1745,902446000.0,0.0,0.0,-0.1825,-1154000.0,15967000.0,BALANCED,-14.5632,"7. Fixed Income, Currencies & Crypto (Bull)",Solana,+2x
 2026-12-07,SOLT,SOLT,1049000.0,17.49,-0.0822,903495000.0,1049000.0,0.0,0.2574,-105000.0,15343000.0,BALANCED,-1.5646,"7. Fixed Income, Currencies & Crypto (Bull)",Solana,+2x
+2026-12-08,SOLT,SOLT,2826000.0,17.66,0.0101,906321000.0,2826000.0,0.0,0.9713,2721000.0,21279000.0,BALANCED,38.2813,"7. Fixed Income, Currencies & Crypto (Bull)",Solana,+2x
 2021-08-24,BULZ,BULZ,137259000.0,2745.2,0.0,137259000.0,137259000.0,0.0,0.0,137259000.0,137259000.0,BALANCED,12.0,"2. Technology, Semiconductor & Thematic (Bull)",FANG & Innovation,+3x
 2021-08-25,BULZ,BULZ,0.0,2761.0,0.0057,137259000.0,0.0,0.0,0.0,137259000.0,137259000.0,BALANCED,10.0,"2. Technology, Semiconductor & Thematic (Bull)",FANG & Innovation,+3x
 2021-08-26,BULZ,BULZ,124889000.0,2715.0,-0.0167,262148000.0,124889000.0,0.0,0.0,262148000.0,262148000.0,BALANCED,12.0,"2. Technology, Semiconductor & Thematic (Bull)",FANG & Innovation,+3x
@@ -237533,6 +237659,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-02,BULZ,BULZ,0.0,2085.0,-0.0372,6284442000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"2. Technology, Semiconductor & Thematic (Bull)",FANG & Innovation,+3x
 2026-12-03,BULZ,BULZ,0.0,2174.0,0.0427,6284442000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"2. Technology, Semiconductor & Thematic (Bull)",FANG & Innovation,+3x
 2026-12-04,BULZ,BULZ,0.0,19.12,-0.1207,6284442000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"2. Technology, Semiconductor & Thematic (Bull)",FANG & Innovation,+3x
+2026-12-07,BULZ,BULZ,0.0,17.44,-0.088,6284442000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,"2. Technology, Semiconductor & Thematic (Bull)",FANG & Innovation,+3x
 2021-08-24,BERZ,BERZ,3605000.0,450600.0,0.0,3605000.0,3605000.0,0.0,0.0,3605000.0,3605000.0,BALANCED,12.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),FANG & Innovation (Inverse),-3x
 2021-08-25,BERZ,BERZ,0.0,447800.0,-0.0063,3605000.0,0.0,0.0,0.0,3605000.0,3605000.0,BALANCED,10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),FANG & Innovation (Inverse),-3x
 2021-08-26,BERZ,BERZ,0.0,455000.0,0.0161,3605000.0,0.0,0.0,0.0,3605000.0,3605000.0,BALANCED,10.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),FANG & Innovation (Inverse),-3x
@@ -238857,6 +238984,7 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-02,BERZ,BERZ,0.0,2248.0,0.0368,66895000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),FANG & Innovation (Inverse),-3x
 2026-12-03,BERZ,BERZ,0.0,2152.0,-0.0431,66895000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),FANG & Innovation (Inverse),-3x
 2026-12-04,BERZ,BERZ,0.0,24.1,0.1204,66895000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),FANG & Innovation (Inverse),-3x
+2026-12-07,BERZ,BERZ,0.0,26.2,0.087,66895000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),FANG & Innovation (Inverse),-3x
 2025-02-20,FNGU,FNGU,3876000.0,2422.0,0.0,3876000.0,3876000.0,0.0,0.0,3876000.0,3876000.0,BALANCED,12.0,"2. Technology, Semiconductor & Thematic (Bull)",FANG+,+3x
 2025-02-21,FNGU,FNGU,0.0,2204.0,-0.0899,3876000.0,0.0,0.0,0.0,3876000.0,3876000.0,BALANCED,10.0,"2. Technology, Semiconductor & Thematic (Bull)",FANG+,+3x
 2025-02-24,FNGU,FNGU,0.0,2075.0,-0.059,3876000.0,0.0,0.0,0.0,3876000.0,3876000.0,BALANCED,10.0,"2. Technology, Semiconductor & Thematic (Bull)",FANG+,+3x
@@ -241536,3 +241664,4 @@ date,ticker,trackinsight_key,usd_flow,nav,perf_pct,cumulative_flow,daily_inflow,
 2026-12-02,FNGD,FNGD,0.0,3084.0,0.0186,752072000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),FANG+ (Inverse),-3x
 2026-12-03,FNGD,FNGD,0.0,3126.0,0.0137,752072000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),FANG+ (Inverse),-3x
 2026-12-04,FNGD,FNGD,0.0,34.25,0.0958,752072000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),FANG+ (Inverse),-3x
+2026-12-07,FNGD,FNGD,0.0,34.56,0.0088,752072000.0,0.0,0.0,0.0,0.0,0.0,BALANCED,0.0,9. Selective Benchmark Hedging / Tactical Shorts (Pruned to Key Anchors Only),FANG+ (Inverse),-3x
