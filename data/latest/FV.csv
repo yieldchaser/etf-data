@@ -1,6 +1,6 @@
 ETF_Ticker,ticker,name,weight,Holdings_As_Of,Date_Scraped
-FV,FBT,First Trust NYSE® Arca® Biotechnology Index Fund,0.2084,2026-12-08,2026-12-10
-FV,FTXH,First Trust Nasdaq Pharmaceuticals ETF,0.20010000000000003,2026-12-08,2026-12-10
-FV,FXL,First Trust Technology AlphaDEX® Fund,0.1999,2026-12-08,2026-12-10
-FV,FTXN,First Trust Nasdaq Oil & Gas ETF,0.1981,2026-12-08,2026-12-10
-FV,FXN,First Trust Energy AlphaDEX® Fund,0.1929,2026-12-08,2026-12-10
+FV,FBT,First Trust NYSE® Arca® Biotechnology Index Fund,0.209,2026-12-10,2026-12-12
+FV,FTXH,First Trust Nasdaq Pharmaceuticals ETF,0.2004,2026-12-10,2026-12-12
+FV,FTXN,First Trust Nasdaq Oil & Gas ETF,0.1998,2026-12-10,2026-12-12
+FV,FXL,First Trust Technology AlphaDEX® Fund,0.196,2026-12-10,2026-12-12
+FV,FXN,First Trust Energy AlphaDEX® Fund,0.1941,2026-12-10,2026-12-12
