@@ -1336,8 +1336,40 @@ def fetch_avsc() -> pd.DataFrame:
 
         page.on('request', on_request)
 
-        page.goto(holdings_url, timeout=60000, wait_until='networkidle')
-        page.wait_for_timeout(3000)
+        for nav_attempt in range(2):
+            try:
+                page.goto(holdings_url, timeout=90000, wait_until='domcontentloaded')
+                break
+            except Exception as nav_err:
+                if nav_attempt == 1:
+                    raise
+                print(f"  AVSC goto retry ({nav_err!s:.60})")
+                page.wait_for_timeout(2000)
+        try:
+            page.wait_for_selector(
+                'span[role="button"]:has-text("All Holdings"), button:has-text("50 holdings")',
+                timeout=30000,
+            )
+        except Exception:
+            pass
+        page.wait_for_timeout(2000)
+        # Dismiss OneTrust / geo modal overlays that can intercept button clicks
+        for dismiss_sel in ('#onetrust-accept-btn-handler', 'button:has-text("Accept All")'):
+            try:
+                dloc = page.locator(dismiss_sel).first
+                if dloc.is_visible(timeout=1500):
+                    dloc.click(force=True, timeout=2000)
+                    page.wait_for_timeout(500)
+                    break
+            except Exception:
+                pass
+        try:
+            page.evaluate("""() => {
+                document.querySelectorAll('#onetrust-consent-sdk, .location-selector-modal').forEach(el => el.remove());
+            }""")
+        except Exception:
+            pass
+        page.wait_for_timeout(1000)
 
         # ── Tier 1 trigger: click "All Holdings" span ─────────────────────────
         # The element is <span role="button" ...>All Holdings</span> — NOT an
@@ -1375,8 +1407,10 @@ def fetch_avsc() -> pd.DataFrame:
                 'button:has-text("holdings")',
             ]:
                 try:
-                    page.wait_for_selector(dropdown_sel, timeout=8000)
-                    page.locator(dropdown_sel).first.click(timeout=5000)
+                    page.wait_for_selector(dropdown_sel, timeout=10000)
+                    dd_loc = page.locator(dropdown_sel).first
+                    dd_loc.scroll_into_view_if_needed(timeout=5000)
+                    dd_loc.click(force=True, timeout=5000)
                     page.wait_for_timeout(1000)
                     expanded = True
                     print(f"  AVSC: opened dropdown via '{dropdown_sel}'")
@@ -1398,7 +1432,8 @@ def fetch_avsc() -> pd.DataFrame:
                         try:
                             loc = page.locator(va_sel).first
                             if loc.is_visible(timeout=2000):
-                                loc.click(timeout=3000)
+                                loc.scroll_into_view_if_needed(timeout=3000)
+                                loc.click(force=True, timeout=3000)
                                 print(f"  AVSC: clicked 'View all' via '{va_sel}'")
                                 # Wait for all 457 rows to render
                                 page.wait_for_timeout(5000)

@@ -825,58 +825,122 @@ def update_giant_history(new_dfs):
     os.replace(tmp_path, GIANT_HISTORY_FILE)
     print(f"    ✅ Giant History Saved: {len(combined)} total rows.")
 
+_PACER_GOOD_PROXIES = []
+_PACER_PROXY_POOL = None
+_PACER_PROXY_SOURCES = [
+    "https://raw.githubusercontent.com/TheSpeedX/SOCKS-List/master/http.txt",
+    "https://raw.githubusercontent.com/clketc/Free-Proxy-List/main/free_proxy_list.txt",
+    "https://cdn.jsdelivr.net/gh/proxifly/free-proxy-list@main/proxies/protocols/http/data.txt",
+    "https://api.proxyscrape.com/v2/?request=displayproxies&protocol=http&timeout=5000&country=all",
+]
+
+
+def _is_valid_pacer_csv(text):
+    """Return True when response looks like an actual Pacer holdings CSV (not HTML challenge)."""
+    if not text or "<html" in text[:400].lower():
+        return False
+    lines = text.splitlines()
+    return len(lines) >= 4 and "Date" in lines[0] and ("Ticker" in lines[0] or "Symbol" in lines[0])
+
+
+def _get_pacer_proxy_pool():
+    """Fetch and cache candidate HTTP proxies once per process."""
+    global _PACER_PROXY_POOL
+    if _PACER_PROXY_POOL is not None:
+        return _PACER_PROXY_POOL
+    seen = set()
+    pool = []
+    for list_url in _PACER_PROXY_SOURCES:
+        try:
+            res = requests.get(list_url, timeout=10)
+            if res.status_code == 200:
+                for raw in res.text.strip().splitlines():
+                    p = raw.strip().removeprefix("http://").removeprefix("https://")
+                    if p and ":" in p and p not in seen:
+                        seen.add(p)
+                        pool.append(p)
+        except Exception as e:
+            print(f"      Failed to load proxy list from {list_url}: {e}")
+    _PACER_PROXY_POOL = pool
+    return _PACER_PROXY_POOL
+
+
+def _fetch_pacer_once(url, proxy=None, timeout=6):
+    """Fetch Pacer CSV directly or via one HTTP proxy; return validated CSV text or None."""
+    proxies = {"http": f"http://{proxy}", "https": f"http://{proxy}"} if proxy else None
+    if cffi_requests is not None:
+        res = cffi_requests.get(url, impersonate="chrome", proxies=proxies, timeout=timeout)
+    else:
+        res = requests.get(url, headers=HEADERS, proxies=proxies, timeout=timeout)
+    if res.status_code == 200 and _is_valid_pacer_csv(res.text):
+        return res.text
+    return None
+
+
 def fetch_pacer_with_proxies(url):
-    """Try to fetch Pacer CSV using curl_cffi and free proxies as fallback."""
-    # First attempt: direct request without proxy (works in non-datacenter environments)
+    """Try direct fetch, cached working proxies, then concurrent proxy probing."""
+    global _PACER_GOOD_PROXIES
     try:
-        if cffi_requests is not None:
-            r = cffi_requests.get(url, impersonate="chrome", timeout=15)
-            if r.status_code == 200 and "Date" in r.text and ("Ticker" in r.text or "Symbol" in r.text):
-                return r.text
-        else:
-            r = requests.get(url, headers=HEADERS, timeout=15)
-            if r.status_code == 200 and "Date" in r.text and ("Ticker" in r.text or "Symbol" in r.text):
-                return r.text
+        text = _fetch_pacer_once(url, proxy=None, timeout=15)
+        if text is not None:
+            return text
     except Exception as e:
         print(f"      Direct fetch failed: {e}")
 
-    # Fallback: try free proxies
+    # Reuse proxies that already succeeded for earlier Pacer ETFs in this run.
+    for p in list(_PACER_GOOD_PROXIES):
+        try:
+            text = _fetch_pacer_once(url, proxy=p, timeout=8)
+            if text is not None:
+                print(f"      ✅ SUCCESS: Reused working proxy {p}")
+                return text
+        except Exception:
+            pass
+        if p in _PACER_GOOD_PROXIES:
+            _PACER_GOOD_PROXIES.remove(p)
+
+    # Fallback: concurrently probe fresh candidate proxies so blocked runs don't burn 150s sequentially.
     print("      Attempting free proxy list fallback...")
     try:
-        proxies = []
-        for list_url in [
-            "https://raw.githubusercontent.com/TheSpeedX/SOCKS-List/master/http.txt",
-            "https://raw.githubusercontent.com/clketc/Free-Proxy-List/main/free_proxy_list.txt"
-        ]:
-            try:
-                res = requests.get(list_url, timeout=10)
-                if res.status_code == 200:
-                    proxies.extend(res.text.strip().splitlines())
-            except Exception as e:
-                print(f"      Failed to load proxy list from {list_url}: {e}")
-        
-        # Clean and unique
-        proxies = list(set([p.strip() for p in proxies if p.strip()]))
         import random
-        random.shuffle(proxies)
-        
-        print(f"      Loaded {len(proxies)} proxies. Trying up to 30...")
-        for p in proxies[:30]:
-            proxy_dict = {"http": f"http://{p}", "https": f"http://{p}"}
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+
+        pool = list(_get_pacer_proxy_pool())
+        if not pool:
+            return None
+        random.shuffle(pool)
+        candidates = pool[:192]
+        print(f"      Loaded {len(pool)} proxies. Probing up to {len(candidates)} concurrently...")
+
+        def _probe(proxy_addr):
             try:
-                if cffi_requests is not None:
-                    res = cffi_requests.get(url, impersonate="chrome", proxies=proxy_dict, timeout=5)
-                else:
-                    res = requests.get(url, headers=HEADERS, proxies=proxy_dict, timeout=5)
-                
-                if res.status_code == 200 and "Date" in res.text and ("Ticker" in res.text or "Symbol" in res.text):
-                    print(f"      ✅ SUCCESS: Fetched via proxy {p}")
-                    return res.text
+                txt = _fetch_pacer_once(url, proxy=proxy_addr, timeout=6)
+                return (proxy_addr, txt) if txt is not None else None
             except Exception:
-                pass
+                return None
+
+        batch_size = 48
+        for offset in range(0, len(candidates), batch_size):
+            batch = candidates[offset:offset + batch_size]
+            ex = ThreadPoolExecutor(max_workers=24)
+            try:
+                futs = [ex.submit(_probe, p) for p in batch]
+                for fut in as_completed(futs):
+                    hit = fut.result()
+                    if hit is not None:
+                        good_proxy, csv_txt = hit
+                        if good_proxy not in _PACER_GOOD_PROXIES:
+                            _PACER_GOOD_PROXIES.insert(0, good_proxy)
+                        print(f"      ✅ SUCCESS: Fetched via proxy {good_proxy}")
+                        for pending in futs:
+                            pending.cancel()
+                        ex.shutdown(wait=False, cancel_futures=True)
+                        return csv_txt
+            finally:
+                ex.shutdown(wait=False, cancel_futures=True)
     except Exception as e:
         print(f"      Proxy fallback failed: {e}")
-        
+
     return None
 
 def setup_driver():
@@ -1089,6 +1153,16 @@ def main():
                         driver.get(etf['url']); time.sleep(3)
                         text = driver.find_element(By.TAG_NAME, "body").text
                         h_date = clean_date_string(text) or TODAY
+                        if text and ("Ticker" in text or "Symbol" in text):
+                            content = text.splitlines()
+                            start = next((i for i, line in enumerate(content[:20]) if "Ticker" in line or "Symbol" in line), 0)
+                            df = pd.read_csv(StringIO('\n'.join(content[start:])))
+                            if not df.empty:
+                                date_col = next((c for c in df.columns if str(c).strip().lower() == "date"), None)
+                                if date_col is not None and len(df) > 0:
+                                    parsed = clean_date_string(str(df[date_col].iloc[0]).strip())
+                                    if parsed:
+                                        h_date = parsed
                     else:
                         raise Exception("Failed to fetch Pacer CSV data (all proxy options exhausted)")
 

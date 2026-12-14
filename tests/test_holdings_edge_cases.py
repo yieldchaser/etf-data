@@ -113,3 +113,35 @@ def test_check_if_new_data(tmp_path, monkeypatch):
     assert check_if_new_data("QUAL", "2026-11-06")
     # Unseen ticker should return True
     assert check_if_new_data("UNSEEN", "2026-11-06")
+
+
+def test_pacer_csv_validation_and_proxy_reuse(monkeypatch):
+    """Verify _is_valid_pacer_csv rejects HTML challenges and working proxy is reused."""
+    import scraper as sc
+
+    valid_csv = '"Date","StockTicker"\n"2026-12-14","ABNB"\n"2026-12-14","ACN"\n"2026-12-14","ADBE"\n'
+    assert sc._is_valid_pacer_csv(valid_csv)
+    assert not sc._is_valid_pacer_csv("<html>Just a moment... Date Ticker</html>")
+    assert not sc._is_valid_pacer_csv('"Date","StockTicker"\n"2026-12-14","ABNB"')
+
+    monkeypatch.setattr(sc, "_PACER_GOOD_PROXIES", [])
+    monkeypatch.setattr(sc, "_PACER_PROXY_POOL", ["1.2.3.4:8080", "5.6.7.8:3128"])
+    calls = []
+
+    def fake_fetch(url, proxy=None, timeout=6):
+        calls.append((url, proxy))
+        return valid_csv if proxy == "5.6.7.8:3128" else None
+
+    monkeypatch.setattr(sc, "_fetch_pacer_once", fake_fetch)
+
+    first = sc.fetch_pacer_with_proxies("https://example.com/COWZ")
+    assert first == valid_csv
+    assert sc._PACER_GOOD_PROXIES == ["5.6.7.8:3128"]
+
+    calls.clear()
+    second = sc.fetch_pacer_with_proxies("https://example.com/CALF")
+    assert second == valid_csv
+    assert calls == [
+        ("https://example.com/CALF", None),
+        ("https://example.com/CALF", "5.6.7.8:3128"),
+    ]
