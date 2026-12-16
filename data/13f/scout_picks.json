@@ -15,11 +15,6 @@
   "group": "scout"
  },
  {
-  "cik": 1661762,
-  "name": "Oak Grove Capital LLC",
-  "group": "scout"
- },
- {
   "cik": 1878547,
   "name": "Carmel Capital Management L.L.C.",
   "group": "scout"
@@ -27,6 +22,11 @@
  {
   "cik": 1472850,
   "name": "Permian Investment Partners, LP",
+  "group": "scout"
+ },
+ {
+  "cik": 1661762,
+  "name": "Oak Grove Capital LLC",
   "group": "scout"
  },
  {
@@ -90,23 +90,23 @@
   "group": "scout"
  },
  {
-  "cik": 1807092,
-  "name": "Watchtower Advisors, LP",
-  "group": "scout"
- },
- {
   "cik": 1697162,
   "name": "Chescapmanager LLC",
   "group": "scout"
  },
  {
-  "cik": 1753384,
-  "name": "Analog Century Management LP",
+  "cik": 1807092,
+  "name": "Watchtower Advisors, LP",
   "group": "scout"
  },
  {
   "cik": 727117,
   "name": "Builder Investment Group Inc",
+  "group": "scout"
+ },
+ {
+  "cik": 1753384,
+  "name": "Analog Century Management LP",
   "group": "scout"
  },
  {
