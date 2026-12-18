@@ -682,6 +682,13 @@
       "prev_nav": 169.3,
       "split_date": "2026-06-03",
       "split_ratio": "3:1"
+    },
+    {
+      "split_date": "2026-12-15",
+      "split_ratio": "1:4",
+      "factor": 0.25,
+      "numerator": 1.0,
+      "denominator": 4.0
     }
   ],
   "NUGT": [
@@ -2257,6 +2264,15 @@
     }
   ],
   "WULX": [
+    {
+      "split_date": "2026-12-15",
+      "split_ratio": "1:4",
+      "factor": 0.25,
+      "numerator": 1.0,
+      "denominator": 4.0
+    }
+  ],
+  "NVTX": [
     {
       "split_date": "2026-12-15",
       "split_ratio": "1:4",
