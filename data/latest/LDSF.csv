@@ -1,9 +1,9 @@
 ETF_Ticker,ticker,name,weight,Holdings_As_Of,Date_Scraped
-LDSF,LMBS,First Trust Low Duration Opportunities ETF,0.3318,2026-12-17,2026-12-18
-LDSF,FSIG,First Trust Limited Duration Investment Grade Corporate ETF,0.2904,2026-12-17,2026-12-18
-LDSF,HYLS,First Trust Tactical High Yield ETF,0.1192,2026-12-17,2026-12-18
-LDSF,FTSL,First Trust Senior Loan Fund,0.0942,2026-12-17,2026-12-18
-LDSF,FTSM,First Trust Enhanced Short Maturity ETF,0.0599,2026-12-17,2026-12-18
-LDSF,SCIO,First Trust Structured Credit Income Opportunities ETF,0.050300000000000004,2026-12-17,2026-12-18
-LDSF,FEMB,First Trust Emerging Markets Local Currency Bond ETF,0.0285,2026-12-17,2026-12-18
-LDSF,FPEI,First Trust Institutional Preferred Securities and Income ETF,0.024700000000000003,2026-12-17,2026-12-18
+LDSF,LMBS,First Trust Low Duration Opportunities ETF,0.3318,2026-12-17,2026-12-19
+LDSF,FSIG,First Trust Limited Duration Investment Grade Corporate ETF,0.2904,2026-12-17,2026-12-19
+LDSF,HYLS,First Trust Tactical High Yield ETF,0.1192,2026-12-17,2026-12-19
+LDSF,FTSL,First Trust Senior Loan Fund,0.0942,2026-12-17,2026-12-19
+LDSF,FTSM,First Trust Enhanced Short Maturity ETF,0.0599,2026-12-17,2026-12-19
+LDSF,SCIO,First Trust Structured Credit Income Opportunities ETF,0.050300000000000004,2026-12-17,2026-12-19
+LDSF,FEMB,First Trust Emerging Markets Local Currency Bond ETF,0.0285,2026-12-17,2026-12-19
+LDSF,FPEI,First Trust Institutional Preferred Securities and Income ETF,0.024700000000000003,2026-12-17,2026-12-19
