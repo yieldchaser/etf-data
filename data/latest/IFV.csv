@@ -1,6 +1,6 @@
 ETF_Ticker,ticker,name,weight,Holdings_As_Of,Date_Scraped
-IFV,FEUZ,First Trust Eurozone AlphaDEX® ETF,0.201,2026-12-23,2026-12-24
-IFV,FDT,First Trust Developed Markets ex-US AlphaDEX® Fund,0.2003,2026-12-23,2026-12-24
-IFV,FLN,First Trust Latin America AlphaDEX® Fund,0.1998,2026-12-23,2026-12-24
-IFV,FEP,First Trust Europe AlphaDEX® Fund,0.1991,2026-12-23,2026-12-24
-IFV,FKU,First Trust United Kingdom AlphaDEX® Fund,0.1991,2026-12-23,2026-12-24
+IFV,FEUZ,First Trust Eurozone AlphaDEX® ETF,0.201,2026-12-23,2026-12-25
+IFV,FDT,First Trust Developed Markets ex-US AlphaDEX® Fund,0.2003,2026-12-23,2026-12-25
+IFV,FLN,First Trust Latin America AlphaDEX® Fund,0.1998,2026-12-23,2026-12-25
+IFV,FEP,First Trust Europe AlphaDEX® Fund,0.1991,2026-12-23,2026-12-25
+IFV,FKU,First Trust United Kingdom AlphaDEX® Fund,0.1991,2026-12-23,2026-12-25
