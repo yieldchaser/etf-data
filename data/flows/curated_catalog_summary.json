@@ -67,13 +67,13 @@
     "aum_m": 566.4,
     "ter": "1.07%",
     "earliest_date": "2024-03-15",
-    "latest_date": "2026-12-24",
-    "rows_count": 699,
+    "latest_date": "2026-12-25",
+    "rows_count": 700,
     "latest_nav": 36.81,
     "total_cumulative_flow_m": -594.42,
-    "flow_zscore_latest": 0.02,
+    "flow_zscore_latest": 0.04,
     "regime_latest": "BALANCED",
-    "pressure_latest": -9.5
+    "pressure_latest": -8.9
   },
   {
     "ticker": "AMZU",
@@ -257,13 +257,13 @@
     "aum_m": 83.3,
     "ter": "1.20%",
     "earliest_date": "2022-12-14",
-    "latest_date": "2026-12-24",
-    "rows_count": 1012,
+    "latest_date": "2026-12-25",
+    "rows_count": 1013,
     "latest_nav": 9.64,
     "total_cumulative_flow_m": 145.43,
-    "flow_zscore_latest": 0.28,
+    "flow_zscore_latest": -0.14,
     "regime_latest": "BALANCED",
-    "pressure_latest": 19.0
+    "pressure_latest": 6.5
   },
   {
     "ticker": "BEX",
@@ -409,13 +409,13 @@
     "aum_m": 6.8,
     "ter": "1.15%",
     "earliest_date": "2024-09-04",
-    "latest_date": "2026-12-24",
-    "rows_count": 581,
+    "latest_date": "2026-12-25",
+    "rows_count": 582,
     "latest_nav": 54.15,
     "total_cumulative_flow_m": -23.08,
-    "flow_zscore_latest": 0.39,
+    "flow_zscore_latest": 0.36,
     "regime_latest": "BALANCED",
-    "pressure_latest": 9.7
+    "pressure_latest": 9.1
   },
   {
     "ticker": "CONL",
@@ -428,13 +428,13 @@
     "aum_m": 195.4,
     "ter": "1.04%",
     "earliest_date": "2022-08-09",
-    "latest_date": "2026-12-24",
-    "rows_count": 1101,
+    "latest_date": "2026-12-25",
+    "rows_count": 1102,
     "latest_nav": 1.43,
     "total_cumulative_flow_m": 1458.77,
-    "flow_zscore_latest": 0.25,
+    "flow_zscore_latest": -0.09,
     "regime_latest": "BALANCED",
-    "pressure_latest": 18.3
+    "pressure_latest": 7.9
   },
   {
     "ticker": "COTG",
@@ -523,13 +523,13 @@
     "aum_m": 63.2,
     "ter": "1.82%",
     "earliest_date": "2024-11-11",
-    "latest_date": "2026-12-24",
-    "rows_count": 533,
+    "latest_date": "2026-12-25",
+    "rows_count": 534,
     "latest_nav": 86.18,
     "total_cumulative_flow_m": -16.17,
-    "flow_zscore_latest": 0.02,
+    "flow_zscore_latest": 0.01,
     "regime_latest": "BALANCED",
-    "pressure_latest": 0.5
+    "pressure_latest": 0.2
   },
   {
     "ticker": "CSEX",
@@ -656,13 +656,13 @@
     "aum_m": 140.2,
     "ter": "3.55%",
     "earliest_date": "2025-02-13",
-    "latest_date": "2026-12-24",
-    "rows_count": 470,
+    "latest_date": "2026-12-25",
+    "rows_count": 471,
     "latest_nav": 11.73,
     "total_cumulative_flow_m": 115.36,
-    "flow_zscore_latest": -0.37,
+    "flow_zscore_latest": -0.08,
     "regime_latest": "BALANCED",
-    "pressure_latest": -1.2
+    "pressure_latest": 7.9
   },
   {
     "ticker": "DPST",
@@ -808,8 +808,8 @@
     "aum_m": 143.1,
     "ter": "1.09%",
     "earliest_date": "2022-12-14",
-    "latest_date": "2026-12-24",
-    "rows_count": 1012,
+    "latest_date": "2026-12-25",
+    "rows_count": 1013,
     "latest_nav": 30.8,
     "total_cumulative_flow_m": 111.19,
     "flow_zscore_latest": 0.86,
@@ -1036,13 +1036,13 @@
     "aum_m": 163.9,
     "ter": "1.85%",
     "earliest_date": "2025-02-13",
-    "latest_date": "2026-12-24",
-    "rows_count": 470,
+    "latest_date": "2026-12-25",
+    "rows_count": 471,
     "latest_nav": 4.95,
     "total_cumulative_flow_m": 298.22,
-    "flow_zscore_latest": -0.07,
+    "flow_zscore_latest": 0.06,
     "regime_latest": "BALANCED",
-    "pressure_latest": 6.2
+    "pressure_latest": 11.4
   },
   {
     "ticker": "IREX",
@@ -1321,13 +1321,13 @@
     "aum_m": 40.1,
     "ter": "1.30%",
     "earliest_date": "2024-03-18",
-    "latest_date": "2026-12-24",
-    "rows_count": 698,
+    "latest_date": "2026-12-25",
+    "rows_count": 699,
     "latest_nav": 20.76,
     "total_cumulative_flow_m": 24.24,
-    "flow_zscore_latest": 1.22,
+    "flow_zscore_latest": 0.06,
     "regime_latest": "BALANCED",
-    "pressure_latest": 42.6
+    "pressure_latest": 11.6
   },
   {
     "ticker": "MSFU",
@@ -1435,13 +1435,13 @@
     "aum_m": 218.5,
     "ter": "3.06%",
     "earliest_date": "2024-11-11",
-    "latest_date": "2026-12-24",
-    "rows_count": 533,
+    "latest_date": "2026-12-25",
+    "rows_count": 534,
     "latest_nav": 9.69,
     "total_cumulative_flow_m": 5.38,
-    "flow_zscore_latest": -0.03,
+    "flow_zscore_latest": -0.02,
     "regime_latest": "BALANCED",
-    "pressure_latest": 7.3
+    "pressure_latest": 9.6
   },
   {
     "ticker": "MUU",
@@ -1473,13 +1473,13 @@
     "aum_m": 113.8,
     "ter": "1.50%",
     "earliest_date": "2025-03-10",
-    "latest_date": "2026-12-24",
-    "rows_count": 454,
+    "latest_date": "2026-12-25",
+    "rows_count": 455,
     "latest_nav": 9.67,
     "total_cumulative_flow_m": 55.92,
-    "flow_zscore_latest": -0.03,
+    "flow_zscore_latest": 0.01,
     "regime_latest": "BALANCED",
-    "pressure_latest": 5.2
+    "pressure_latest": 10.3
   },
   {
     "ticker": "NAIL",
@@ -1549,13 +1549,13 @@
     "aum_m": 53.4,
     "ter": "1.51%",
     "earliest_date": "2025-07-16",
-    "latest_date": "2026-12-24",
-    "rows_count": 366,
+    "latest_date": "2026-12-25",
+    "rows_count": 367,
     "latest_nav": 1.99,
     "total_cumulative_flow_m": 38.15,
-    "flow_zscore_latest": 0.03,
+    "flow_zscore_latest": -0.01,
     "regime_latest": "BALANCED",
-    "pressure_latest": 16.7
+    "pressure_latest": 9.8
   },
   {
     "ticker": "NUGT",
@@ -1587,13 +1587,13 @@
     "aum_m": 47.0,
     "ter": "1.35%",
     "earliest_date": "2023-08-23",
-    "latest_date": "2026-12-24",
-    "rows_count": 840,
+    "latest_date": "2026-12-25",
+    "rows_count": 841,
     "latest_nav": 4.66,
     "total_cumulative_flow_m": 226.51,
-    "flow_zscore_latest": 0.22,
+    "flow_zscore_latest": 0.1,
     "regime_latest": "BALANCED",
-    "pressure_latest": -2.4
+    "pressure_latest": -7.5
   },
   {
     "ticker": "NVDL",
@@ -1606,13 +1606,13 @@
     "aum_m": 1953.1,
     "ter": "1.06%",
     "earliest_date": "2022-12-14",
-    "latest_date": "2026-12-24",
-    "rows_count": 1012,
+    "latest_date": "2026-12-25",
+    "rows_count": 1013,
     "latest_nav": 11.68,
     "total_cumulative_flow_m": 7.17,
-    "flow_zscore_latest": 0.14,
+    "flow_zscore_latest": -0.1,
     "regime_latest": "BALANCED",
-    "pressure_latest": 21.5
+    "pressure_latest": 7.6
   },
   {
     "ticker": "NVDU",
@@ -1777,13 +1777,13 @@
     "aum_m": 211.5,
     "ter": "1.04%",
     "earliest_date": "2024-09-04",
-    "latest_date": "2026-12-24",
-    "rows_count": 581,
+    "latest_date": "2026-12-25",
+    "rows_count": 582,
     "latest_nav": 23.5,
     "total_cumulative_flow_m": -295.15,
-    "flow_zscore_latest": -0.02,
+    "flow_zscore_latest": 0.01,
     "regime_latest": "BALANCED",
-    "pressure_latest": -16.5
+    "pressure_latest": 10.3
   },
   {
     "ticker": "QBTX",
@@ -1815,8 +1815,8 @@
     "aum_m": 31.0,
     "ter": "7.39%",
     "earliest_date": "2025-02-13",
-    "latest_date": "2026-12-24",
-    "rows_count": 470,
+    "latest_date": "2026-12-25",
+    "rows_count": 471,
     "latest_nav": 13.11,
     "total_cumulative_flow_m": 101.47,
     "flow_zscore_latest": -0.04,
@@ -1967,13 +1967,13 @@
     "aum_m": 779.4,
     "ter": "1.10%",
     "earliest_date": "2016-01-04",
-    "latest_date": "2026-12-24",
-    "rows_count": 2765,
+    "latest_date": "2026-12-25",
+    "rows_count": 2766,
     "latest_nav": 20.82,
-    "total_cumulative_flow_m": 1243.48,
-    "flow_zscore_latest": 0.57,
+    "total_cumulative_flow_m": 1241.39,
+    "flow_zscore_latest": 0.64,
     "regime_latest": "BALANCED",
-    "pressure_latest": -1.7
+    "pressure_latest": -1.9
   },
   {
     "ticker": "SHPU",
@@ -2100,13 +2100,13 @@
     "aum_m": 12.4,
     "ter": "0.95%",
     "earliest_date": "2025-04-24",
-    "latest_date": "2026-12-24",
-    "rows_count": 422,
+    "latest_date": "2026-12-25",
+    "rows_count": 423,
     "latest_nav": 24.77,
     "total_cumulative_flow_m": -3.34,
-    "flow_zscore_latest": 0.1,
+    "flow_zscore_latest": 0.05,
     "regime_latest": "BALANCED",
-    "pressure_latest": -7.5
+    "pressure_latest": -8.9
   },
   {
     "ticker": "SNXX",
@@ -2537,13 +2537,13 @@
     "aum_m": 76.3,
     "ter": "1.15%",
     "earliest_date": "2023-08-28",
-    "latest_date": "2026-12-24",
-    "rows_count": 837,
+    "latest_date": "2026-12-25",
+    "rows_count": 838,
     "latest_nav": 17.3,
     "total_cumulative_flow_m": -4.8,
-    "flow_zscore_latest": -0.27,
+    "flow_zscore_latest": 0.04,
     "regime_latest": "BALANCED",
-    "pressure_latest": -22.8
+    "pressure_latest": -9.0
   },
   {
     "ticker": "TSLT",
@@ -2594,13 +2594,13 @@
     "aum_m": 32.2,
     "ter": "2.45%",
     "earliest_date": "2024-11-11",
-    "latest_date": "2026-12-24",
-    "rows_count": 533,
+    "latest_date": "2026-12-25",
+    "rows_count": 534,
     "latest_nav": 40.05,
     "total_cumulative_flow_m": 23.02,
-    "flow_zscore_latest": 0.34,
+    "flow_zscore_latest": -0.05,
     "regime_latest": "BALANCED",
-    "pressure_latest": 22.5
+    "pressure_latest": 8.8
   },
   {
     "ticker": "TYD",
@@ -2651,13 +2651,13 @@
     "aum_m": 21.5,
     "ter": "1.35%",
     "earliest_date": "2024-09-04",
-    "latest_date": "2026-12-24",
-    "rows_count": 581,
+    "latest_date": "2026-12-25",
+    "rows_count": 582,
     "latest_nav": 9.98,
     "total_cumulative_flow_m": 23.73,
     "flow_zscore_latest": 0.46,
     "regime_latest": "BALANCED",
-    "pressure_latest": 21.6
+    "pressure_latest": 11.6
   },
   {
     "ticker": "UCO",
@@ -3050,13 +3050,13 @@
     "aum_m": 276.3,
     "ter": "1.39%",
     "earliest_date": "2016-01-04",
-    "latest_date": "2026-12-24",
-    "rows_count": 2743,
+    "latest_date": "2026-12-25",
+    "rows_count": 2744,
     "latest_nav": 17.54,
-    "total_cumulative_flow_m": 2659.03,
-    "flow_zscore_latest": -0.51,
+    "total_cumulative_flow_m": 2661.66,
+    "flow_zscore_latest": 0.23,
     "regime_latest": "BALANCED",
-    "pressure_latest": -6.8
+    "pressure_latest": 17.8
   },
   {
     "ticker": "KOLD",
@@ -3183,13 +3183,13 @@
     "aum_m": 77.6,
     "ter": "1.50%",
     "earliest_date": "2026-07-14",
-    "latest_date": "2026-12-24",
-    "rows_count": 117,
+    "latest_date": "2026-12-25",
+    "rows_count": 118,
     "latest_nav": 10.17,
     "total_cumulative_flow_m": 157.57,
-    "flow_zscore_latest": 0.74,
+    "flow_zscore_latest": 0.17,
     "regime_latest": "BALANCED",
-    "pressure_latest": 32.6
+    "pressure_latest": -5.7
   },
   {
     "ticker": "RAM",
@@ -3221,13 +3221,13 @@
     "aum_m": 107.3,
     "ter": "1.50%",
     "earliest_date": "2025-09-26",
-    "latest_date": "2026-12-24",
-    "rows_count": 319,
+    "latest_date": "2026-12-25",
+    "rows_count": 320,
     "latest_nav": 4.35,
     "total_cumulative_flow_m": 1253.99,
-    "flow_zscore_latest": -0.54,
+    "flow_zscore_latest": -0.31,
     "regime_latest": "BALANCED",
-    "pressure_latest": -5.6
+    "pressure_latest": 2.2
   },
   {
     "ticker": "SOLT",
