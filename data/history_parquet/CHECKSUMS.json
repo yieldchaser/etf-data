@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T23:47:09+00:00",
+  "generated_at": "2026-12-29T09:09:15+00:00",
   "generated_utc": "2026-09-27T06:18:43+00:00",
   "partitions": {
     "2019": {
@@ -67,11 +67,11 @@
     },
     "2026": {
       "etfs": 551,
-      "file_size": 28845058,
+      "file_size": 29245935,
       "first_date": "2026-01-02",
-      "last_date": "2026-12-28",
-      "rows": 5607182,
-      "sha256": "636298ec8d54dd92f034f164aa847aa5fc9a08234a849ec30968eac03b616da7",
+      "last_date": "2026-12-29",
+      "rows": 5705100,
+      "sha256": "db9ba20c8034910ad4ff8db7f80cdbad7cef1ded4ee33db3781e329b5410503a",
       "year": 2026
     }
   },
