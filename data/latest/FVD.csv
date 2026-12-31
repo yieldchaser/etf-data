@@ -1,233 +1,233 @@
 ETF_Ticker,ticker,name,weight,Holdings_As_Of,Date_Scraped
-FVD,GILD,"Gilead Sciences, Inc.",0.0045000000000000005,2026-12-29,2026-12-31
-FVD,PAYX,"Paychex, Inc.",0.0045000000000000005,2026-12-29,2026-12-31
-FVD,HSY,The Hershey Company,0.0045000000000000005,2026-12-29,2026-12-31
-FVD,MZTI,The Marzetti Company,0.0045000000000000005,2026-12-29,2026-12-31
-FVD,ADP,"Automatic Data Processing, Inc.",0.0044,2026-12-29,2026-12-31
-FVD,BDX,"Becton, Dickinson and Company",0.0044,2026-12-29,2026-12-31
-FVD,CPT,Camden Property Trust,0.0044,2026-12-29,2026-12-31
-FVD,CNI,Canadian National Railway Company,0.0044,2026-12-29,2026-12-31
-FVD,CVX,Chevron Corporation,0.0044,2026-12-29,2026-12-31
-FVD,CMCSA,Comcast Corporation (Class A),0.0044,2026-12-29,2026-12-31
-FVD,CSX,CSX Corporation,0.0044,2026-12-29,2026-12-31
-FVD,DMC,Del Monte Corp.,0.0044,2026-12-29,2026-12-31
-FVD,XOM,ExxonMobil Holdings Corp.,0.0044,2026-12-29,2026-12-31
-FVD,JKHY,"Jack Henry & Associates, Inc.",0.0044,2026-12-29,2026-12-31
-FVD,MRSH,"Marsh & McLennan Companies, Inc.",0.0044,2026-12-29,2026-12-31
-FVD,MSA,MSA Safety Incorporated,0.0044,2026-12-29,2026-12-31
-FVD,NSC,Norfolk Southern Corporation,0.0044,2026-12-29,2026-12-31
-FVD,ORI,Old Republic International Corporation,0.0044,2026-12-29,2026-12-31
-FVD,PCAR,PACCAR Inc,0.0044,2026-12-29,2026-12-31
-FVD,PBA,Pembina Pipeline Corporation,0.0044,2026-12-29,2026-12-31
-FVD,PEP,"PepsiCo, Inc.",0.0044,2026-12-29,2026-12-31
-FVD,RSG,"Republic Services, Inc.",0.0044,2026-12-29,2026-12-31
-FVD,REYN,Reynolds Consumer Products Inc.,0.0044,2026-12-29,2026-12-31
-FVD,RCI,Rogers Communications Inc. (Class B),0.0044,2026-12-29,2026-12-31
-FVD,SHEL,Shell plc (ADR),0.0044,2026-12-29,2026-12-31
-FVD,SJM,The J.M. Smucker Company,0.0044,2026-12-29,2026-12-31
-FVD,KHC,The Kraft Heinz Company,0.0044,2026-12-29,2026-12-31
-FVD,TJX,"The TJX Companies, Inc.",0.0044,2026-12-29,2026-12-31
-FVD,TTE,TotalEnergies SE,0.0044,2026-12-29,2026-12-31
-FVD,UNP,Union Pacific Corporation,0.0044,2026-12-29,2026-12-31
-FVD,WM,"Waste Management, Inc.",0.0044,2026-12-29,2026-12-31
-FVD,MMM,3M Company,0.0043,2026-12-29,2026-12-31
-FVD,ABT,Abbott Laboratories,0.0043,2026-12-29,2026-12-31
-FVD,ABBV,AbbVie Inc.,0.0043,2026-12-29,2026-12-31
-FVD,AFL,Aflac Incorporated,0.0043,2026-12-29,2026-12-31
-FVD,APD,"Air Products and Chemicals, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,LNT,Alliant Energy Corporation,0.0043,2026-12-29,2026-12-31
-FVD,MO,"Altria Group, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,AMCR,Amcor plc,0.0043,2026-12-29,2026-12-31
-FVD,AEE,Ameren Corporation,0.0043,2026-12-29,2026-12-31
-FVD,AMX,"America Movil, S.A.B. de C.V. (ADR)",0.0043,2026-12-29,2026-12-31
-FVD,AEP,"American Electric Power Company, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,AFG,"American Financial Group, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,AMH,American Homes 4 Rent (Class A),0.0043,2026-12-29,2026-12-31
-FVD,AIG,"American International Group, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,AWK,"American Water Works Company, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,AMGN,Amgen Inc.,0.0043,2026-12-29,2026-12-31
-FVD,ATR,"AptarGroup, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,AIZ,"Assurant, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,AZN,AstraZeneca Plc,0.0043,2026-12-29,2026-12-31
-FVD,ATO,Atmos Energy Corporation,0.0043,2026-12-29,2026-12-31
-FVD,AVY,Avery Dennison Corporation,0.0043,2026-12-29,2026-12-31
-FVD,AVA,Avista Corporation,0.0043,2026-12-29,2026-12-31
-FVD,AXS,Axis Capital Holdings Limited,0.0043,2026-12-29,2026-12-31
-FVD,BMO,Bank of Montreal,0.0043,2026-12-29,2026-12-31
-FVD,BLK,"BlackRock, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,BRC,Brady Corporation,0.0043,2026-12-29,2026-12-31
-FVD,HZN,Bright Horizon Energy Corp,0.0043,2026-12-29,2026-12-31
-FVD,BMY,Bristol-Myers Squibb Company,0.0043,2026-12-29,2026-12-31
-FVD,BTI,British American Tobacco Plc (ADR),0.0043,2026-12-29,2026-12-31
-FVD,BR,"Broadridge Financial Solutions, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,CNP,"CenterPoint Energy, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,CPK,Chesapeake Utilities Corporation,0.0043,2026-12-29,2026-12-31
-FVD,CB,Chubb Limited,0.0043,2026-12-29,2026-12-31
-FVD,CINF,Cincinnati Financial Corporation,0.0043,2026-12-29,2026-12-31
-FVD,CSCO,"Cisco Systems, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,CME,CME Group Inc.,0.0043,2026-12-29,2026-12-31
-FVD,CMS,CMS Energy Corporation,0.0043,2026-12-29,2026-12-31
-FVD,CNA,CNA Financial Corporation,0.0043,2026-12-29,2026-12-31
-FVD,CCEP,Coca-Cola European Partners Plc,0.0043,2026-12-29,2026-12-31
-FVD,CL,Colgate-Palmolive Company,0.0043,2026-12-29,2026-12-31
-FVD,ED,"Consolidated Edison, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,CMI,Cummins Inc.,0.0043,2026-12-29,2026-12-31
-FVD,DEO,Diageo plc (ADR),0.0043,2026-12-29,2026-12-31
-FVD,D,"Dominion Energy, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,DCI,"Donaldson Company, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,DTE,DTE Energy Company,0.0043,2026-12-29,2026-12-31
-FVD,DUK,Duke Energy Corporation,0.0043,2026-12-29,2026-12-31
-FVD,ECL,Ecolab Inc.,0.0043,2026-12-29,2026-12-31
-FVD,EMA,Emera Incorporated,0.0043,2026-12-29,2026-12-31
-FVD,EMR,Emerson Electric Co.,0.0043,2026-12-29,2026-12-31
-FVD,ACT,"Enact Holdings, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,ENB,Enbridge Inc.,0.0043,2026-12-29,2026-12-31
-FVD,ETR,Entergy Corporation,0.0043,2026-12-29,2026-12-31
-FVD,ELS,"Equity Lifestyle Properties, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,ESNT,Essent Group Ltd.,0.0043,2026-12-29,2026-12-31
-FVD,WTRG,"Essential Utilities, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,ESS,"Essex Property Trust, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,EVRG,"Evergy, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,ES,Eversource Energy,0.0043,2026-12-29,2026-12-31
-FVD,EXC,Exelon Corporation,0.0043,2026-12-29,2026-12-31
-FVD,FAST,Fastenal Company,0.0043,2026-12-29,2026-12-31
-FVD,FRT,Federal Realty Investment Trust,0.0043,2026-12-29,2026-12-31
-FVD,FHI,"Federated Hermes, Inc. (Class B)",0.0043,2026-12-29,2026-12-31
-FVD,FE,FirstEnergy Corp.,0.0043,2026-12-29,2026-12-31
-FVD,FTS,Fortis Inc.,0.0043,2026-12-29,2026-12-31
-FVD,FELE,"Franklin Electric Co., Inc.",0.0043,2026-12-29,2026-12-31
-FVD,GLPI,"Gaming and Leisure Properties, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,GD,General Dynamics Corporation,0.0043,2026-12-29,2026-12-31
-FVD,GIS,"General Mills, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,GGG,Graco Inc.,0.0043,2026-12-29,2026-12-31
-FVD,GSK,GSK plc (ADR),0.0043,2026-12-29,2026-12-31
-FVD,HON,Honeywell International Inc.,0.0043,2026-12-29,2026-12-31
-FVD,HRL,Hormel Foods Corporation,0.0043,2026-12-29,2026-12-31
-FVD,HSBC,HSBC Holdings plc (ADR),0.0043,2026-12-29,2026-12-31
-FVD,HUBB,Hubbell Incorporated,0.0043,2026-12-29,2026-12-31
-FVD,IDA,"IDACORP, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,ITW,Illinois Tool Works Inc.,0.0043,2026-12-29,2026-12-31
-FVD,INGR,Ingredion Incorporated,0.0043,2026-12-29,2026-12-31
-FVD,ICE,"Intercontinental Exchange, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,INVH,Invitation Homes Inc.,0.0043,2026-12-29,2026-12-31
-FVD,JNJ,Johnson & Johnson,0.0043,2026-12-29,2026-12-31
-FVD,JPM,JPMorgan Chase & Co.,0.0043,2026-12-29,2026-12-31
-FVD,KDP,Keurig Dr Pepper Inc.,0.0043,2026-12-29,2026-12-31
-FVD,KIM,Kimco Realty Corporation,0.0043,2026-12-29,2026-12-31
-FVD,KMI,"Kinder Morgan, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,LECO,"Lincoln Electric Holdings, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,LIN,Linde Plc,0.0043,2026-12-29,2026-12-31
-FVD,LMT,Lockheed Martin Corporation,0.0043,2026-12-29,2026-12-31
-FVD,LOW,"Lowe's Companies, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,MFC,Manulife Financial Corporation,0.0043,2026-12-29,2026-12-31
-FVD,MCD,McDonald's Corporation,0.0043,2026-12-29,2026-12-31
-FVD,MRK,"Merck & Co., Inc.",0.0043,2026-12-29,2026-12-31
-FVD,MET,"MetLife, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,MGEE,"MGE Energy, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,MAA,"Mid-America Apartment Communities, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,MDLZ,"Mondelez International, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,MSM,"MSC Industrial Direct Co., Inc. (Class A)",0.0043,2026-12-29,2026-12-31
-FVD,NDAQ,"Nasdaq, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,NFG,National Fuel Gas Company,0.0043,2026-12-29,2026-12-31
-FVD,NJR,New Jersey Resources Corporation,0.0043,2026-12-29,2026-12-31
-FVD,NEE,"NextEra Energy, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,NI,NiSource Inc.,0.0043,2026-12-29,2026-12-31
-FVD,NOC,Northrop Grumman Corporation,0.0043,2026-12-29,2026-12-31
-FVD,NWBI,"Northwest Bancshares, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,NWN,Northwest Natural Holding Company,0.0043,2026-12-29,2026-12-31
-FVD,NVS,Novartis AG (ADR),0.0043,2026-12-29,2026-12-31
-FVD,OGE,OGE Energy Corp.,0.0043,2026-12-29,2026-12-31
-FVD,OGS,"ONE Gas, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,OTIS,Otis Worldwide Corporation,0.0043,2026-12-29,2026-12-31
-FVD,PKG,Packaging Corporation of America,0.0043,2026-12-29,2026-12-31
-FVD,PFE,Pfizer Inc.,0.0043,2026-12-29,2026-12-31
-FVD,PM,Philip Morris International Inc.,0.0043,2026-12-29,2026-12-31
-FVD,PNW,Pinnacle West Capital Corporation,0.0043,2026-12-29,2026-12-31
-FVD,PPG,"PPG Industries, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,PPL,PPL Corporation,0.0043,2026-12-29,2026-12-31
-FVD,PRI,"Primerica, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,PFG,"Principal Financial Group, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,PRU,"Prudential Financial, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,PEG,Public Service Enterprise Group Incorporated,0.0043,2026-12-29,2026-12-31
-FVD,PSA,Public Storage,0.0043,2026-12-29,2026-12-31
-FVD,DGX,Quest Diagnostics Incorporated,0.0043,2026-12-29,2026-12-31
-FVD,O,Realty Income Corporation,0.0043,2026-12-29,2026-12-31
-FVD,REG,Regency Centers Corporation,0.0043,2026-12-29,2026-12-31
-FVD,RGA,"Reinsurance Group of America, Incorporated",0.0043,2026-12-29,2026-12-31
-FVD,RLI,RLI Corp.,0.0043,2026-12-29,2026-12-31
-FVD,RY,Royal Bank of Canada,0.0043,2026-12-29,2026-12-31
-FVD,RTX,RTX Corporation,0.0043,2026-12-29,2026-12-31
-FVD,SNY,Sanofi (ADR),0.0043,2026-12-29,2026-12-31
-FVD,SIGI,"Selective Insurance Group, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,SPG,"Simon Property Group, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,SNA,Snap-on Incorporated,0.0043,2026-12-29,2026-12-31
-FVD,SON,Sonoco Products Company,0.0043,2026-12-29,2026-12-31
-FVD,SWX,"Southwest Gas Holdings, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,SR,Spire Inc.,0.0043,2026-12-29,2026-12-31
-FVD,STT,State Street Corporation,0.0043,2026-12-29,2026-12-31
-FVD,SYK,Stryker Corporation,0.0043,2026-12-29,2026-12-31
-FVD,SUI,"Sun Communities, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,SLF,Sun Life Financial Inc.,0.0043,2026-12-29,2026-12-31
-FVD,SYY,Sysco Holdings Corp,0.0043,2026-12-29,2026-12-31
-FVD,TAK,Takeda Pharmaceutical Company Limited (ADR),0.0043,2026-12-29,2026-12-31
-FVD,TRP,TC Energy Corporation,0.0043,2026-12-29,2026-12-31
-FVD,TU,TELUS Corporation,0.0043,2026-12-29,2026-12-31
-FVD,ALL,The Allstate Corporation,0.0043,2026-12-29,2026-12-31
-FVD,BNY,The Bank of New York Mellon Corporation,0.0043,2026-12-29,2026-12-31
-FVD,BNS,The Bank of Nova Scotia,0.0043,2026-12-29,2026-12-31
-FVD,KO,The Coca-Cola Company,0.0043,2026-12-29,2026-12-31
-FVD,THG,"The Hanover Insurance Group, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,HIG,"The Hartford Insurance Group, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,HD,"The Home Depot, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,PNC,"The PNC Financial Services Group, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,PG,The Procter & Gamble Company,0.0043,2026-12-29,2026-12-31
-FVD,SO,The Southern Company,0.0043,2026-12-29,2026-12-31
-FVD,TD,The Toronto-Dominion Bank,0.0043,2026-12-29,2026-12-31
-FVD,TRV,"The Travelers Companies, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,WMB,"The Williams Companies, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,TMUS,"T-Mobile US, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,TM,Toyota Motor Corporation,0.0043,2026-12-29,2026-12-31
-FVD,USB,U.S. Bancorp,0.0043,2026-12-29,2026-12-31
-FVD,UDR,"UDR, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,UL,Unilever PLC (ADR),0.0043,2026-12-29,2026-12-31
-FVD,VTR,"Ventas, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,VZ,Verizon Communications Inc.,0.0043,2026-12-29,2026-12-31
-FVD,VICI,VICI Properties Inc.,0.0043,2026-12-29,2026-12-31
-FVD,VMRK,Vivmark Residential,0.0043,2026-12-29,2026-12-31
-FVD,WPC,W.P. Carey Inc.,0.0043,2026-12-29,2026-12-31
-FVD,CWT,Watermark Utilities,0.0043,2026-12-29,2026-12-31
-FVD,WEC,"WEC Energy Group, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,WELL,Welltower Inc.,0.0043,2026-12-29,2026-12-31
-FVD,WTW,Willis Towers Watson Plc,0.0043,2026-12-29,2026-12-31
-FVD,XEL,Xcel Energy Inc.,0.0043,2026-12-29,2026-12-31
-FVD,XYL,Xylem Inc.,0.0043,2026-12-29,2026-12-31
-FVD,YUM,"Yum! Brands, Inc.",0.0043,2026-12-29,2026-12-31
-FVD,AWR,American States Water Company,0.0042,2026-12-29,2026-12-31
-FVD,BUD,Anheuser-Busch InBev S.A./N.V. (ADR),0.0042,2026-12-29,2026-12-31
-FVD,AGO,Assured Guaranty Ltd.,0.0042,2026-12-29,2026-12-31
-FVD,BAC,Bank of America Corporation,0.0042,2026-12-29,2026-12-31
-FVD,BCE,BCE Inc.,0.0042,2026-12-29,2026-12-31
-FVD,CM,Canadian Imperial Bank of Commerce,0.0042,2026-12-29,2026-12-31
-FVD,CAT,Caterpillar Inc.,0.0042,2026-12-29,2026-12-31
-FVD,CHD,"Church & Dwight Co., Inc.",0.0042,2026-12-29,2026-12-31
-FVD,CBSH,"Commerce Bancshares, Inc.",0.0042,2026-12-29,2026-12-31
-FVD,STZ,"Constellation Brands, Inc. (Class A)",0.0042,2026-12-29,2026-12-31
-FVD,DOV,Dover Corporation,0.0042,2026-12-29,2026-12-31
-FVD,HMC,"Honda Motor Co., Ltd. (ADR)",0.0042,2026-12-29,2026-12-31
-FVD,IEX,IDEX Corporation,0.0042,2026-12-29,2026-12-31
-FVD,KMB,Kimberly-Clark Corporation,0.0042,2026-12-29,2026-12-31
-FVD,LHX,"L3Harris Technologies, Inc.",0.0042,2026-12-29,2026-12-31
-FVD,MDT,Medtronic Plc,0.0042,2026-12-29,2026-12-31
-FVD,MS,Morgan Stanley,0.0042,2026-12-29,2026-12-31
-FVD,NDSN,Nordson Corporation,0.0042,2026-12-29,2026-12-31
-FVD,OHI,"Omega Healthcare Investors, Inc.",0.0042,2026-12-29,2026-12-31
-FVD,POR,Portland General Electric Company,0.0042,2026-12-29,2026-12-31
-FVD,RPM,RPM International Inc.,0.0042,2026-12-29,2026-12-31
-FVD,SSNC,"SS&C Technologies Holdings, Inc.",0.0042,2026-12-29,2026-12-31
-FVD,STE,Steris Plc,0.0042,2026-12-29,2026-12-31
-FVD,TROW,"T. Rowe Price Group, Inc.",0.0042,2026-12-29,2026-12-31
-FVD,TEL,TE Connectivity Plc,0.0042,2026-12-29,2026-12-31
-FVD,GS,"The Goldman Sachs Group, Inc.",0.0042,2026-12-29,2026-12-31
-FVD,TXNM,TXNM Energy Inc.,0.0042,2026-12-29,2026-12-31
-FVD,INFY,Infosys Limited (ADR),0.0040999999999999995,2026-12-29,2026-12-31
-FVD,DLB,"Dolby Laboratories, Inc.",0.004,2026-12-29,2026-12-31
+FVD,ABT,Abbott Laboratories,0.0045000000000000005,2026-12-30,2026-12-31
+FVD,DMC,Del Monte Corp.,0.0045000000000000005,2026-12-30,2026-12-31
+FVD,GILD,"Gilead Sciences, Inc.",0.0045000000000000005,2026-12-30,2026-12-31
+FVD,PAYX,"Paychex, Inc.",0.0045000000000000005,2026-12-30,2026-12-31
+FVD,RCI,Rogers Communications Inc. (Class B),0.0045000000000000005,2026-12-30,2026-12-31
+FVD,HSY,The Hershey Company,0.0045000000000000005,2026-12-30,2026-12-31
+FVD,MZTI,The Marzetti Company,0.0045000000000000005,2026-12-30,2026-12-31
+FVD,AFL,Aflac Incorporated,0.0044,2026-12-30,2026-12-31
+FVD,AMX,"America Movil, S.A.B. de C.V. (ADR)",0.0044,2026-12-30,2026-12-31
+FVD,AIG,"American International Group, Inc.",0.0044,2026-12-30,2026-12-31
+FVD,ADP,"Automatic Data Processing, Inc.",0.0044,2026-12-30,2026-12-31
+FVD,AXS,Axis Capital Holdings Limited,0.0044,2026-12-30,2026-12-31
+FVD,BDX,"Becton, Dickinson and Company",0.0044,2026-12-30,2026-12-31
+FVD,BR,"Broadridge Financial Solutions, Inc.",0.0044,2026-12-30,2026-12-31
+FVD,CNI,Canadian National Railway Company,0.0044,2026-12-30,2026-12-31
+FVD,CVX,Chevron Corporation,0.0044,2026-12-30,2026-12-31
+FVD,CB,Chubb Limited,0.0044,2026-12-30,2026-12-31
+FVD,CSCO,"Cisco Systems, Inc.",0.0044,2026-12-30,2026-12-31
+FVD,CME,CME Group Inc.,0.0044,2026-12-30,2026-12-31
+FVD,CNA,CNA Financial Corporation,0.0044,2026-12-30,2026-12-31
+FVD,CMCSA,Comcast Corporation (Class A),0.0044,2026-12-30,2026-12-31
+FVD,CSX,CSX Corporation,0.0044,2026-12-30,2026-12-31
+FVD,XOM,ExxonMobil Holdings Corp.,0.0044,2026-12-30,2026-12-31
+FVD,JKHY,"Jack Henry & Associates, Inc.",0.0044,2026-12-30,2026-12-31
+FVD,KMI,"Kinder Morgan, Inc.",0.0044,2026-12-30,2026-12-31
+FVD,LMT,Lockheed Martin Corporation,0.0044,2026-12-30,2026-12-31
+FVD,MRSH,"Marsh & McLennan Companies, Inc.",0.0044,2026-12-30,2026-12-31
+FVD,MCD,McDonald's Corporation,0.0044,2026-12-30,2026-12-31
+FVD,MSA,MSA Safety Incorporated,0.0044,2026-12-30,2026-12-31
+FVD,NDAQ,"Nasdaq, Inc.",0.0044,2026-12-30,2026-12-31
+FVD,NSC,Norfolk Southern Corporation,0.0044,2026-12-30,2026-12-31
+FVD,NOC,Northrop Grumman Corporation,0.0044,2026-12-30,2026-12-31
+FVD,NVS,Novartis AG (ADR),0.0044,2026-12-30,2026-12-31
+FVD,PCAR,PACCAR Inc,0.0044,2026-12-30,2026-12-31
+FVD,PBA,Pembina Pipeline Corporation,0.0044,2026-12-30,2026-12-31
+FVD,RSG,"Republic Services, Inc.",0.0044,2026-12-30,2026-12-31
+FVD,REYN,Reynolds Consumer Products Inc.,0.0044,2026-12-30,2026-12-31
+FVD,SHEL,Shell plc (ADR),0.0044,2026-12-30,2026-12-31
+FVD,HIG,"The Hartford Insurance Group, Inc.",0.0044,2026-12-30,2026-12-31
+FVD,SJM,The J.M. Smucker Company,0.0044,2026-12-30,2026-12-31
+FVD,TJX,"The TJX Companies, Inc.",0.0044,2026-12-30,2026-12-31
+FVD,TTE,TotalEnergies SE,0.0044,2026-12-30,2026-12-31
+FVD,TM,Toyota Motor Corporation,0.0044,2026-12-30,2026-12-31
+FVD,UNP,Union Pacific Corporation,0.0044,2026-12-30,2026-12-31
+FVD,WM,"Waste Management, Inc.",0.0044,2026-12-30,2026-12-31
+FVD,WELL,Welltower Inc.,0.0044,2026-12-30,2026-12-31
+FVD,MMM,3M Company,0.0043,2026-12-30,2026-12-31
+FVD,ABBV,AbbVie Inc.,0.0043,2026-12-30,2026-12-31
+FVD,APD,"Air Products and Chemicals, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,LNT,Alliant Energy Corporation,0.0043,2026-12-30,2026-12-31
+FVD,MO,"Altria Group, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,AMCR,Amcor plc,0.0043,2026-12-30,2026-12-31
+FVD,AEE,Ameren Corporation,0.0043,2026-12-30,2026-12-31
+FVD,AEP,"American Electric Power Company, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,AFG,"American Financial Group, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,AMH,American Homes 4 Rent (Class A),0.0043,2026-12-30,2026-12-31
+FVD,AWK,"American Water Works Company, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,AMGN,Amgen Inc.,0.0043,2026-12-30,2026-12-31
+FVD,ATR,"AptarGroup, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,AIZ,"Assurant, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,AZN,AstraZeneca Plc,0.0043,2026-12-30,2026-12-31
+FVD,ATO,Atmos Energy Corporation,0.0043,2026-12-30,2026-12-31
+FVD,AVY,Avery Dennison Corporation,0.0043,2026-12-30,2026-12-31
+FVD,AVA,Avista Corporation,0.0043,2026-12-30,2026-12-31
+FVD,BMO,Bank of Montreal,0.0043,2026-12-30,2026-12-31
+FVD,BLK,"BlackRock, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,BRC,Brady Corporation,0.0043,2026-12-30,2026-12-31
+FVD,BMY,Bristol-Myers Squibb Company,0.0043,2026-12-30,2026-12-31
+FVD,BTI,British American Tobacco Plc (ADR),0.0043,2026-12-30,2026-12-31
+FVD,CPT,Camden Property Trust,0.0043,2026-12-30,2026-12-31
+FVD,CM,Canadian Imperial Bank of Commerce,0.0043,2026-12-30,2026-12-31
+FVD,CNP,"CenterPoint Energy, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,CPK,Chesapeake Utilities Corporation,0.0043,2026-12-30,2026-12-31
+FVD,CINF,Cincinnati Financial Corporation,0.0043,2026-12-30,2026-12-31
+FVD,CMS,CMS Energy Corporation,0.0043,2026-12-30,2026-12-31
+FVD,CCEP,Coca-Cola European Partners Plc,0.0043,2026-12-30,2026-12-31
+FVD,ED,"Consolidated Edison, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,CMI,Cummins Inc.,0.0043,2026-12-30,2026-12-31
+FVD,D,"Dominion Energy, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,DCI,"Donaldson Company, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,DTE,DTE Energy Company,0.0043,2026-12-30,2026-12-31
+FVD,DUK,Duke Energy Corporation,0.0043,2026-12-30,2026-12-31
+FVD,ECL,Ecolab Inc.,0.0043,2026-12-30,2026-12-31
+FVD,EMA,Emera Incorporated,0.0043,2026-12-30,2026-12-31
+FVD,EMR,Emerson Electric Co.,0.0043,2026-12-30,2026-12-31
+FVD,ACT,"Enact Holdings, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,ENB,Enbridge Inc.,0.0043,2026-12-30,2026-12-31
+FVD,ETR,Entergy Corporation,0.0043,2026-12-30,2026-12-31
+FVD,ELS,"Equity Lifestyle Properties, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,ESNT,Essent Group Ltd.,0.0043,2026-12-30,2026-12-31
+FVD,WTRG,"Essential Utilities, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,ESS,"Essex Property Trust, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,EVRG,"Evergy, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,ES,Eversource Energy,0.0043,2026-12-30,2026-12-31
+FVD,EXC,Exelon Corporation,0.0043,2026-12-30,2026-12-31
+FVD,FAST,Fastenal Company,0.0043,2026-12-30,2026-12-31
+FVD,FRT,Federal Realty Investment Trust,0.0043,2026-12-30,2026-12-31
+FVD,FHI,"Federated Hermes, Inc. (Class B)",0.0043,2026-12-30,2026-12-31
+FVD,FE,FirstEnergy Corp.,0.0043,2026-12-30,2026-12-31
+FVD,FTS,Fortis Inc.,0.0043,2026-12-30,2026-12-31
+FVD,GD,General Dynamics Corporation,0.0043,2026-12-30,2026-12-31
+FVD,GIS,"General Mills, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,GGG,Graco Inc.,0.0043,2026-12-30,2026-12-31
+FVD,GSK,GSK plc (ADR),0.0043,2026-12-30,2026-12-31
+FVD,HMC,"Honda Motor Co., Ltd. (ADR)",0.0043,2026-12-30,2026-12-31
+FVD,HON,Honeywell International Inc.,0.0043,2026-12-30,2026-12-31
+FVD,HRL,Hormel Foods Corporation,0.0043,2026-12-30,2026-12-31
+FVD,HSBC,HSBC Holdings plc (ADR),0.0043,2026-12-30,2026-12-31
+FVD,HUBB,Hubbell Incorporated,0.0043,2026-12-30,2026-12-31
+FVD,IDA,"IDACORP, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,ITW,Illinois Tool Works Inc.,0.0043,2026-12-30,2026-12-31
+FVD,INGR,Ingredion Incorporated,0.0043,2026-12-30,2026-12-31
+FVD,ICE,"Intercontinental Exchange, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,INVH,Invitation Homes Inc.,0.0043,2026-12-30,2026-12-31
+FVD,JNJ,Johnson & Johnson,0.0043,2026-12-30,2026-12-31
+FVD,JPM,JPMorgan Chase & Co.,0.0043,2026-12-30,2026-12-31
+FVD,KDP,Keurig Dr Pepper Inc.,0.0043,2026-12-30,2026-12-31
+FVD,KIM,Kimco Realty Corporation,0.0043,2026-12-30,2026-12-31
+FVD,LHX,"L3Harris Technologies, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,LIN,Linde Plc,0.0043,2026-12-30,2026-12-31
+FVD,LOW,"Lowe's Companies, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,MFC,Manulife Financial Corporation,0.0043,2026-12-30,2026-12-31
+FVD,MDT,Medtronic Plc,0.0043,2026-12-30,2026-12-31
+FVD,MRK,"Merck & Co., Inc.",0.0043,2026-12-30,2026-12-31
+FVD,MET,"MetLife, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,MAA,"Mid-America Apartment Communities, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,MDLZ,"Mondelez International, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,MSM,"MSC Industrial Direct Co., Inc. (Class A)",0.0043,2026-12-30,2026-12-31
+FVD,NFG,National Fuel Gas Company,0.0043,2026-12-30,2026-12-31
+FVD,NEE,"NextEra Energy, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,NI,NiSource Inc.,0.0043,2026-12-30,2026-12-31
+FVD,NWN,Northwest Natural Holding Company,0.0043,2026-12-30,2026-12-31
+FVD,OGE,OGE Energy Corp.,0.0043,2026-12-30,2026-12-31
+FVD,ORI,Old Republic International Corporation,0.0043,2026-12-30,2026-12-31
+FVD,OGS,"ONE Gas, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,OTIS,Otis Worldwide Corporation,0.0043,2026-12-30,2026-12-31
+FVD,PKG,Packaging Corporation of America,0.0043,2026-12-30,2026-12-31
+FVD,PEP,"PepsiCo, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,PFE,Pfizer Inc.,0.0043,2026-12-30,2026-12-31
+FVD,PM,Philip Morris International Inc.,0.0043,2026-12-30,2026-12-31
+FVD,PNW,Pinnacle West Capital Corporation,0.0043,2026-12-30,2026-12-31
+FVD,PPG,"PPG Industries, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,PPL,PPL Corporation,0.0043,2026-12-30,2026-12-31
+FVD,PRI,"Primerica, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,PFG,"Principal Financial Group, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,PRU,"Prudential Financial, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,PEG,Public Service Enterprise Group Incorporated,0.0043,2026-12-30,2026-12-31
+FVD,PSA,Public Storage,0.0043,2026-12-30,2026-12-31
+FVD,DGX,Quest Diagnostics Incorporated,0.0043,2026-12-30,2026-12-31
+FVD,O,Realty Income Corporation,0.0043,2026-12-30,2026-12-31
+FVD,REG,Regency Centers Corporation,0.0043,2026-12-30,2026-12-31
+FVD,RGA,"Reinsurance Group of America, Incorporated",0.0043,2026-12-30,2026-12-31
+FVD,RLI,RLI Corp.,0.0043,2026-12-30,2026-12-31
+FVD,RY,Royal Bank of Canada,0.0043,2026-12-30,2026-12-31
+FVD,RTX,RTX Corporation,0.0043,2026-12-30,2026-12-31
+FVD,SNY,Sanofi (ADR),0.0043,2026-12-30,2026-12-31
+FVD,SIGI,"Selective Insurance Group, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,SPG,"Simon Property Group, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,SNA,Snap-on Incorporated,0.0043,2026-12-30,2026-12-31
+FVD,SON,Sonoco Products Company,0.0043,2026-12-30,2026-12-31
+FVD,SWX,"Southwest Gas Holdings, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,SSNC,"SS&C Technologies Holdings, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,STT,State Street Corporation,0.0043,2026-12-30,2026-12-31
+FVD,SYK,Stryker Corporation,0.0043,2026-12-30,2026-12-31
+FVD,SUI,"Sun Communities, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,SLF,Sun Life Financial Inc.,0.0043,2026-12-30,2026-12-31
+FVD,SYY,Sysco Holdings Corp,0.0043,2026-12-30,2026-12-31
+FVD,TAK,Takeda Pharmaceutical Company Limited (ADR),0.0043,2026-12-30,2026-12-31
+FVD,TRP,TC Energy Corporation,0.0043,2026-12-30,2026-12-31
+FVD,TU,TELUS Corporation,0.0043,2026-12-30,2026-12-31
+FVD,ALL,The Allstate Corporation,0.0043,2026-12-30,2026-12-31
+FVD,BNY,The Bank of New York Mellon Corporation,0.0043,2026-12-30,2026-12-31
+FVD,BNS,The Bank of Nova Scotia,0.0043,2026-12-30,2026-12-31
+FVD,KO,The Coca-Cola Company,0.0043,2026-12-30,2026-12-31
+FVD,THG,"The Hanover Insurance Group, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,KHC,The Kraft Heinz Company,0.0043,2026-12-30,2026-12-31
+FVD,PNC,"The PNC Financial Services Group, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,PG,The Procter & Gamble Company,0.0043,2026-12-30,2026-12-31
+FVD,SO,The Southern Company,0.0043,2026-12-30,2026-12-31
+FVD,TD,The Toronto-Dominion Bank,0.0043,2026-12-30,2026-12-31
+FVD,TRV,"The Travelers Companies, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,WMB,"The Williams Companies, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,TXNM,TXNM Energy Inc.,0.0043,2026-12-30,2026-12-31
+FVD,USB,U.S. Bancorp,0.0043,2026-12-30,2026-12-31
+FVD,UDR,"UDR, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,UL,Unilever PLC (ADR),0.0043,2026-12-30,2026-12-31
+FVD,VTR,"Ventas, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,VZ,Verizon Communications Inc.,0.0043,2026-12-30,2026-12-31
+FVD,VICI,VICI Properties Inc.,0.0043,2026-12-30,2026-12-31
+FVD,VMRK,Vivmark Residential,0.0043,2026-12-30,2026-12-31
+FVD,WPC,W.P. Carey Inc.,0.0043,2026-12-30,2026-12-31
+FVD,WEC,"WEC Energy Group, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,WTW,Willis Towers Watson Plc,0.0043,2026-12-30,2026-12-31
+FVD,XEL,Xcel Energy Inc.,0.0043,2026-12-30,2026-12-31
+FVD,XYL,Xylem Inc.,0.0043,2026-12-30,2026-12-31
+FVD,YUM,"Yum! Brands, Inc.",0.0043,2026-12-30,2026-12-31
+FVD,AWR,American States Water Company,0.0042,2026-12-30,2026-12-31
+FVD,BUD,Anheuser-Busch InBev S.A./N.V. (ADR),0.0042,2026-12-30,2026-12-31
+FVD,AGO,Assured Guaranty Ltd.,0.0042,2026-12-30,2026-12-31
+FVD,BAC,Bank of America Corporation,0.0042,2026-12-30,2026-12-31
+FVD,BCE,BCE Inc.,0.0042,2026-12-30,2026-12-31
+FVD,HZN,Bright Horizon Energy Corp,0.0042,2026-12-30,2026-12-31
+FVD,CAT,Caterpillar Inc.,0.0042,2026-12-30,2026-12-31
+FVD,CL,Colgate-Palmolive Company,0.0042,2026-12-30,2026-12-31
+FVD,CBSH,"Commerce Bancshares, Inc.",0.0042,2026-12-30,2026-12-31
+FVD,DEO,Diageo plc (ADR),0.0042,2026-12-30,2026-12-31
+FVD,DOV,Dover Corporation,0.0042,2026-12-30,2026-12-31
+FVD,FELE,"Franklin Electric Co., Inc.",0.0042,2026-12-30,2026-12-31
+FVD,GLPI,"Gaming and Leisure Properties, Inc.",0.0042,2026-12-30,2026-12-31
+FVD,IEX,IDEX Corporation,0.0042,2026-12-30,2026-12-31
+FVD,INFY,Infosys Limited (ADR),0.0042,2026-12-30,2026-12-31
+FVD,LECO,"Lincoln Electric Holdings, Inc.",0.0042,2026-12-30,2026-12-31
+FVD,MGEE,"MGE Energy, Inc.",0.0042,2026-12-30,2026-12-31
+FVD,MS,Morgan Stanley,0.0042,2026-12-30,2026-12-31
+FVD,NJR,New Jersey Resources Corporation,0.0042,2026-12-30,2026-12-31
+FVD,NDSN,Nordson Corporation,0.0042,2026-12-30,2026-12-31
+FVD,NWBI,"Northwest Bancshares, Inc.",0.0042,2026-12-30,2026-12-31
+FVD,OHI,"Omega Healthcare Investors, Inc.",0.0042,2026-12-30,2026-12-31
+FVD,POR,Portland General Electric Company,0.0042,2026-12-30,2026-12-31
+FVD,RPM,RPM International Inc.,0.0042,2026-12-30,2026-12-31
+FVD,SR,Spire Inc.,0.0042,2026-12-30,2026-12-31
+FVD,STE,Steris Plc,0.0042,2026-12-30,2026-12-31
+FVD,TROW,"T. Rowe Price Group, Inc.",0.0042,2026-12-30,2026-12-31
+FVD,TEL,TE Connectivity Plc,0.0042,2026-12-30,2026-12-31
+FVD,GS,"The Goldman Sachs Group, Inc.",0.0042,2026-12-30,2026-12-31
+FVD,HD,"The Home Depot, Inc.",0.0042,2026-12-30,2026-12-31
+FVD,TMUS,"T-Mobile US, Inc.",0.0042,2026-12-30,2026-12-31
+FVD,CWT,Watermark Utilities,0.0042,2026-12-30,2026-12-31
+FVD,CHD,"Church & Dwight Co., Inc.",0.0040999999999999995,2026-12-30,2026-12-31
+FVD,STZ,"Constellation Brands, Inc. (Class A)",0.0040999999999999995,2026-12-30,2026-12-31
+FVD,KMB,Kimberly-Clark Corporation,0.0040999999999999995,2026-12-30,2026-12-31
+FVD,DLB,"Dolby Laboratories, Inc.",0.004,2026-12-30,2026-12-31
