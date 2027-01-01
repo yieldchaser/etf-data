@@ -1,51 +1,51 @@
 ETF_Ticker,ticker,name,weight,Holdings_As_Of,Date_Scraped
-RND,AMZN,"Amazon.com, Inc.",0.0934,2026-12-30,2026-12-31
-RND,AAPL,Apple Inc.,0.0874,2026-12-30,2026-12-31
-RND,MSFT,Microsoft Corporation,0.07719999999999999,2026-12-30,2026-12-31
-RND,GOOGL,Alphabet Inc. (Class A),0.0702,2026-12-30,2026-12-31
-RND,NVDA,NVIDIA Corporation,0.0512,2026-12-30,2026-12-31
-RND,LLY,Eli Lilly and Company,0.0496,2026-12-30,2026-12-31
-RND,AVGO,Broadcom Inc.,0.048,2026-12-30,2026-12-31
-RND,TSLA,"Tesla, Inc.",0.0467,2026-12-30,2026-12-31
-RND,META,"Meta Platforms, Inc. (Class A)",0.0416,2026-12-30,2026-12-31
-RND,AMD,"Advanced Micro Devices, Inc.",0.0331,2026-12-30,2026-12-31
-RND,NFLX,"Netflix, Inc.",0.032400000000000005,2026-12-30,2026-12-31
-RND,AMGN,Amgen Inc.,0.032,2026-12-30,2026-12-31
-RND,MU,"Micron Technology, Inc.",0.0281,2026-12-30,2026-12-31
-RND,GEV,GE Vernova Inc.,0.0269,2026-12-30,2026-12-31
-RND,GILD,"Gilead Sciences, Inc.",0.0255,2026-12-30,2026-12-31
-RND,APH,Amphenol Corporation,0.0239,2026-12-30,2026-12-31
-RND,DHR,Danaher Corporation,0.0191,2026-12-30,2026-12-31
-RND,ISRG,"Intuitive Surgical, Inc.",0.0189,2026-12-30,2026-12-31
-RND,VRTX,Vertex Pharmaceuticals Incorporated,0.0163,2026-12-30,2026-12-31
-RND,ETN,Eaton Corporation Plc,0.0161,2026-12-30,2026-12-31
-RND,ADP,"Automatic Data Processing, Inc.",0.016,2026-12-30,2026-12-31
-RND,MDT,Medtronic Plc,0.0149,2026-12-30,2026-12-31
-RND,UBER,"Uber Technologies, Inc.",0.0148,2026-12-30,2026-12-31
-RND,CME,CME Group Inc.,0.0146,2026-12-30,2026-12-31
-RND,BMY,Bristol-Myers Squibb Company,0.0143,2026-12-30,2026-12-31
-RND,BKNG,Booking Holdings Inc.,0.014199999999999999,2026-12-30,2026-12-31
-RND,SYK,Stryker Corporation,0.0129,2026-12-30,2026-12-31
-RND,TT,Trane Technologies plc,0.0108,2026-12-30,2026-12-31
-RND,VRT,Vertiv Holdings Co (Class A),0.0086,2026-12-30,2026-12-31
-RND,CSCO,"Cisco Systems, Inc.",0.0046,2026-12-30,2026-12-31
-RND,PLTR,Palantir Technologies Inc. (Class A),0.0044,2026-12-30,2026-12-31
-RND,PANW,"Palo Alto Networks, Inc.",0.004,2026-12-30,2026-12-31
-RND,CRWD,"CrowdStrike Holdings, Inc. (Class A)",0.0026,2026-12-30,2026-12-31
-RND,IBM,International Business Machines Corporation,0.0025,2026-12-30,2026-12-31
-RND,TXN,Texas Instruments Incorporated,0.0024,2026-12-30,2026-12-31
-RND,ANET,"Arista Networks, Inc.",0.0023,2026-12-30,2026-12-31
-RND,AMAT,"Applied Materials, Inc.",0.0022,2026-12-30,2026-12-31
-RND,LRCX,Lam Research Corporation,0.002,2026-12-30,2026-12-31
-RND,ORCL,Oracle Corporation,0.0018,2026-12-30,2026-12-31
-RND,NET,"Cloudflare, Inc. (Class A)",0.0013,2026-12-30,2026-12-31
-RND,FTNT,"Fortinet, Inc.",0.0013,2026-12-30,2026-12-31
-RND,MRVL,"Marvell Technology, Inc.",0.0013,2026-12-30,2026-12-31
-RND,CRM,"Salesforce, Inc.",0.0011,2026-12-30,2026-12-31
-RND,DELL,Dell Technologies Inc. (Class C),0.001,2026-12-30,2026-12-31
-RND,SNOW,Snowflake Inc. (Class A),0.001,2026-12-30,2026-12-31
-RND,ADBE,Adobe Incorporated,0.0008,2026-12-30,2026-12-31
-RND,GLW,Corning Incorporated,0.0008,2026-12-30,2026-12-31
-RND,NOW,"ServiceNow, Inc.",0.0008,2026-12-30,2026-12-31
-RND,CDNS,"Cadence Design Systems, Inc.",0.0007000000000000001,2026-12-30,2026-12-31
-RND,DDOG,"Datadog, Inc. (Class A)",0.0006,2026-12-30,2026-12-31
+RND,AMZN,"Amazon.com, Inc.",0.0934,2026-12-30,2027-01-01
+RND,AAPL,Apple Inc.,0.0874,2026-12-30,2027-01-01
+RND,MSFT,Microsoft Corporation,0.07719999999999999,2026-12-30,2027-01-01
+RND,GOOGL,Alphabet Inc. (Class A),0.0702,2026-12-30,2027-01-01
+RND,NVDA,NVIDIA Corporation,0.0512,2026-12-30,2027-01-01
+RND,LLY,Eli Lilly and Company,0.0496,2026-12-30,2027-01-01
+RND,AVGO,Broadcom Inc.,0.048,2026-12-30,2027-01-01
+RND,TSLA,"Tesla, Inc.",0.0467,2026-12-30,2027-01-01
+RND,META,"Meta Platforms, Inc. (Class A)",0.0416,2026-12-30,2027-01-01
+RND,AMD,"Advanced Micro Devices, Inc.",0.0331,2026-12-30,2027-01-01
+RND,NFLX,"Netflix, Inc.",0.032400000000000005,2026-12-30,2027-01-01
+RND,AMGN,Amgen Inc.,0.032,2026-12-30,2027-01-01
+RND,MU,"Micron Technology, Inc.",0.0281,2026-12-30,2027-01-01
+RND,GEV,GE Vernova Inc.,0.0269,2026-12-30,2027-01-01
+RND,GILD,"Gilead Sciences, Inc.",0.0255,2026-12-30,2027-01-01
+RND,APH,Amphenol Corporation,0.0239,2026-12-30,2027-01-01
+RND,DHR,Danaher Corporation,0.0191,2026-12-30,2027-01-01
+RND,ISRG,"Intuitive Surgical, Inc.",0.0189,2026-12-30,2027-01-01
+RND,VRTX,Vertex Pharmaceuticals Incorporated,0.0163,2026-12-30,2027-01-01
+RND,ETN,Eaton Corporation Plc,0.0161,2026-12-30,2027-01-01
+RND,ADP,"Automatic Data Processing, Inc.",0.016,2026-12-30,2027-01-01
+RND,MDT,Medtronic Plc,0.0149,2026-12-30,2027-01-01
+RND,UBER,"Uber Technologies, Inc.",0.0148,2026-12-30,2027-01-01
+RND,CME,CME Group Inc.,0.0146,2026-12-30,2027-01-01
+RND,BMY,Bristol-Myers Squibb Company,0.0143,2026-12-30,2027-01-01
+RND,BKNG,Booking Holdings Inc.,0.014199999999999999,2026-12-30,2027-01-01
+RND,SYK,Stryker Corporation,0.0129,2026-12-30,2027-01-01
+RND,TT,Trane Technologies plc,0.0108,2026-12-30,2027-01-01
+RND,VRT,Vertiv Holdings Co (Class A),0.0086,2026-12-30,2027-01-01
+RND,CSCO,"Cisco Systems, Inc.",0.0046,2026-12-30,2027-01-01
+RND,PLTR,Palantir Technologies Inc. (Class A),0.0044,2026-12-30,2027-01-01
+RND,PANW,"Palo Alto Networks, Inc.",0.004,2026-12-30,2027-01-01
+RND,CRWD,"CrowdStrike Holdings, Inc. (Class A)",0.0026,2026-12-30,2027-01-01
+RND,IBM,International Business Machines Corporation,0.0025,2026-12-30,2027-01-01
+RND,TXN,Texas Instruments Incorporated,0.0024,2026-12-30,2027-01-01
+RND,ANET,"Arista Networks, Inc.",0.0023,2026-12-30,2027-01-01
+RND,AMAT,"Applied Materials, Inc.",0.0022,2026-12-30,2027-01-01
+RND,LRCX,Lam Research Corporation,0.002,2026-12-30,2027-01-01
+RND,ORCL,Oracle Corporation,0.0018,2026-12-30,2027-01-01
+RND,NET,"Cloudflare, Inc. (Class A)",0.0013,2026-12-30,2027-01-01
+RND,FTNT,"Fortinet, Inc.",0.0013,2026-12-30,2027-01-01
+RND,MRVL,"Marvell Technology, Inc.",0.0013,2026-12-30,2027-01-01
+RND,CRM,"Salesforce, Inc.",0.0011,2026-12-30,2027-01-01
+RND,DELL,Dell Technologies Inc. (Class C),0.001,2026-12-30,2027-01-01
+RND,SNOW,Snowflake Inc. (Class A),0.001,2026-12-30,2027-01-01
+RND,ADBE,Adobe Incorporated,0.0008,2026-12-30,2027-01-01
+RND,GLW,Corning Incorporated,0.0008,2026-12-30,2027-01-01
+RND,NOW,"ServiceNow, Inc.",0.0008,2026-12-30,2027-01-01
+RND,CDNS,"Cadence Design Systems, Inc.",0.0007000000000000001,2026-12-30,2027-01-01
+RND,DDOG,"Datadog, Inc. (Class A)",0.0006,2026-12-30,2027-01-01
