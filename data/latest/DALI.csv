@@ -1,8 +1,8 @@
 ETF_Ticker,ticker,name,weight,Holdings_As_Of,Date_Scraped
-DALI,FTC,First Trust Large Cap Growth AlphaDEX® Fund,0.17629999999999998,2026-12-31,2027-01-01
-DALI,FYC,First Trust Small Cap Growth AlphaDEX® Fund,0.17489999999999997,2026-12-31,2027-01-01
-DALI,FBT,First Trust NYSE® Arca® Biotechnology Index Fund,0.13470000000000001,2026-12-31,2027-01-01
-DALI,FXL,First Trust Technology AlphaDEX® Fund,0.133,2026-12-31,2027-01-01
-DALI,FTXN,First Trust Nasdaq Oil & Gas ETF,0.1288,2026-12-31,2027-01-01
-DALI,FTXH,First Trust Nasdaq Pharmaceuticals ETF,0.1263,2026-12-31,2027-01-01
-DALI,FXN,First Trust Energy AlphaDEX® Fund,0.1246,2026-12-31,2027-01-01
+DALI,FTC,First Trust Large Cap Growth AlphaDEX® Fund,0.17629999999999998,2026-12-31,2027-01-02
+DALI,FYC,First Trust Small Cap Growth AlphaDEX® Fund,0.17489999999999997,2026-12-31,2027-01-02
+DALI,FBT,First Trust NYSE® Arca® Biotechnology Index Fund,0.13470000000000001,2026-12-31,2027-01-02
+DALI,FXL,First Trust Technology AlphaDEX® Fund,0.133,2026-12-31,2027-01-02
+DALI,FTXN,First Trust Nasdaq Oil & Gas ETF,0.1288,2026-12-31,2027-01-02
+DALI,FTXH,First Trust Nasdaq Pharmaceuticals ETF,0.1263,2026-12-31,2027-01-02
+DALI,FXN,First Trust Energy AlphaDEX® Fund,0.1246,2026-12-31,2027-01-02

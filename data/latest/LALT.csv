@@ -1,8 +1,8 @@
 ETF_Ticker,ticker,name,weight,Holdings_As_Of,Date_Scraped
-LALT,FTLS,First Trust Long/Short Equity ETF,0.2151,2026-12-31,2027-01-01
-LALT,FMF,First Trust Managed Futures Strategy Fund,0.215,2026-12-31,2027-01-01
-LALT,FAAR,First Trust Alternative Absolute Return Strategy ETF,0.2144,2026-12-31,2027-01-01
-LALT,LMBS,First Trust Low Duration Opportunities ETF,0.1048,2026-12-31,2027-01-01
-LALT,FLSP,Franklin Systematic Style Premia ETF,0.0949,2026-12-31,2027-01-01
-LALT,FTGC,First Trust Global Tactical Commodity Strategy Fund,0.07980000000000001,2026-12-31,2027-01-01
-LALT,IEF,iShares 7-10 Year Treasury Bond ETF,0.0747,2026-12-31,2027-01-01
+LALT,FTLS,First Trust Long/Short Equity ETF,0.2151,2026-12-31,2027-01-02
+LALT,FMF,First Trust Managed Futures Strategy Fund,0.215,2026-12-31,2027-01-02
+LALT,FAAR,First Trust Alternative Absolute Return Strategy ETF,0.2144,2026-12-31,2027-01-02
+LALT,LMBS,First Trust Low Duration Opportunities ETF,0.1048,2026-12-31,2027-01-02
+LALT,FLSP,Franklin Systematic Style Premia ETF,0.0949,2026-12-31,2027-01-02
+LALT,FTGC,First Trust Global Tactical Commodity Strategy Fund,0.07980000000000001,2026-12-31,2027-01-02
+LALT,IEF,iShares 7-10 Year Treasury Bond ETF,0.0747,2026-12-31,2027-01-02
